@@ -1,0 +1,85 @@
+// src/components/PetCard.jsx
+import React from "react";
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next"; // 1. Import hook dịch
+
+const PetCard = ({ pet }) => {
+  const { t } = useTranslation(); // 2. Lấy hàm dịch
+
+  // 3. SỬA LỖI LINK ẢNH: Tự động thêm prefix cho ảnh upload
+  const imageUrl = pet.image_url.startsWith("http")
+    ? pet.image_url
+    : `http://localhost:5000${pet.image_url}`;
+
+  // 4. SỬA LỖI 0 NGÀY: Kiểm tra logic rõ ràng
+  const isWaiting =
+    pet.status === "Available for adoption" || pet.status === "Approved";
+  // Kiểm tra xem waiting_days có phải là một con số (kể cả 0)
+  const hasWaitingDays =
+    typeof pet.waiting_days === "number" && pet.waiting_days >= 0;
+
+  return (
+    <Link to={`/pet/${pet._id}`} className="pet-card-link">
+      <div className="pet-detail-card">
+        {/* Banner "ADOPTED" (Code của bạn - đã giữ lại) */}
+        {pet.status === "Adopted" && (
+          <div className="adopted-banner">
+            {t("petCard.adopted", { defaultValue: "ADOPTED" })}
+          </div>
+        )}
+
+        <img src={imageUrl} alt={pet.name} className="pet-detail-image" />
+
+        <div className="pet-detail-info">
+          <h3 className="pet-detail-name">{pet.name}</h3>
+          <p className="pet-detail-breed">{pet.breed}</p>
+          <hr className="divider" />
+          <div className="pet-attributes">
+            <p>
+              <i className="fas fa-venus-mars"></i>{" "}
+              {t("petCard.sex", { defaultValue: "Sex" })}:{" "}
+              <span>{pet.sex}</span>
+            </p>
+            <p>
+              <i className="fas fa-birthday-cake"></i>{" "}
+              {t("petCard.age", { defaultValue: "Age" })}:{" "}
+              <span>{pet.age}</span>
+            </p>
+            <p>
+              <i className="fas fa-syringe"></i>{" "}
+              {t("petCard.neuter", { defaultValue: "Neuter" })}:{" "}
+              <span>
+                {pet.neuter
+                  ? t("common.yes", { defaultValue: "Yes" })
+                  : t("common.no", { defaultValue: "No" })}
+              </span>
+            </p>
+
+            {/* 5. ÁP DỤNG LOGIC MỚI: Hiển thị nếu isWaiting VÀ hasWaitingDays */}
+            {isWaiting && hasWaitingDays && (
+              <p className="home-waiting-days">
+                <i className="fas fa-hourglass-half"></i>{" "}
+                {t("petCard.waiting", { defaultValue: "Waiting" })}:{" "}
+                <span>
+                  {pet.waiting_days}{" "}
+                  {t("petDetail.days", { defaultValue: "days" })}
+                </span>
+              </p>
+            )}
+
+            {/* Chữ "I have a new home!" (Code của bạn - đã giữ lại và dịch) */}
+            {pet.status === "Adopted" && (
+              <p className="adopted-text">
+                {t("petCard.adoptedHome", {
+                  defaultValue: "I have a new home!",
+                })}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+};
+
+export default PetCard;
