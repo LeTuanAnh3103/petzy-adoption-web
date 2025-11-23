@@ -11,8 +11,57 @@ const Message = require('../models/Message');
 router.get('/conversations', auth, async (req, res) => {
     try {
         const conversations = await Conversation.find({ participants: req.user.id })
-            .populate('participants', 'name avatarUrl');
+            .populate('participants', 'name avatarUrl')
+            .populate('pet', 'name photos'); // Lấy thêm thông tin pet nếu có
         res.json(conversations);
+    } catch (err) {
+        res.status(500).json({ msg: 'Server Error' });
+    }
+});
+
+// @route   GET /api/chat/conversations/:conversationId
+// @desc    Lấy thông tin một conversation cụ thể
+// @access  Private
+router.get('/conversations/:conversationId', auth, async (req, res) => {
+    try {
+        const conversation = await Conversation.findById(req.params.conversationId)
+            .populate('participants', 'name avatarUrl');
+        
+        if (!conversation) {
+            return res.status(404).json({ msg: 'Conversation not found' });
+        }
+
+        // Kiểm tra user có phải là thành viên không
+        if (!conversation.participants.some(p => p._id.toString() === req.user.id)) {
+            return res.status(403).json({ msg: 'Access denied' });
+        }
+
+        res.json(conversation);
+    } catch (err) {
+        res.status(500).json({ msg: 'Server Error' });
+    }
+});
+
+// @route   GET /api/chat/conversations/:conversationId/messages
+// @desc    Lấy tất cả tin nhắn theo conversationId
+// @access  Private
+router.get('/conversations/:conversationId/messages', auth, async (req, res) => {
+    try {
+        const conversation = await Conversation.findById(req.params.conversationId);
+        
+        if (!conversation) {
+            return res.status(404).json({ msg: 'Conversation not found' });
+        }
+
+        // Kiểm tra user có phải là thành viên của conversation không
+        if (!conversation.participants.includes(req.user.id)) {
+            return res.status(403).json({ msg: 'Access denied' });
+        }
+
+        const messages = await Message.find({ conversationId: conversation._id })
+            .sort({ createdAt: 1 }); // Sắp xếp từ cũ đến mới
+
+        res.json(messages);
     } catch (err) {
         res.status(500).json({ msg: 'Server Error' });
     }

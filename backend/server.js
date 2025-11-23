@@ -6,25 +6,22 @@ const cors = require('cors');
 const passport = require('passport');
 const path = require('path');
 const { startPetCronJobs } = require('./jobs/updateWaitingDays');
-
-// === SỬA LỖI 1: Import HTTP và Socket.IO ===
+const {spawn} = require('child_process');
+// Import HTTP và Socket.IO
 const http = require('http');
 const { Server } = require("socket.io");
 
-// Import Models cho Socket.IO
+// Import Models
 const User = require('./models/User');
 const Message = require('./models/Message');
 const Conversation = require('./models/Conversation');
 
 const app = express();
+const server = http.createServer(app); // Tạo server HTTP
 
-// === SỬA LỖI 2: Tạo server HTTP từ app Express ===
-const server = http.createServer(app);
-
-// === SỬA LỖI 3: Khởi tạo Socket.IO server (io) ===
 const io = new Server(server, {
     cors: {
-        origin: "http://localhost:5173", // URL của frontend
+        origin: "http://localhost:5173",
         methods: ["GET", "POST"]
     }
 });
@@ -49,7 +46,6 @@ app.use('/api/feedback', require('./routes/feedback'));
 app.use('/api/chat', require('./routes/chat'));
 
 // --- LOGIC SOCKET.IO ---
-// Code này bây giờ sẽ hoạt động vì 'io' đã được định nghĩa đúng
 io.on('connection', (socket) => {
     console.log(`[Socket.IO] User Connected: ${socket.id}`);
 
@@ -58,46 +54,146 @@ io.on('connection', (socket) => {
         console.log(`[Socket.IO] User ${userId} joined room ${userId}`);
     });
 
-    socket.on('send_message', async ({ senderId, recipientId, content }) => {
-        console.log(`[Socket.IO] Event 'send_message' received:`, { senderId, recipientId, content });
+socket.on('send_message', async ({ senderId, recipientId, content, petId, conversationId }) => {
+        console.log(`[Socket.IO] Msg: "${content}" | Pet: ${petId} | ConvoID: ${conversationId}`);
+        
         try {
-            let conversation = await Conversation.findOne({
-                participants: { $all: [senderId, recipientId] }
-            });
-
-            if (!conversation) {
-                console.log(`[Socket.IO] No conversation found. Creating new one...`);
-                conversation = new Conversation({
-                    participants: [senderId, recipientId]
-                });
-                await conversation.save();
+            // 1. Ép kiểu String sang ObjectId để tìm kiếm chính xác
+            const senderObjectId = new mongoose.Types.ObjectId(senderId);
+            const recipientObjectId = new mongoose.Types.ObjectId(recipientId);
+            
+            let conversation;
+            
+            // 2. Nếu có conversationId, dùng nó trước (từ Inbox)
+            if (conversationId) {
+                conversation = await Conversation.findById(conversationId);
             }
             
+            // 3. Nếu không có conversationId, tìm theo participants và petId
+            if (!conversation) {
+                let query = {
+                    participants: { $all: [senderObjectId, recipientObjectId] }
+                };
+
+                if (petId) {
+                    query.pet = new mongoose.Types.ObjectId(petId);
+                }
+
+                conversation = await Conversation.findOne(query);
+            }
+
+            // 4. Nếu chưa có -> TẠO MỚI
+            if (!conversation) {
+                console.log(`[Socket.IO] Creating NEW conversation...`);
+                const newConvoData = {
+                    participants: [senderObjectId, recipientObjectId],
+                    lastMessage: content,
+                    lastMessageDate: Date.now()
+                };
+                if (petId) newConvoData.pet = new mongoose.Types.ObjectId(petId);
+
+                conversation = new Conversation(newConvoData);
+                await conversation.save();
+            } else {
+                // 5. Nếu đã có -> CẬP NHẬT
+                console.log(`[Socket.IO] Using EXISTING conversation: ${conversation._id}`);
+                conversation.lastMessage = content;
+                conversation.lastMessageDate = Date.now();
+                await conversation.save();
+            }
+
+            // 6. Lưu tin nhắn
             const newMessage = new Message({
                 conversationId: conversation._id,
-                sender: senderId,
-                recipient: recipientId,
-                content: content
+                sender: senderObjectId,
+                recipient: recipientObjectId,
+                content: content,
+                isRead: false
             });
             await newMessage.save();
 
+            // 7. Gửi socket
             io.to(recipientId).emit('receive_message', newMessage);
             socket.emit('receive_message', newMessage);
 
         } catch (err) {
-            console.error('!!! [Socket.IO] CRITICAL ERROR handling message:', err);
+            console.error('!!! [Socket.IO] ERROR:', err);
         }
     });
 
+    // Đánh dấu đã đọc
+    socket.on('mark_as_read', async ({ senderId, recipientId }) => {
+        try {
+            await Message.updateMany(
+                { sender: senderId, recipient: recipientId, isRead: false },
+                { $set: { isRead: true } }
+            );
+            io.to(senderId).emit('messages_read', { byUser: recipientId });
+        } catch (err) { console.error(err); }
+    });
+
     socket.on('disconnect', () => {
-        console.log(`[Socket.IO] User Disconnected: ${socket.id}`);
+        // console.log(`[Socket.IO] Disconnected: ${socket.id}`);
     });
 });
 // --- KẾT THÚC LOGIC SOCKET.IO ---
 
-const PORT = process.env.PORT || 5000;
+// ======================================================
+// 🚀 TÍCH HỢP TỰ ĐỘNG CHẠY PYTHON AI SERVICE
+// ======================================================
+let pythonProcess = null;
 
-// === SỬA LỖI 4: Dùng server.listen thay vì app.listen ===
+const startPythonService = () => {
+    console.log("🤖 Đang khởi động AI Service (Python)...");
+
+    // Lệnh chạy: python ai_service.py
+    // Lưu ý: Nếu máy bạn dùng lệnh 'python3' thì sửa chữ 'python' thành 'python3'
+    const scriptPath = path.join(__dirname, 'ai_services.py');
+    pythonProcess = spawn('python', [scriptPath]);
+
+    // 1. Lắng nghe Log từ Python in ra (print)
+    pythonProcess.stdout.on('data', (data) => {
+        console.log(`[AI Service]: ${data.toString().trim()}`);
+    });
+
+    // 2. Lắng nghe Lỗi từ Python
+    pythonProcess.stderr.on('data', (data) => {
+        const message = data.toString().trim();
+        // Nếu là thông báo khởi động của Flask thì in log thường, không báo lỗi
+        if (message.includes('Running on') || message.includes('Debugger') || message.includes('Restarting')) {
+            console.log(`[AI Info]: ${message}`);
+        } else {
+            console.error(`[AI Error]: ${message}`);
+        }
+    });
+
+    // 3. Xử lý khi Python bị tắt bất ngờ
+    pythonProcess.on('close', (code) => {
+        console.log(`⚠️ AI Service đã tắt với mã: ${code}`);
+    });
+};
+
+// Gọi hàm khởi động
+startPythonService();
+
+// QUAN TRỌNG: Tự động giết process Python khi tắt Node.js
+// Nếu không có đoạn này, khi bạn tắt server, Python vẫn chạy ngầm gây tốn RAM
+const cleanup = () => {
+    if (pythonProcess) {
+        console.log('\n🛑 Đang tắt AI Service...');
+        pythonProcess.kill();
+    }
+    process.exit();
+};
+
+// Lắng nghe lệnh tắt (Ctrl + C)
+process.on('SIGINT', cleanup);
+process.on('SIGTERM', cleanup);
+
+// ======================================================
+
+
+const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
     console.log(`Server started on port ${PORT}`);
     startPetCronJobs();

@@ -5,10 +5,11 @@ import HowItWorks from "../components/HowItWorks";
 import PetList from "../components/PetList";
 // Chúng ta sẽ tạo component này ở bước sau
 import ScrollAnimation from "../components/ScrollAnimation";
+import AnimatedPage from "../components/AnimatedPage";
 
 const HomePage = ({ allPets }) => {
   return (
-    <div>
+    <AnimatedPage>
       <ScrollAnimation>
         <Hero />
       </ScrollAnimation>
@@ -20,7 +21,7 @@ const HomePage = ({ allPets }) => {
       <ScrollAnimation>
         <PetList allPets={allPets} />
       </ScrollAnimation>
-    </div>
+    </AnimatedPage>
   );
 };
 

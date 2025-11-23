@@ -72,5 +72,16 @@
     "role": "Role",
     "myPosts": "My Posts",
     "noPosts": "You haven't posted any pets."
+  },
+  "chat": {
+    "about": "About:",
+    "suggestion1": "I'm interested in this pet!",
+    "suggestion2": "Is this pet still available?",
+    "suggestion3": "How old is he/she?",
+    "suggestion4": "Is the pet vaccinated?",
+    "suggestion5": "Is the pet friendly with kids?",
+    "suggestion6": "Can I come to visit the pet?",
+    "suggestion7": "What is the adoption process?",
+    "suggestion8": "Is the pet a picky eater?"
   }
 }

@@ -3,6 +3,7 @@ import React, { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import DetailBanner from "./DetailBanner";
 import ScrollAnimation from "./ScrollAnimation"; // 1. Import ScrollAnimation
+import AnimatedPage from "../components/AnimatedPage";
 
 const AdoptionPage = ({ allPets }) => {
   const [activeSpecies, setActiveSpecies] = useState("Dog");
@@ -39,7 +40,7 @@ const AdoptionPage = ({ allPets }) => {
       <DetailBanner title="Adopt a Friend" breadcrumbs={bannerBreadcrumbs} />
 
       {/* 2. Bọc toàn bộ section nội dung trong ScrollAnimation */}
-      <ScrollAnimation>
+      <AnimatedPage>
         <section className="adoption-page">
           <h2 className="section-title">Waiting Adoption</h2>
           <div className="filter-buttons">
@@ -86,7 +87,7 @@ const AdoptionPage = ({ allPets }) => {
             )}
           </div>
         </section>
-      </ScrollAnimation>
+      </AnimatedPage>
     </>
   );
 };

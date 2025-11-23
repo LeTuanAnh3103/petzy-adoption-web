@@ -25,6 +25,6 @@ router.get('/myposts', auth, petController.getMyPets);
 // @access  Public
 router.get('/:id', petController.getPetById);
 
-
+router.put('/:id/mark-adopted', auth, petController.markAsAdopted);
 
 module.exports = router;

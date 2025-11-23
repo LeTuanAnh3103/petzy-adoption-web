@@ -15,7 +15,7 @@ const HowItWorks = () => {
       <div className="steps-container">
         {/* Step 1 - Sử dụng cấu trúc JSX gốc của bạn */}
         <div className="step">
-          <div className="step__circle"></div>
+          <div className="step__circle">1</div>
           <h3 className="step__title">
             {t("homePage.step1", { defaultValue: "Discover" })}
           </h3>
@@ -29,7 +29,7 @@ const HowItWorks = () => {
 
         {/* Step 2 - Sử dụng cấu trúc JSX gốc của bạn */}
         <div className="step">
-          <div className="step__circle"></div>
+          <div className="step__circle">2</div>
           <h3 className="step__title">
             {t("homePage.step2", { defaultValue: "Connect" })}
           </h3>
@@ -43,7 +43,7 @@ const HowItWorks = () => {
 
         {/* Step 3 - Sử dụng cấu trúc JSX gốc của bạn */}
         <div className="step">
-          <div className="step__circle"></div>
+          <div className="step__circle">3</div>
           <h3 className="step__title">
             {t("homePage.step3", { defaultValue: "Adopt & Love" })}
           </h3>

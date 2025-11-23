@@ -1,17 +1,26 @@
 // frontend/src/components/ScrollAnimation.jsx
 import React from "react";
-import { useInView } from "react-intersection-observer";
+import { motion } from "framer-motion";
 
-const ScrollAnimation = ({ children }) => {
-  const { ref, inView } = useInView({
-    triggerOnce: true, // Chỉ kích hoạt hiệu ứng 1 lần
-    threshold: 0.1, // Kích hoạt khi 10% component hiện ra
-  });
-
+const ScrollAnimation = ({ children, delay = 0 }) => {
   return (
-    <div ref={ref} className={`scroll-animation ${inView ? "is-visible" : ""}`}>
+    <motion.div
+      // Trạng thái ban đầu (ẩn và nằm thấp xuống 50px)
+      initial={{ opacity: 0, y: 50 }}
+      // Trạng thái khi lướt tới (hiện ra và trồi lên)
+      whileInView={{ opacity: 1, y: 0 }}
+      // Cấu hình chuyển động (mượt mà như lò xo)
+      transition={{
+        duration: 0.6,
+        delay: delay,
+        type: "spring",
+        bounce: 0.3,
+      }}
+      // Chỉ chạy 1 lần duy nhất khi lướt tới
+      viewport={{ once: true, amount: 0.2 }}
+    >
       {children}
-    </div>
+    </motion.div>
   );
 };
 

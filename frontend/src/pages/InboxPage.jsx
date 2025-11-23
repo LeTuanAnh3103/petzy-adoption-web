@@ -32,7 +32,29 @@ const InboxPage = () => {
         const data = await response.json();
         if (!response.ok)
           throw new Error(data.msg || "Failed to fetch conversations");
-        setConversations(data);
+
+        // Sắp xếp theo lastMessageDate mới nhất
+        const sortedConversations = data.sort((a, b) => {
+          const dateA = new Date(a.lastMessageDate || a.createdAt);
+          const dateB = new Date(b.lastMessageDate || b.createdAt);
+          return dateB - dateA; // Mới nhất lên đầu
+        });
+
+        setConversations(sortedConversations);
+
+        // Tự động chuyển vào conversation đầu tiên (gần nhất)
+        if (sortedConversations.length > 0) {
+          const firstConvo = sortedConversations[0];
+          const otherUser = firstConvo.participants.find(
+            (p) => p._id !== user._id
+          );
+          if (otherUser) {
+            navigate("/chat", {
+              state: { recipient: otherUser, conversationId: firstConvo._id },
+              replace: true,
+            });
+          }
+        }
       } catch (err) {
         console.error(err.message);
       } finally {
@@ -42,7 +64,7 @@ const InboxPage = () => {
     if (user) {
       fetchConversations();
     }
-  }, [user]);
+  }, [user, navigate]);
 
   // Lấy ra người đối diện trong cuộc hội thoại
   const getOtherUser = (participants) => {
@@ -50,9 +72,9 @@ const InboxPage = () => {
   };
 
   // Bấm vào 1 cuộc hội thoại
-  const handleConversationClick = (otherUser) => {
-    // Chuyển sang trang chat, gửi thông tin người nhận
-    navigate("/chat", { state: { recipient: otherUser } });
+  const handleConversationClick = (otherUser, conversationId) => {
+    // Chuyển sang trang chat, gửi thông tin người nhận và conversationId
+    navigate("/chat", { state: { recipient: otherUser, conversationId } });
   };
 
   if (loading) return <p>Loading conversations...</p>;
@@ -76,7 +98,7 @@ const InboxPage = () => {
               <div
                 key={convo._id}
                 className="conversation-item"
-                onClick={() => handleConversationClick(otherUser)}
+                onClick={() => handleConversationClick(otherUser, convo._id)}
               >
                 <img
                   src={getImageUrl(otherUser.avatarUrl)}

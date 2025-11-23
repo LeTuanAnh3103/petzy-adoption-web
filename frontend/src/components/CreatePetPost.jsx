@@ -1,11 +1,16 @@
-// frontend/src/components/CreatePetPost.jsx
 import React, { useState, useEffect, useRef } from "react";
-import { useNavigate, useParams, Link } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-// import './AuthForm.css'; // Đảm bảo dùng CSS chung
 
 const CreatePetPost = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { petId } = useParams();
+  const fileInputRef = useRef(null);
+
+  const isEditMode = Boolean(petId);
+
+  // State dữ liệu form
   const [formData, setFormData] = useState({
     name: "",
     species: "Dog",
@@ -19,17 +24,17 @@ const CreatePetPost = () => {
   });
   const [imageFile, setImageFile] = useState(null);
   const [existingImage, setExistingImage] = useState("");
-  const [error, setError] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const fileInputRef = useRef(null);
-  const navigate = useNavigate();
-  const { petId } = useParams();
+  // State Popup (Thay thế cho error/successMessage cũ)
+  const [popup, setPopup] = useState({
+    show: false,
+    type: "", // 'success' hoặc 'error'
+    title: "",
+    message: "",
+  });
 
-  const isEditMode = Boolean(petId);
-
-  // Tải dữ liệu pet nếu ở chế độ Sửa
+  // Tải dữ liệu nếu là Edit Mode
   useEffect(() => {
     if (isEditMode) {
       setLoading(true);
@@ -54,7 +59,13 @@ const CreatePetPost = () => {
           });
           setExistingImage(data.image_url);
         } catch (err) {
-          setError(err.message);
+          // Nếu lỗi khi load dữ liệu edit, hiện popup báo lỗi
+          setPopup({
+            show: true,
+            type: "error",
+            title: "Lỗi tải dữ liệu",
+            message: err.message,
+          });
         } finally {
           setLoading(false);
         }
@@ -75,26 +86,52 @@ const CreatePetPost = () => {
     setImageFile(e.target.files[0]);
   };
 
+  // Hàm đóng popup và xử lý điều hướng
+  const closePopup = () => {
+    setPopup({ ...popup, show: false });
+
+    // Nếu là thông báo thành công -> Thực hiện hành động tiếp theo
+    if (popup.type === "success") {
+      if (isEditMode) {
+        // Nếu đang sửa -> Quay về trang quản lý
+        navigate("/admin/all-pets");
+      } else {
+        // Nếu tạo mới -> Reset form
+        setFormData({
+          name: "",
+          species: "Dog",
+          breed: "",
+          age: "Young",
+          sex: "Male",
+          neuter: false,
+          vaccine: false,
+          description: "",
+          status: "Pending",
+        });
+        setImageFile(null);
+        setExistingImage("");
+        if (fileInputRef.current) fileInputRef.current.value = null;
+      }
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
-    setSuccessMessage("");
+
     const token = localStorage.getItem("token");
     const postFormData = new FormData();
 
-    // Thêm các trường text vào FormData
     for (const key in formData) {
       postFormData.append(key, formData[key]);
     }
-    // Thêm file ảnh (nếu người dùng chọn file mới)
     if (imageFile) {
       postFormData.append("image", imageFile);
     }
 
     try {
       const apiUrl = isEditMode
-        ? `http://localhost:5000/api/admin/pets/${petId}` // API Sửa
-        : "http://localhost:5000/api/pets"; // API Tạo mới
+        ? `http://localhost:5000/api/admin/pets/${petId}`
+        : "http://localhost:5000/api/pets";
       const apiMethod = isEditMode ? "PUT" : "POST";
 
       const response = await fetch(apiUrl, {
@@ -104,47 +141,62 @@ const CreatePetPost = () => {
       });
 
       const data = await response.json();
+
+      // Nếu backend trả lỗi (ví dụ AI chặn)
       if (!response.ok) throw new Error(data.msg || "Action failed");
 
-      if (isEditMode) {
-        setSuccessMessage(
-          t("admin.updateSuccess", { defaultValue: "Cập nhật thành công!" })
-        );
-        // Tùy chọn: Chuyển hướng sau khi Sửa
-        setTimeout(() => navigate("/admin/all-pets"), 1500);
-      } else {
-        setSuccessMessage(
-          t("createPet.successMessage", {
-            defaultValue:
-              "Đăng tin thành công! Tin của bạn đang chờ được duyệt.",
-          })
-        );
-        // Reset form
-        setFormData({ name: "", species: "Dog" });
-        setImageFile(null);
-        if (fileInputRef.current) fileInputRef.current.value = null;
-      }
+      // --- THÀNH CÔNG ---
+      setPopup({
+        show: true,
+        type: "success",
+        title: isEditMode
+          ? "Cập nhật thành công! 🎉"
+          : "Đăng tin thành công! 🎉",
+        message: isEditMode
+          ? t("admin.updateSuccess", {
+              defaultValue: "Thông tin thú cưng đã được cập nhật.",
+            })
+          : t("createPet.successMessage", {
+              defaultValue: "Tin của bạn đang chờ được duyệt.",
+            }),
+      });
     } catch (err) {
-      setError(err.message);
+      // --- THẤT BẠI ---
+      setPopup({
+        show: true,
+        type: "error",
+        title: isEditMode ? "Cập nhật thất bại ⚠️" : "Đăng tin thất bại ⚠️",
+        message: err.message || "Có lỗi xảy ra",
+      });
     }
   };
 
-  // === SỬA LỖI ẢNH ===
-  // Hàm trợ giúp sửa lỗi link ảnh
   const getImageUrl = (url) => {
     if (!url) return "";
-    // Nếu link đã là URL đầy đủ (bắt đầu bằng http) thì dùng luôn
-    if (url.startsWith("http")) {
-      return url;
-    }
-    // Nếu là link upload (bắt đầu bằng /), thêm prefix
+    if (url.startsWith("http")) return url;
     return `http://localhost:5000${url}`;
   };
 
-  if (loading) return <p>Loading pet data...</p>;
+  if (loading) return <p className="loading-text">Loading pet data...</p>;
 
   return (
     <div className="auth-container">
+      {/* --- POPUP MODAL --- */}
+      {popup.show && (
+        <div className="modal-overlay">
+          <div className={`modal-box ${popup.type}`}>
+            <span className="modal-icon">
+              {popup.type === "success" ? "🐶✅" : "🤖🚫"}
+            </span>
+            <h3>{popup.title}</h3>
+            <p>{popup.message}</p>
+            <button className="btn-close" onClick={closePopup}>
+              {popup.type === "success" ? "Tuyệt vời" : "Để tôi xem lại"}
+            </button>
+          </div>
+        </div>
+      )}
+
       <form
         onSubmit={handleSubmit}
         className="auth-form"
@@ -156,12 +208,7 @@ const CreatePetPost = () => {
             : t("createPet.title", { defaultValue: "Đăng tin Nhận nuôi" })}
         </h2>
 
-        {error && <div className="error-message">{error}</div>}
-        {successMessage && (
-          <div className="success-message">{successMessage}</div>
-        )}
-
-        {/* === SỬA LỖI 2: THÊM LẠI CÁC TRƯỜNG BỊ THIẾU === */}
+        {/* Các trường nhập liệu */}
         <div className="form-group">
           <label htmlFor="name">{t("createPet.name")}*</label>
           <input
@@ -173,6 +220,7 @@ const CreatePetPost = () => {
             required
           />
         </div>
+
         <div className="form-group">
           <label htmlFor="species">{t("createPet.species")}*</label>
           <select
@@ -187,6 +235,7 @@ const CreatePetPost = () => {
             <option value="Other">{t("createPet.other")}</option>
           </select>
         </div>
+
         <div className="form-group">
           <label htmlFor="breed">{t("createPet.breed")}</label>
           <input
@@ -198,6 +247,7 @@ const CreatePetPost = () => {
             placeholder={t("createPet.breedPlaceholder")}
           />
         </div>
+
         <div className="form-group-row">
           <div className="form-group">
             <label htmlFor="age">{t("createPet.age")}</label>
@@ -226,6 +276,7 @@ const CreatePetPost = () => {
             </select>
           </div>
         </div>
+
         <div className="form-group checkbox-group">
           <label>
             <input
@@ -246,6 +297,7 @@ const CreatePetPost = () => {
             {t("createPet.vaccinated")}
           </label>
         </div>
+
         <div className="form-group">
           <label htmlFor="description">{t("createPet.description")}*</label>
           <textarea
@@ -254,13 +306,11 @@ const CreatePetPost = () => {
             value={formData.description}
             onChange={handleChange}
             rows="5"
-            placeholder={t("createPet.descPlaceholder")}
             required
+            placeholder={t("createPet.descPlaceholder")}
           ></textarea>
         </div>
-        {/* --- KẾT THÚC CÁC TRƯỜNG BỊ THIẾU --- */}
 
-        {/* Trường Status (Chỉ Admin thấy khi Sửa) */}
         {isEditMode && (
           <div className="form-group">
             <label htmlFor="status">
@@ -286,7 +336,7 @@ const CreatePetPost = () => {
               ? t("admin.changeImage", { defaultValue: "Thay đổi ảnh" })
               : t("createPet.imageUpload", {
                   defaultValue: "Tải ảnh đại diện",
-                })}
+                })}{" "}
             *
           </label>
           <input
@@ -296,10 +346,9 @@ const CreatePetPost = () => {
             accept="image/jpeg,image/png,image/gif"
             onChange={handleImageChange}
             ref={fileInputRef}
-            required={!isEditMode} // Chỉ bắt buộc khi tạo mới
+            required={!isEditMode}
           />
 
-          {/* Sửa lỗi hiển thị ảnh cũ */}
           {isEditMode && !imageFile && existingImage && (
             <div style={{ marginTop: "10px" }}>
               <p>

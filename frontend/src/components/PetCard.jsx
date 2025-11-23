@@ -2,7 +2,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next"; // 1. Import hook dịch
-
+import { motion } from "framer-motion";
 const PetCard = ({ pet }) => {
   const { t } = useTranslation(); // 2. Lấy hàm dịch
 
@@ -20,7 +20,18 @@ const PetCard = ({ pet }) => {
 
   return (
     <Link to={`/pet/${pet._id}`} className="pet-card-link">
-      <div className="pet-detail-card">
+      <motion.div
+        className="pet-detail-card"
+        initial={{ opacity: 0, scale: 0.9 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.3 }}
+        viewport={{ once: true }}
+        // Hiệu ứng Hover (Nổi lên)
+        whileHover={{
+          y: -10, // Bay lên 10px
+          boxShadow: "0px 10px 20px rgba(0,0,0,0.15)", // Đổ bóng đậm hơn
+        }}
+      >
         {/* Banner "ADOPTED" (Code của bạn - đã giữ lại) */}
         {pet.status === "Adopted" && (
           <div className="adopted-banner">
@@ -77,7 +88,7 @@ const PetCard = ({ pet }) => {
             )}
           </div>
         </div>
-      </div>
+      </motion.div>
     </Link>
   );
 };

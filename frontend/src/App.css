@@ -201,7 +201,15 @@ body {
   background-color: #8a4e32;
   border-radius: 50%;
   margin: 0 auto 1.5rem auto;
-  border: 5px solid #fff;
+  border: 2px solid #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-family: "Jua", sans-serif;
+  box-shadow: 0 4px 10px rgba(139, 69, 19, 0.3);
 }
 
 .step__title {
@@ -210,7 +218,9 @@ body {
   font-weight: 600;
   margin-bottom: 0.5rem;
 }
-
+.step__circle:hover {
+  transform: scale(1.1); /* Phóng to nhẹ khi hover */
+}
 .step__description {
   font-family: K2D, sans-serif;
   color: #866452;
@@ -795,7 +805,7 @@ body {
   transition: background-color 0.2s;
 }
 .send-button:hover {
-  background-color: #8ab57a;
+  background-color: #79c65f;
 }
 .donation-channels {
   flex: 1;
@@ -1920,31 +1930,111 @@ body {
 /* ========================================= */
 .chat-page-container {
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 30px 15px;
-  background-color: #f7f7f7;
-  min-height: calc(100vh - 80px); /* 100% chiều cao trừ header */
+  height: 100vh;
+  background-color: #fff;
+  overflow: hidden;
 }
 
-.chat-modal {
-  background: white;
-  width: 100%;
-  max-width: 600px;
-  height: 70vh;
-  border-radius: 8px;
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+/* Sidebar bên trái */
+.chat-sidebar {
+  width: 360px;
+  border-right: 1px solid #e5e5e5;
   display: flex;
   flex-direction: column;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.chat-sidebar-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e5e5;
+  flex-shrink: 0;
+}
+
+.chat-sidebar-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #050505;
+}
+
+/* Chat modal - Khung bên phải */
+.chat-modal {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  flex: 1;
+  background: white;
+}
+
+/* Danh sách conversation trong sidebar */
+.chat-sidebar .conversation-list {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.chat-sidebar .conversation-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+  position: relative;
+}
+
+.chat-sidebar .conversation-item:hover {
+  background-color: #f2f2f2;
+}
+
+.chat-sidebar .conversation-item.active {
+  background-color: #e7f3ff;
+}
+
+.chat-sidebar .conversation-item .chat-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.chat-sidebar .conversation-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-sidebar .conversation-details strong {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #050505;
+  display: block;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-sidebar .conversation-details p {
+  margin: 0;
+  color: #65676b;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .chat-header {
-  padding: 10px 15px;
-  border-bottom: 1px solid #eee;
+  padding: 12px 20px;
+  border-bottom: 1px solid #e5e5e5;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  flex-shrink: 0;
 }
 .chat-header h3 {
   margin: 0;
@@ -1965,20 +2055,21 @@ body {
 }
 
 .chat-body {
-  flex-grow: 1;
-  padding: 15px;
+  flex: 1;
+  padding: 20px;
+  padding-bottom: 10px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  background-color: #f7f7f7; /* Nền xám nhạt cho khu vực chat */
+  gap: 12px;
+  background-color: #fff;
 }
 
 .chat-message-wrapper {
   display: flex;
   align-items: flex-end;
-  gap: 10px;
-  max-width: 90%;
+  gap: 8px;
+  max-width: 60%;
 }
 
 .chat-message {
@@ -1999,98 +2090,147 @@ body {
 
 /* Tin nhắn GỬI ĐI */
 .chat-message-wrapper.sent {
-  justify-content: flex-end; /* Căn phải */
+  justify-content: flex-end;
   align-self: flex-end;
 }
 .chat-message-wrapper.sent .chat-message {
-  background-color: #007bff; /* Màu xanh dương */
+  background-color: #0084ff;
   color: white;
-  border-bottom-right-radius: 5px;
+  border-bottom-right-radius: 4px;
 }
 
 /* Tin nhắn NHẬN ĐƯỢC */
 .chat-message-wrapper.received {
-  justify-content: flex-start; /* Căn trái */
+  justify-content: flex-start;
   align-self: flex-start;
 }
 .chat-message-wrapper.received .chat-message {
-  background-color: #e5e5ea; /* Màu xám nhạt */
-  color: #333;
-  border-bottom-left-radius: 5px;
+  background-color: #e5e5ea;
+  color: #000;
+  border-bottom-left-radius: 4px;
 }
 
 .chat-footer {
-  padding: 10px;
-  border-top: 1px solid #eee;
+  padding: 12px 20px;
+  border-top: 1px solid #e5e5e5;
   display: flex;
+  gap: 10px;
+  align-items: center;
   background: #fff;
+  flex-shrink: 0;
 }
 .chat-footer input {
-  flex-grow: 1;
-  border: 1px solid #ddd;
+  flex: 1;
+  border: 1px solid #e5e5e5;
   border-radius: 20px;
-  padding: 10px 15px;
+  padding: 10px 18px;
+  font-size: 0.95rem;
+  outline: none;
+  background: #f0f2f5;
+}
+.chat-footer input:focus {
+  background: #fff;
+  border-color: #0084ff;
 }
 .chat-footer button {
-  background-color: #8a7463;
+  background-color: #0084ff;
   color: white;
   border: none;
-  border-radius: 5px;
-  padding: 0 15px;
-  margin-left: 10px;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  transition: background-color 0.2s;
+  flex-shrink: 0;
+}
+.chat-footer button:hover {
+  background-color: #0073e6;
 }
 
 /* ========================================= */
 /* === Inbox Page Styles === */
 /* ========================================= */
 .inbox-container {
-  max-width: 800px;
-  margin: 30px auto;
+  max-width: 100%;
+  height: 100vh;
+  margin: 0;
   background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 
 .inbox-container h2 {
-  padding: 20px;
+  padding: 16px 20px;
   margin: 0;
-  border-bottom: 1px solid #eee;
-  text-align: center;
+  border-bottom: 1px solid #e5e5e5;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #050505;
+  background: #fff;
+  flex-shrink: 0;
 }
 
 .conversation-list {
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+  flex: 1;
 }
 
 .conversation-item {
   display: flex;
   align-items: center;
-  gap: 15px;
-  padding: 15px 20px;
-  border-bottom: 1px solid #f0f0f0;
+  gap: 12px;
+  padding: 12px 16px;
   cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.conversation-item:last-child {
-  border-bottom: none;
+  transition: background-color 0.15s;
+  position: relative;
 }
 
 .conversation-item:hover {
-  background-color: #fafafa;
+  background-color: #f2f2f2;
+}
+
+.conversation-item.active {
+  background-color: #e7f3ff;
+}
+
+.conversation-details {
+  flex: 1;
+  min-width: 0;
 }
 
 .conversation-details strong {
-  font-size: 1.1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #050505;
+  display: block;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .conversation-details p {
-  margin: 2px 0 0;
-  color: #777;
-  font-size: 0.9rem;
+  margin: 0;
+  color: #65676b;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Avatar trong inbox */
+.conversation-item .chat-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
 }
 
 /* Tái sử dụng style avatar từ chat */
@@ -2232,4 +2372,746 @@ body {
 /* Ẩn icon fa-user cũ nếu còn */
 .user-icon-wrapper .fa-user {
   display: none;
+}
+
+/* ========================================= */
+/* === Chat Pet Context Banner === */
+/* ========================================= */
+.chat-pet-context {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  background: #f0f2f5;
+  border-bottom: 1px solid #e5e5e5;
+  flex-shrink: 0;
+}
+.chat-pet-context img {
+  width: 40px;
+  height: 40px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+.chat-pet-context span {
+  font-size: 0.9rem;
+  color: #555;
+}
+
+/* ========================================= */
+/* === Chat Suggestion Styles === */
+/* ========================================= */
+
+/* ========================================= */
+/* === Chat Suggestion Animations (Floating) === */
+/* ========================================= */
+
+.chat-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 15px;
+  border-top: 1px solid #f0f0f0;
+  background: linear-gradient(to bottom, #ffffff, #fbfbfb);
+  /* Ẩn thanh cuộn nếu quá nhiều gợi ý */
+  overflow-x: hidden;
+}
+
+.suggestion-button {
+  background-color: #fff;
+  border: 1px solid #e0e0e0;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  color: #555;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+
+  /* === KEY: Thiết lập Animation === */
+  opacity: 0; /* Ẩn lúc đầu */
+
+  /* Animation 1: 'fadeInUp' chạy 1 lần trong 0.5s để xuất hiện 
+     Animation 2: 'float' chạy vô hạn trong 3s để trôi nổi 
+     
+     Chúng ta dùng biến var(--i) để tính độ trễ cho từng nút khác nhau
+  */
+  animation: fadeInUp 0.6s ease-out forwards calc(var(--i) * 0.1s),
+    float 3s ease-in-out infinite calc(var(--i) * 0.2s + 0.6s);
+  /* Delay của float = delay xuất hiện + thời gian xuất hiện */
+
+  transition: all 0.2s ease;
+}
+
+.suggestion-button:hover {
+  background-color: #8a7463;
+  color: white;
+  border-color: #8a7463;
+  box-shadow: 0 5px 15px rgba(138, 116, 99, 0.3);
+  /* Tạm dừng trôi nổi khi hover để dễ bấm */
+  animation-play-state: paused;
+  transform: translateY(-2px);
+}
+
+/* --- Keyframes: Xuất hiện từ dưới lên --- */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* --- Keyframes: Trôi nổi nhẹ nhàng --- */
+@keyframes float {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  } /* Bay lên 6px */
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+/* ========= Card xác nhận nhận nuôi ========= */
+.adoption-confirm-banner {
+  padding: 12px 20px;
+  background: #fff;
+  border-top: 1px solid #e5e5e5;
+  flex-shrink: 0;
+}
+
+.adoption-confirm-card {
+  width: 100%;
+  background: linear-gradient(135deg, #fff8f0 0%, #ffe6d5 100%);
+  border: 2px solid #8a7463;
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: 0 2px 8px rgba(255, 154, 60, 0.15);
+  animation: fadeInUp 0.5s ease-out forwards;
+  box-sizing: border-box; /* Tính cả padding và border vào width */
+}
+
+.adoption-confirm-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.adoption-emoji {
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  animation: bounce 2s ease-in-out infinite;
+}
+
+.adoption-text {
+  color: #8a4a00;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  margin: 0;
+  font-weight: 500;
+}
+
+.btn-confirm-adoption {
+  width: auto;
+  max-width: 70%;
+  margin: 0 auto;
+  display: block;
+  background: linear-gradient(135deg, #8a7463 0%, #8a7463 100%);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(255, 154, 60, 0.25);
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.btn-confirm-adoption:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 154, 60, 0.4);
+  background: linear-gradient(135deg, #8a7463 0%, #8a7463 100%);
+}
+
+.btn-confirm-adoption:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-confirm-adoption:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 8px 20px rgba(255, 154, 60, 0.2);
+  }
+  50% {
+    box-shadow: 0 8px 30px rgba(255, 154, 60, 0.4);
+  }
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* Banner ngữ cảnh pet (từ bước trước) */
+.chat-pet-context {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 15px;
+  background: #f7f7f7;
+  border-bottom: 1px solid #eee;
+}
+.chat-pet-context img {
+  width: 40px;
+  height: 40px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+.chat-pet-context span {
+  font-size: 0.9rem;
+  color: #555;
+}
+
+/* ========================================= */
+/* === Confirmation Modal Styles === */
+/* ========================================= */
+
+/* Lớp phủ mờ toàn màn hình */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000; /* Nằm trên cùng */
+  animation: fadeIn 0.2s ease-out;
+}
+
+.confirm-modal {
+  background: white;
+  width: 90%;
+  max-width: 400px;
+  border-radius: 8px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+  animation: slideDown 0.3s ease-out;
+}
+
+.confirm-header {
+  padding: 15px 20px;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f9f9f9;
+}
+
+.confirm-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #333;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #888;
+}
+
+.confirm-body {
+  padding: 20px;
+  font-size: 1rem;
+  color: #555;
+  text-align: center;
+}
+
+.confirm-footer {
+  padding: 15px 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid #eee;
+}
+
+.confirm-footer button {
+  padding: 8px 16px;
+  border-radius: 5px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+
+.btn-cancel {
+  background-color: #e0e0e0;
+  color: #333;
+}
+
+.btn-confirm-delete {
+  background-color: #dc3545; /* Màu đỏ cảnh báo */
+  color: white;
+}
+
+.confirm-footer button:hover {
+  opacity: 0.9;
+}
+
+/* Animation */
+@keyframes slideDown {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* ========================================= */
+/* === Messenger Style: Seen Avatar & Tooltip === */
+/* ========================================= */
+
+/* Container của tin nhắn để định vị tooltip */
+.chat-message-group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 15px; /* Tăng khoảng cách giữa các tin */
+}
+
+.chat-message-wrapper {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 80%;
+}
+
+/* Tooltip thời gian (Hiện khi hover) */
+.message-tooltip {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  z-index: 100;
+  pointer-events: none; /* Không làm phiền chuột */
+
+  /* Hiệu ứng hiện */
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+/* Vị trí Tooltip cho tin nhắn GỬI */
+.chat-message-wrapper.sent .message-tooltip {
+  right: 105%; /* Hiện bên trái tin nhắn */
+}
+
+/* Vị trí Tooltip cho tin nhắn NHẬN */
+.chat-message-wrapper.received .message-tooltip {
+  left: 105%; /* Hiện bên phải tin nhắn */
+}
+
+/* Hiện tooltip khi hover vào wrapper */
+.chat-message-wrapper:hover .message-tooltip {
+  opacity: 1;
+}
+
+/* Avatar nhỏ xíu "Đã xem" */
+.seen-avatar {
+  width: 16px; /* Kích thước nhỏ giống Messenger */
+  height: 16px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-top: 2px;
+  align-self: flex-end; /* Nằm bên phải cùng */
+  border: 1px solid #fff; /* Viền trắng nhỏ */
+}
+
+/* Căn chỉnh lại nhóm tin nhắn gửi đi */
+.chat-message-group.sent {
+  align-items: flex-end;
+}
+.chat-message-group.received {
+  align-items: flex-start;
+}
+
+.status-badge.status-adopted {
+  background-color: #d4edda; /* Nền xanh lá nhạt */
+  color: #155724; /* Chữ xanh lá đậm */
+  border: 1px solid #c3e6cb;
+}
+
+/* Container chính */
+.related-pets-container {
+  margin-top: 40px;
+  padding-top: 30px;
+  border-top: 1px solid #eee;
+}
+
+.related-title {
+  font-size: 24px;
+  font-family: K2D, sans-serif;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 20px;
+  text-align: center; /* Căn giữa tiêu đề cho đẹp */
+}
+
+/* Lưới hiển thị (Grid) - Tự động chia cột */
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(250px, 1fr)
+  ); /* Mỗi thẻ tối thiểu 250px */
+  gap: 25px; /* Khoảng cách giữa các thẻ */
+}
+
+/* Thẻ thú cưng (Card) */
+.pet-card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  text-decoration: none; /* Bỏ gạch chân link */
+  color: inherit;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border: 1px solid #f0f0f0;
+}
+
+/* Hiệu ứng khi di chuột vào thẻ */
+.pet-card:hover {
+  transform: translateY(-5px); /* Bay lên nhẹ */
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* Khung ảnh */
+.card-image-wrapper {
+  width: 100%;
+  height: 220px; /* Chiều cao cố định cho ảnh đều nhau */
+  position: relative;
+  background-color: #f9f9f9;
+}
+
+.card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Cắt ảnh cho vừa khung mà không bị méo */
+}
+
+/* Badge trạng thái (Đã được nuôi) */
+.status-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: #ff4d4f; /* Màu đỏ */
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 4px 10px;
+  border-radius: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Phần nội dung chữ */
+.card-info {
+  padding: 15px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.pet-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #2c3e50;
+  margin: 0;
+}
+
+.pet-breed {
+  font-size: 12px;
+  background-color: #fff7e6; /* Màu cam nhạt */
+  color: #d46b08;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.pet-details {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #666;
+}
+
+.dot-separator {
+  width: 4px;
+  height: 4px;
+  background-color: #ccc;
+  border-radius: 50%;
+}
+
+/* Responsive cho mobile */
+@media (max-width: 600px) {
+  .related-grid {
+    grid-template-columns: repeat(2, 1fr); /* Mobile hiện 2 cột */
+    gap: 15px;
+  }
+
+  .card-image-wrapper {
+    height: 160px; /* Ảnh nhỏ lại chút trên mobile */
+  }
+}
+
+/* Container form */
+.auth-container {
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+}
+
+.auth-form {
+  background: #fff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  width: 100%;
+  max-width: 600px;
+}
+
+.auth-form h2 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 25px;
+  font-size: 28px;
+}
+
+/* --- FORM STYLES --- */
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 600;
+  color: #555;
+}
+
+.form-group input[type="text"],
+.form-group select,
+.form-group textarea,
+.form-group input[type="file"] {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 15px;
+  transition: border 0.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #ff914d; /* Màu cam chủ đạo */
+  outline: none;
+}
+
+.form-group-row {
+  display: flex;
+  gap: 15px;
+}
+
+.form-group-row .form-group {
+  flex: 1;
+}
+
+.checkbox-group {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.checkbox-group label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: normal;
+  cursor: pointer;
+}
+
+.submit-button {
+  width: 100%;
+  padding: 12px;
+  background-color: #ff914d;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s;
+  margin-top: 10px;
+}
+
+.submit-button:hover {
+  background-color: #e67e22;
+}
+
+/* --- POPUP / MODAL STYLES (QUAN TRỌNG) --- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.75);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  backdrop-filter: blur(5px);
+  animation: fadeIn 0.3s ease-out;
+}
+
+.modal-box {
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 420px;
+  text-align: center;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+  position: relative;
+  animation: zoomIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Style cho Popup Thành Công */
+.modal-box.success {
+  border-top: 6px solid #52c41a;
+}
+.modal-box.success h3 {
+  color: #52c41a;
+}
+.modal-box.success .btn-close {
+  background: #52c41a;
+  box-shadow: 0 4px 15px rgba(82, 196, 26, 0.4);
+}
+.modal-box.success .btn-close:hover {
+  background: #389e0d;
+}
+
+/* Style cho Popup Thất Bại */
+.modal-box.error {
+  border-top: 6px solid #ff4d4f;
+}
+.modal-box.error h3 {
+  color: #ff4d4f;
+}
+.modal-box.error .btn-close {
+  background: #ff4d4f;
+  box-shadow: 0 4px 15px rgba(255, 77, 79, 0.4);
+}
+.modal-box.error .btn-close:hover {
+  background: #d9363e;
+}
+
+.modal-icon {
+  font-size: 50px;
+  display: block;
+  margin-bottom: 15px;
+}
+
+.modal-box h3 {
+  margin: 0 0 10px 0;
+  font-size: 24px;
+}
+
+.modal-box p {
+  font-size: 16px;
+  color: #666;
+  line-height: 1.5;
+  margin-bottom: 25px;
+}
+
+.btn-close {
+  color: white;
+  border: none;
+  padding: 12px 35px;
+  font-size: 16px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.3s;
+  font-weight: bold;
+}
+
+.btn-close:active {
+  transform: scale(0.95);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes zoomIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }

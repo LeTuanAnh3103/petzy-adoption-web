@@ -84,5 +84,16 @@
     "role": "Vai trò",
     "myPosts": "Bài đăng của tôi",
     "noPosts": "Bạn chưa đăng tin thú cưng nào."
+  },
+  "chat": {
+    "about": "Về bé:",
+    "suggestion1": "Tôi quan tâm đến bé này!",
+    "suggestion2": "Thú cưng này còn không?",
+    "suggestion3": "Bé này bao nhiêu tuổi rồi?",
+    "suggestion4": "Bé đã được tiêm phòng chưa?",
+    "suggestion5": "Bé có thân thiện với trẻ em không?",
+    "suggestion6": "Tôi có thể đến xem bé trực tiếp được không?",
+    "suggestion7": "Thủ tục nhận nuôi như thế nào ạ?",
+    "suggestion8": "Bé có kén ăn không?"
   }
 }
