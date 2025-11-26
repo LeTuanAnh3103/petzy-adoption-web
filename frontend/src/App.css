@@ -11,15 +11,26 @@ body {
 /* --- Header --- */
 .header {
   display: flex;
-  justify-content: space-between; /* Đẩy các phần sang hai bên */
+  justify-content: space-between;
   align-items: center;
-  padding: 15px 50px;
-  background-color: #ffffff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-  position: sticky;
+  padding: 20px 50px;
+  background-color: transparent; /* Trong suốt ban đầu */
+  box-shadow: none; /* Không có shadow */
+  position: fixed; /* Fixed để nằm chồng lên */
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 1000;
+  transition: all 0.3s ease-in-out;
 }
+
+/* Header khi scroll xuống */
+.header.scrolled {
+  padding: 10px 50px;
+  background-color: rgba(255, 255, 255, 0.98); /* Nền trắng đục */
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.15);
+}
+
 .header-left {
   display: flex;
   align-items: center;
@@ -35,8 +46,14 @@ body {
 /* ... các style cũ của bạn ... */
 
 .welcome-message {
-  color: #555;
+  color: #ffffff; /* Trắng ban đầu */
   font-weight: 600;
+  transition: color 0.3s ease-in-out;
+}
+
+/* Welcome message khi scroll */
+.header.scrolled .welcome-message {
+  color: #555; /* Xám đậm khi scroll */
 }
 
 .user-icon-wrapper {
@@ -104,24 +121,50 @@ body {
   align-items: center;
   font-size: 1.8rem;
   font-weight: bold;
-  color: #333;
+  color: #ffffff; /* Trắng ban đầu */
   text-decoration: none;
+  transition: all 0.3s ease-in-out;
+}
+
+/* Logo khi scroll */
+.header.scrolled .header__logo {
+  font-size: 1.5rem;
+  color: #333; /* Đen khi scroll */
+}
+
+.header__logo .logo-image {
+  width: 40px;
+  height: 40px;
+  margin-right: 10px;
+  transition: all 0.3s ease-in-out;
+}
+
+/* Logo image nhỏ hơn khi scroll */
+.header.scrolled .header__logo .logo-image {
+  width: 32px;
+  height: 32px;
 }
 
 .header__nav a {
   margin-left: 2rem;
   text-decoration: none;
   font-weight: 500;
-  transition: color 0.2s;
+  color: #ffffff; /* Trắng ban đầu */
+  transition: all 0.3s ease-in-out;
 }
 
 .header__nav a:hover {
-  color: #00aeef;
+  color: #a0ca92; /* Xanh lá khi hover */
+}
+
+/* Nav links khi scroll */
+.header.scrolled .header__nav a {
+  color: #555; /* Xám đậm khi scroll */
 }
 
 /* --- Hero Section --- */
 .hero {
-  background-color: #d1c8bb;
+  background-color: #bfb5a4;
   position: relative; /* Quan trọng: Để ảnh có thể định vị tương đối với nó */
   padding-top: 60px;
   overflow: hidden; /* Đảm bảo không có scrollbar nếu ảnh tràn ra ngoài */
@@ -250,12 +293,12 @@ body {
 .header__nav a,
 .login-link {
   /* 1. Đổi font chữ */
-  font-family: "Jua", sans-serif;
+  font-family: "Baloo 2", cursive;
 
   text-decoration: none;
-  color: #555;
+  color: #ffff;
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 18px;
   padding: 8px 0;
   position: relative;
   transition: color 0.2s ease-in-out;
@@ -561,6 +604,9 @@ body {
 }
 .main-image {
   width: 100%;
+  max-width: 440px;
+  max-height: 440px;
+  object-fit: cover;
   border-radius: 15px;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
 }
@@ -592,20 +638,28 @@ body {
   color: #555;
   margin-bottom: 30px;
 }
-.adoption-button {
+.adoption-button,
+.chat-button {
   display: inline-block;
-  background-color: #866452; /* Màu xanh lá cây */
+  background-color: #aac633; /* Màu xanh lá cây */
   color: white;
   padding: 15px 30px;
   border-radius: 8px;
   text-decoration: none;
   font-weight: bold;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
   transition: background-color 0.2s;
 }
-.adoption-button:hover {
-  background-color: #b89f91;
+.adoption-button:hover,
+.chat-button:hover {
+  background-color: #aac633;
+  box-shadow: 0 2px 2px 1px rgb(0, 0, 0, 0.5);
+  transform: translateY(-2px);
 }
-.adoption-button i {
+.adoption-button i,
+.chat-button i {
   margin-left: 10px;
 }
 
@@ -889,17 +943,7 @@ body {
   text-align: right;
   margin-bottom: 20px;
 }
-.submit-button {
-  width: 100%;
-  padding: 15px;
-  background-color: #8a7463;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  font-size: 1.1rem;
-  font-weight: bold;
-  cursor: pointer;
-}
+
 .social-login {
   text-align: center;
   margin: 20px 0;
@@ -913,6 +957,7 @@ body {
   text-decoration: none;
   color: white;
   font-weight: bold;
+  box-sizing: border-box;
 }
 .google {
   background-color: #db4437;
@@ -1930,7 +1975,7 @@ body {
 /* ========================================= */
 .chat-page-container {
   display: flex;
-  height: 100vh;
+  height: calc(100vh - 70px); /* Trừ chiều cao header (~70px) */
   background-color: #fff;
   overflow: hidden;
 }
@@ -2246,16 +2291,21 @@ body {
 /* ========================================= */
 
 .inbox-link {
-  position: relative; /* Để định vị badge */
-  color: #555; /* Màu icon */
-  font-size: 1.3rem; /* Kích thước icon */
-  margin: 0 10px; /* Khoảng cách */
-  transition: color 0.2s;
+  position: relative;
+  color: #ffffff; /* Trắng ban đầu */
+  font-size: 1.3rem;
+  margin: 0 10px;
+  transition: all 0.3s ease-in-out;
 }
 .inbox-link:hover {
-  color: #8a7463;
+  color: #a0ca92;
 }
-.inbox-link.active {
+
+/* Inbox link khi scroll */
+.header.scrolled .inbox-link {
+  color: #555;
+}
+.header.scrolled .inbox-link:hover {
   color: #8a7463;
 }
 
@@ -2992,12 +3042,14 @@ body {
   background-color: #ff914d;
   color: white;
   border: none;
-  border-radius: 6px;
+  border-radius: 5px;
   font-size: 16px;
   font-weight: bold;
   cursor: pointer;
   transition: background 0.3s;
   margin-top: 10px;
+  display: block;
+  box-sizing: border-box;
 }
 
 .submit-button:hover {

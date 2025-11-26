@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
 const passport = require('passport');
-const upload = require('../middleware/upload');
+const { uploadAvatar } = require('../middleware/upload');
 
 // Import controller
 const authController = require('../controllers/authController');
@@ -29,6 +29,8 @@ router.get('/me', auth, authController.getMe);
 
 // --- RESET MẬT KHẨU ---
 router.post('/reset-password/:token', authController.resetPassword);
-router.put('/me', [auth, upload.single('avatar')], authController.updateProfile);
+
+// --- CẬP NHẬT THÔNG TIN & AVATAR ---
+router.put('/me', [auth, uploadAvatar.single('avatar')], authController.updateProfile);
 
 module.exports = router;

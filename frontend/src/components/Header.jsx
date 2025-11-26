@@ -13,6 +13,21 @@ const Header = () => {
   const navigate = useNavigate();
   const socket = useSocket();
   const [unreadCount, setUnreadCount] = useState(0);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  // Detect scroll để thêm class "scrolled"
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 50) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const fetchUnreadCount = async () => {
     const token = localStorage.getItem("token");
@@ -78,7 +93,7 @@ const Header = () => {
   };
 
   return (
-    <header className="header">
+    <header className={`header ${isScrolled ? "scrolled" : ""}`}>
       <div className="header-left">
         <NavLink to="/" className="header__logo">
           <img src={PawImage} alt="Petzy Logo" className="logo-image" />
@@ -87,7 +102,7 @@ const Header = () => {
         <nav className="header__nav">
           <NavLink to="/">{t("header.home")}</NavLink>
           <NavLink to="/adopt">{t("header.adopt")}</NavLink>
-          <NavLink to="/match-me">{t("header.findMatch")}</NavLink>
+          {/* <NavLink to="/match-me">{t("header.findMatch")}</NavLink>*/}
           <NavLink to="/donate">{t("header.support")}</NavLink>
           <NavLink to="/create-post" className="create-post-link">
             {t("header.postPet")}

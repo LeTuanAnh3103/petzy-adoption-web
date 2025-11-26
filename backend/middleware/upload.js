@@ -1,33 +1,37 @@
 // backend/middleware/upload.js
 const multer = require('multer');
-const path = require('path');
+const { CloudinaryStorage } = require('multer-storage-cloudinary');
+const cloudinary = require('../config/cloudinary');
 
-// Cấu hình lưu trữ cho Multer
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, 'uploads/'); // Ảnh sẽ được lưu vào thư mục 'uploads/'
-  },
-  filename: (req, file, cb) => {
-    // Đặt tên file là: fieldname-timestamp.ext
-    // Ví dụ: image-1678888888888.jpeg
-    cb(null, file.fieldname + '-' + Date.now() + path.extname(file.originalname));
-  },
-});
-
-// Cấu hình lọc file (chỉ cho phép ảnh)
-const fileFilter = (req, file, cb) => {
-  if (file.mimetype === 'image/jpeg' || file.mimetype === 'image/png' || file.mimetype === 'image/gif') {
-    cb(null, true); // Cho phép file
-  } else {
-    cb(new Error('Chỉ cho phép file ảnh (JPEG, PNG, GIF)!'), false); // Từ chối file
+// Cấu hình Cloudinary Storage cho Avatar
+const avatarStorage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: 'user_avatars',
+    allowed_formats: ['jpg', 'jpeg', 'png', 'gif', 'webp'],
+    transformation: [{ width: 500, height: 500, crop: 'limit' }]
   }
-};
-
-// Khởi tạo Multer với cấu hình
-const upload = multer({
-  storage: storage,
-  fileFilter: fileFilter,
-  limits: { fileSize: 1024 * 1024 * 5 } // Giới hạn kích thước file 5MB
 });
 
-module.exports = upload;
+// Cấu hình Cloudinary Storage cho Pet Images
+const petStorage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: 'pet_images',
+    allowed_formats: ['jpg', 'jpeg', 'png', 'gif', 'webp'],
+  }
+});
+
+// Upload cho Avatar
+const uploadAvatar = multer({
+  storage: avatarStorage,
+  limits: { fileSize: 5 * 1024 * 1024 } // 5MB
+});
+
+// Upload cho Pet Images
+const uploadPet = multer({
+  storage: petStorage,
+  limits: { fileSize: 5 * 1024 * 1024 } // 5MB
+});
+
+module.exports = { uploadAvatar, uploadPet };

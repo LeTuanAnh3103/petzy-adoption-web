@@ -65,7 +65,7 @@ const AdminPetManagement = () => {
     if (image_url.startsWith("http")) {
       return image_url;
     }
-    return `http://localhost:5000${image_url}`;
+    return `${image_url}`;
   };
 
   // === SỬA LỖI TẠI ĐÂY: THÊM HÀM MỞ MODAL ===

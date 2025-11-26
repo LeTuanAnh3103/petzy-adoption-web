@@ -3,8 +3,7 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 const User = require('../models/User');
-const fs = require('fs'); // <<< THÊM
-const path = require('path'); // <<< THÊM
+const cloudinary = require('../config/cloudinary');
 
 exports.googleCallback = (req, res) => {
     if (!req.user.isActive) {
@@ -140,17 +139,23 @@ exports.updateProfile = async (req, res) => {
 
         // Cập nhật avatar nếu có file mới
         if (req.file) {
-            const newAvatarUrl = `/uploads/${req.file.filename}`;
-            
-            // Xóa ảnh cũ NẾU nó không phải là ảnh mặc định
-            if (user.avatarUrl && user.avatarUrl !== '/uploads/default-avatar.png') {
-                const oldAvatarPath = path.join(__dirname, '..', user.avatarUrl);
-                fs.unlink(oldAvatarPath, (err) => {
-                    if (err) console.error("Failed to delete old avatar:", err);
-                });
+            // Xóa ảnh cũ trên Cloudinary (nếu không phải ảnh mặc định)
+            if (user.avatarUrl && user.avatarUrl.includes('cloudinary.com')) {
+                try {
+                    // Lấy public_id từ URL (ví dụ: user_avatars/avatar-123456)
+                    const urlParts = user.avatarUrl.split('/');
+                    const filename = urlParts[urlParts.length - 1].split('.')[0];
+                    const folder = urlParts[urlParts.length - 2];
+                    const publicId = `${folder}/${filename}`;
+                    
+                    await cloudinary.uploader.destroy(publicId);
+                } catch (err) {
+                    console.error("Failed to delete old avatar from Cloudinary:", err);
+                }
             }
-            // Gán ảnh mới
-            user.avatarUrl = newAvatarUrl;
+            
+            // Gán ảnh mới từ Cloudinary (multer-storage-cloudinary đã upload)
+            user.avatarUrl = req.file.path;
         }
 
         await user.save();

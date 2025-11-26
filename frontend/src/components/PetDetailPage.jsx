@@ -176,7 +176,7 @@ const PetDetailPage = ({ allPets }) => {
 
             {user && petOwner && user._id !== petOwner._id && (
               <button onClick={handleStartChat} className="chat-button">
-                {t("chat.chatWith", { defaultValue: "Chat with Owner" })}
+                {t("chat.chatWith", { defaultValue: "Adoption" })}
               </button>
             )}
           </div>

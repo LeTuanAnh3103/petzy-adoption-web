@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import DetailBanner from "./DetailBanner";
 
 const CreatePetPost = () => {
   const { t } = useTranslation();
@@ -180,202 +181,221 @@ const CreatePetPost = () => {
   if (loading) return <p className="loading-text">Loading pet data...</p>;
 
   return (
-    <div className="auth-container">
-      {/* --- POPUP MODAL --- */}
-      {popup.show && (
-        <div className="modal-overlay">
-          <div className={`modal-box ${popup.type}`}>
-            <span className="modal-icon">
-              {popup.type === "success" ? "🐶✅" : "🤖🚫"}
-            </span>
-            <h3>{popup.title}</h3>
-            <p>{popup.message}</p>
-            <button className="btn-close" onClick={closePopup}>
-              {popup.type === "success" ? "Tuyệt vời" : "Để tôi xem lại"}
-            </button>
-          </div>
-        </div>
-      )}
+    <>
+      {/* Banner trang */}
+      <DetailBanner
+        title={isEditMode ? "Edit Pet" : "Owner Surrender"}
+        breadcrumbs={
+          isEditMode
+            ? [
+                { name: "Home", link: "/" },
+                { name: "Admin", link: "/admin/dashboard" },
+                { name: "Edit Pet", link: null },
+              ]
+            : [
+                { name: "Home", link: "/" },
+                { name: "Surrender", link: null },
+              ]
+        }
+      />
 
-      <form
-        onSubmit={handleSubmit}
-        className="auth-form"
-        encType="multipart/form-data"
-      >
-        <h2>
-          {isEditMode
-            ? t("admin.editPet", { defaultValue: "Chỉnh sửa Thú cưng" })
-            : t("createPet.title", { defaultValue: "Đăng tin Nhận nuôi" })}
-        </h2>
-
-        {/* Các trường nhập liệu */}
-        <div className="form-group">
-          <label htmlFor="name">{t("createPet.name")}*</label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="species">{t("createPet.species")}*</label>
-          <select
-            id="species"
-            name="species"
-            value={formData.species}
-            onChange={handleChange}
-            required
-          >
-            <option value="Dog">{t("createPet.dog")}</option>
-            <option value="Cat">{t("createPet.cat")}</option>
-            <option value="Other">{t("createPet.other")}</option>
-          </select>
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="breed">{t("createPet.breed")}</label>
-          <input
-            type="text"
-            id="breed"
-            name="breed"
-            value={formData.breed}
-            onChange={handleChange}
-            placeholder={t("createPet.breedPlaceholder")}
-          />
-        </div>
-
-        <div className="form-group-row">
-          <div className="form-group">
-            <label htmlFor="age">{t("createPet.age")}</label>
-            <select
-              id="age"
-              name="age"
-              value={formData.age}
-              onChange={handleChange}
-            >
-              <option value="Young">{t("createPet.young")}</option>
-              <option value="Mature">{t("createPet.mature")}</option>
-              <option value="Senior">{t("createPet.senior")}</option>
-            </select>
-          </div>
-          <div className="form-group">
-            <label htmlFor="sex">{t("createPet.sex")}</label>
-            <select
-              id="sex"
-              name="sex"
-              value={formData.sex}
-              onChange={handleChange}
-            >
-              <option value="Male">{t("createPet.male")}</option>
-              <option value="Female">{t("createPet.female")}</option>
-              <option value="Dont know">{t("createPet.dontKnow")}</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="form-group checkbox-group">
-          <label>
-            <input
-              type="checkbox"
-              name="neuter"
-              checked={formData.neuter}
-              onChange={handleChange}
-            />{" "}
-            {t("createPet.neutered")}
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              name="vaccine"
-              checked={formData.vaccine}
-              onChange={handleChange}
-            />{" "}
-            {t("createPet.vaccinated")}
-          </label>
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="description">{t("createPet.description")}*</label>
-          <textarea
-            id="description"
-            name="description"
-            value={formData.description}
-            onChange={handleChange}
-            rows="5"
-            required
-            placeholder={t("createPet.descPlaceholder")}
-          ></textarea>
-        </div>
-
-        {isEditMode && (
-          <div className="form-group">
-            <label htmlFor="status">
-              {t("admin.status", { defaultValue: "Trạng thái" })}
-            </label>
-            <select
-              id="status"
-              name="status"
-              value={formData.status}
-              onChange={handleChange}
-            >
-              <option value="Pending">Pending</option>
-              <option value="Approved">Approved</option>
-              <option value="Adopted">Adopted</option>
-              <option value="Rejected">Rejected</option>
-            </select>
+      <div className="auth-container">
+        {/* --- POPUP MODAL --- */}
+        {popup.show && (
+          <div className="modal-overlay">
+            <div className={`modal-box ${popup.type}`}>
+              <span className="modal-icon">
+                {popup.type === "success" ? "🐶✅" : "🤖🚫"}
+              </span>
+              <h3>{popup.title}</h3>
+              <p>{popup.message}</p>
+              <button className="btn-close" onClick={closePopup}>
+                {popup.type === "success" ? "Tuyệt vời" : "Để tôi xem lại"}
+              </button>
+            </div>
           </div>
         )}
 
-        <div className="form-group">
-          <label htmlFor="image">
+        <form
+          onSubmit={handleSubmit}
+          className="auth-form"
+          encType="multipart/form-data"
+        >
+          <h2>
             {isEditMode
-              ? t("admin.changeImage", { defaultValue: "Thay đổi ảnh" })
-              : t("createPet.imageUpload", {
-                  defaultValue: "Tải ảnh đại diện",
-                })}{" "}
-            *
-          </label>
-          <input
-            type="file"
-            id="image"
-            name="image"
-            accept="image/jpeg,image/png,image/gif"
-            onChange={handleImageChange}
-            ref={fileInputRef}
-            required={!isEditMode}
-          />
+              ? t("admin.editPet", { defaultValue: "Chỉnh sửa Thú cưng" })
+              : t("createPet.title", { defaultValue: "Đăng tin Nhận nuôi" })}
+          </h2>
 
-          {isEditMode && !imageFile && existingImage && (
-            <div style={{ marginTop: "10px" }}>
-              <p>
-                {t("admin.currentImage", { defaultValue: "Ảnh hiện tại:" })}
-              </p>
-              <img
-                src={getImageUrl(existingImage)}
-                alt="Current pet"
-                width="100"
-                style={{ borderRadius: "5px" }}
-              />
+          {/* Các trường nhập liệu */}
+          <div className="form-group">
+            <label htmlFor="name">{t("createPet.name")}*</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              value={formData.name}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="species">{t("createPet.species")}*</label>
+            <select
+              id="species"
+              name="species"
+              value={formData.species}
+              onChange={handleChange}
+              required
+            >
+              <option value="Dog">{t("createPet.dog")}</option>
+              <option value="Cat">{t("createPet.cat")}</option>
+              <option value="Other">{t("createPet.other")}</option>
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="breed">{t("createPet.breed")}</label>
+            <input
+              type="text"
+              id="breed"
+              name="breed"
+              value={formData.breed}
+              onChange={handleChange}
+              placeholder={t("createPet.breedPlaceholder")}
+            />
+          </div>
+
+          <div className="form-group-row">
+            <div className="form-group">
+              <label htmlFor="age">{t("createPet.age")}</label>
+              <select
+                id="age"
+                name="age"
+                value={formData.age}
+                onChange={handleChange}
+              >
+                <option value="Young">{t("createPet.young")}</option>
+                <option value="Mature">{t("createPet.mature")}</option>
+                <option value="Senior">{t("createPet.senior")}</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <label htmlFor="sex">{t("createPet.sex")}</label>
+              <select
+                id="sex"
+                name="sex"
+                value={formData.sex}
+                onChange={handleChange}
+              >
+                <option value="Male">{t("createPet.male")}</option>
+                <option value="Female">{t("createPet.female")}</option>
+                <option value="Dont know">{t("createPet.dontKnow")}</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="form-group checkbox-group">
+            <label>
+              <input
+                type="checkbox"
+                name="neuter"
+                checked={formData.neuter}
+                onChange={handleChange}
+              />{" "}
+              {t("createPet.neutered")}
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                name="vaccine"
+                checked={formData.vaccine}
+                onChange={handleChange}
+              />{" "}
+              {t("createPet.vaccinated")}
+            </label>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="description">{t("createPet.description")}*</label>
+            <textarea
+              id="description"
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              rows="5"
+              required
+              placeholder={t("createPet.descPlaceholder")}
+            ></textarea>
+          </div>
+
+          {isEditMode && (
+            <div className="form-group">
+              <label htmlFor="status">
+                {t("admin.status", { defaultValue: "Trạng thái" })}
+              </label>
+              <select
+                id="status"
+                name="status"
+                value={formData.status}
+                onChange={handleChange}
+              >
+                <option value="Pending">Pending</option>
+                <option value="Approved">Approved</option>
+                <option value="Adopted">Adopted</option>
+                <option value="Rejected">Rejected</option>
+              </select>
             </div>
           )}
-          {imageFile && (
-            <p style={{ marginTop: "5px", fontSize: "0.9em", color: "#555" }}>
-              {t("createPet.selectedFile")} {imageFile.name}
-            </p>
-          )}
-        </div>
 
-        <button type="submit" className="submit-button">
-          {isEditMode
-            ? t("admin.update", { defaultValue: "Cập nhật" })
-            : t("createPet.submit", { defaultValue: "Đăng tin" })}
-        </button>
-      </form>
-    </div>
+          <div className="form-group">
+            <label htmlFor="image">
+              {isEditMode
+                ? t("admin.changeImage", { defaultValue: "Thay đổi ảnh" })
+                : t("createPet.imageUpload", {
+                    defaultValue: "Tải ảnh đại diện",
+                  })}{" "}
+              *
+            </label>
+            <input
+              type="file"
+              id="image"
+              name="image"
+              accept="image/jpeg,image/png,image/gif"
+              onChange={handleImageChange}
+              ref={fileInputRef}
+              required={!isEditMode}
+            />
+
+            {isEditMode && !imageFile && existingImage && (
+              <div style={{ marginTop: "10px" }}>
+                <p>
+                  {t("admin.currentImage", { defaultValue: "Ảnh hiện tại:" })}
+                </p>
+                <img
+                  src={getImageUrl(existingImage)}
+                  alt="Current pet"
+                  width="100"
+                  style={{ borderRadius: "5px" }}
+                />
+              </div>
+            )}
+            {imageFile && (
+              <p style={{ marginTop: "5px", fontSize: "0.9em", color: "#555" }}>
+                {t("createPet.selectedFile")} {imageFile.name}
+              </p>
+            )}
+          </div>
+
+          <button type="submit" className="submit-button">
+            {isEditMode
+              ? t("admin.update", { defaultValue: "Cập nhật" })
+              : t("createPet.submit", { defaultValue: "Đăng tin" })}
+          </button>
+        </form>
+      </div>
+    </>
   );
 };
 

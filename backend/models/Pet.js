@@ -16,7 +16,7 @@ const PetSchema = new mongoose.Schema({
 
     status: { 
         type: String, 
-        enum: ['Pending', 'Available for adoption', 'Adopted', 'Rejected'], 
+        enum: ['Pending', 'Approved', 'Available for adoption', 'Adopted', 'Rejected'], 
         default: 'Pending' // Đảm bảo giá trị mặc định là 'Pending'
     },
     postedBy: { // Người đăng tin

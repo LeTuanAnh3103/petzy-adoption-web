@@ -1,21 +1,8 @@
 const Pet = require('../models/Pet');
 const User = require('../models/User');
 const Feedback = require('../models/Feedback');
-const fs = require('fs');
-const path = require('path');
-
-// Hàm trợ giúp để xóa file (an toàn)
-const deleteUploadedFile = (filePath) => {
-    if (!filePath || !filePath.startsWith('/uploads/')) {
-        console.log('Invalid file path for deletion:', filePath);
-        return;
-    }
-    // Tạo đường dẫn tuyệt đối
-    const fullPath = path.join(__dirname, '..', filePath);
-    fs.unlink(fullPath, (err) => {
-        if (err) console.error("Error deleting file:", err);
-    });
-};
+const axios = require('axios');
+const cloudinary = require('../config/cloudinary');
 
 // @route   GET /api/admin/all-pets
 exports.getAllPets = async (req, res) => {
@@ -91,6 +78,12 @@ exports.approvePet = async (req, res) => {
             { new: true }
         );
         if (!pet) return res.status(404).json({ msg: 'Pet not found' });
+        
+        // Gọi AI Refresh để cập nhật recommender sau khi approve
+        axios.get('http://127.0.0.1:5001/refresh').catch((err) => {
+            console.log('⚠️ AI Refresh failed:', err.message);
+        });
+        
         res.json(pet);
     } catch (err) {
         res.status(500).json({ msg: 'Server error' });
@@ -186,16 +179,26 @@ exports.updatePet = async (req, res) => {
     petFields.vaccine = (vaccine === 'true');
 
     if (req.file) {
-        petFields.image_url = `/uploads/${req.file.filename}`;
+        // Ảnh mới đã được upload lên Cloudinary bởi middleware
+        petFields.image_url = req.file.path;
     }
 
     try {
         let pet = await Pet.findById(req.params.id);
         if (!pet) return res.status(404).json({ msg: 'Pet not found' });
 
-        // Nếu có ảnh mới, xóa ảnh cũ
-        if (req.file && pet.image_url) {
-            deleteUploadedFile(pet.image_url);
+        // Nếu có ảnh mới, xóa ảnh cũ trên Cloudinary
+        if (req.file && pet.image_url && pet.image_url.includes('cloudinary.com')) {
+            try {
+                const urlParts = pet.image_url.split('/');
+                const filename = urlParts[urlParts.length - 1].split('.')[0];
+                const folder = urlParts[urlParts.length - 2];
+                const publicId = `${folder}/${filename}`;
+                
+                await cloudinary.uploader.destroy(publicId);
+            } catch (err) {
+                console.error('⚠️ Failed to delete old image:', err);
+            }
         }
 
         pet = await Pet.findByIdAndUpdate(
@@ -216,9 +219,19 @@ exports.deletePet = async (req, res) => {
         const pet = await Pet.findById(req.params.id);
         if (!pet) return res.status(404).json({ msg: 'Pet not found' });
 
-        // Xóa file ảnh trong /uploads trước
-        if (pet.image_url) {
-            deleteUploadedFile(pet.image_url);
+        // Xóa ảnh trên Cloudinary nếu có
+        if (pet.image_url && pet.image_url.includes('cloudinary.com')) {
+            try {
+                const urlParts = pet.image_url.split('/');
+                const filename = urlParts[urlParts.length - 1].split('.')[0];
+                const folder = urlParts[urlParts.length - 2];
+                const publicId = `${folder}/${filename}`;
+                
+                await cloudinary.uploader.destroy(publicId);
+                console.log(`✅ Deleted image from Cloudinary: ${publicId}`);
+            } catch (err) {
+                console.error('⚠️ Failed to delete image from Cloudinary:', err);
+            }
         }
 
         await Pet.findByIdAndDelete(req.params.id);

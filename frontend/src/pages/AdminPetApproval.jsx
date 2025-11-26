@@ -103,11 +103,7 @@ const AdminPetApproval = () => {
               {pendingPets.map((pet) => (
                 <tr key={pet._id}>
                   <td>
-                    <img
-                      src={`http://localhost:5000${pet.image_url}`}
-                      alt={pet.name}
-                      width="100"
-                    />
+                    <img src={`${pet.image_url}`} alt={pet.name} width="100" />
                   </td>
                   <td>{pet.name}</td>
                   <td>{pet.species}</td>
