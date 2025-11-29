@@ -15,6 +15,7 @@ const DetailBanner = ({
   return (
     <section className="detail-banner">
       <div className="banner-content">
+        {/* Hiển thị đúng title truyền vào (Donate, Adoption, v.v.) thay vì cố định */}
         <h1>{title}</h1>
         <div className="breadcrumbs">
           {/* Nếu breadcrumbs tĩnh được cung cấp, hãy render chúng */}
@@ -34,7 +35,7 @@ const DetailBanner = ({
             <>
               <Link to="/">Home</Link>
               {" / "}
-              <Link to="/adopt">Find owner</Link>
+              <Link to="/adopt">Adopt</Link>
               {" / "}
               <span>
                 {pet ? `${pet.species}s ready for adoption` : "Details"}

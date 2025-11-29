@@ -42,7 +42,6 @@ const AdoptionPage = ({ allPets }) => {
       {/* 2. Bọc toàn bộ section nội dung trong ScrollAnimation */}
       <AnimatedPage>
         <section className="adoption-page">
-          <h2 className="section-title">Waiting Adoption</h2>
           <div className="filter-buttons">
             <button
               onClick={() => setActiveSpecies("Dog")}
@@ -65,7 +64,9 @@ const AdoptionPage = ({ allPets }) => {
             {groupedPets.length > 0 ? (
               groupedPets.map((group) => (
                 <Link
-                  to={`/adopt/breed/${encodeURIComponent(group.name)}`}
+                  to={`/adopt/${activeSpecies.toLowerCase()}s/${encodeURIComponent(
+                    group.name
+                  )}`}
                   key={group.name}
                   className="breed-card-link"
                 >

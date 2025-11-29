@@ -3,8 +3,14 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next"; // 1. Import hook dịch
 import { motion } from "framer-motion";
-const PetCard = ({ pet }) => {
+const PetCard = ({ pet, species, breed }) => {
   const { t } = useTranslation(); // 2. Lấy hàm dịch
+
+  // Xây dựng URL động dựa trên context
+  const petUrl =
+    species && breed
+      ? `/adopt/${species}/${encodeURIComponent(pet.name)}`
+      : `/pet/${pet._id}`;
 
   // 3. SỬA LỖI LINK ẢNH: Tự động thêm prefix cho ảnh upload
   const imageUrl = pet.image_url.startsWith("http")
@@ -19,7 +25,7 @@ const PetCard = ({ pet }) => {
     typeof pet.waiting_days === "number" && pet.waiting_days >= 0;
 
   return (
-    <Link to={`/pet/${pet._id}`} className="pet-card-link">
+    <Link to={petUrl} className="pet-card-link">
       <motion.div
         className="pet-detail-card"
         initial={{ opacity: 0, scale: 0.9 }}

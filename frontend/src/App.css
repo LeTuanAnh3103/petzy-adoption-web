@@ -129,7 +129,7 @@ body {
 /* Logo khi scroll */
 .header.scrolled .header__logo {
   font-size: 1.5rem;
-  color: #333; /* Đen khi scroll */
+  color: #555; /* Đen khi scroll */
 }
 
 .header__logo .logo-image {
@@ -160,6 +160,11 @@ body {
 /* Nav links khi scroll */
 .header.scrolled .header__nav a {
   color: #555; /* Xám đậm khi scroll */
+}
+
+/* Đổi màu nút đăng nhập khi header scrolled giống các link khác */
+.header.scrolled .login-link {
+  color: #555;
 }
 
 /* --- Hero Section --- */
@@ -318,13 +323,171 @@ body {
   left: 0;
   width: 100%;
   height: 3px;
-  background-color: #8a7463;
+  /* Trắng khi ở top */
+  background-color: #ffffff;
   border-radius: 2px;
+}
+
+/* Khi header đã scroll, gạch dưới chuyển sang #555 */
+.header.scrolled .header__nav a.active::after {
+  background-color: #555;
 }
 
 .header-right {
   display: flex;
   align-items: center;
+  gap: 15px;
+}
+
+/* Mobile menu toggle button */
+.mobile-menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 1.8rem;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 5px;
+  transition: color 0.3s ease;
+}
+
+.header.scrolled .mobile-menu-toggle {
+  color: #555;
+}
+
+.mobile-menu-toggle:hover {
+  color: #a0ca92;
+}
+
+/* Responsive styles for header */
+@media (max-width: 992px) {
+  .header {
+    padding: 15px 30px;
+  }
+
+  .header.scrolled {
+    padding: 10px 30px;
+  }
+
+  .header-left {
+    gap: 20px;
+  }
+
+  .header__nav {
+    gap: 20px;
+  }
+
+  .header__nav a {
+    font-size: 16px;
+  }
+
+  .welcome-message {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: 15px 20px;
+    flex-wrap: wrap;
+    min-height: 50px;
+  }
+
+  .header-left {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+    min-height: 20px;
+  }
+
+  .header__logo {
+    font-size: 1.5rem;
+  }
+
+  .header__logo .logo-image {
+    width: 35px;
+    height: 35px;
+  }
+
+  .mobile-menu-toggle {
+    display: block;
+  }
+
+  .header__nav {
+    position: fixed;
+    top: 70px;
+    left: 0;
+    right: 0;
+    background-color: rgba(255, 255, 255, 0.98);
+    flex-direction: column;
+    gap: 0;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transform: translateY(-100%);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease-in-out;
+    z-index: 999;
+  }
+
+  .header__nav.mobile-open {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .header__nav a {
+    color: #555 !important;
+    margin: 0;
+    padding: 15px 0;
+    width: 100%;
+    border-bottom: 1px solid #eee;
+    text-align: center;
+  }
+
+  .header__nav a:last-child {
+    border-bottom: none;
+  }
+
+  .header__nav a.active::after {
+    display: none;
+  }
+
+  .header-right {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .user-menu {
+    gap: 10px;
+  }
+
+  .inbox-link {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .header__logo {
+    font-size: 1.3rem;
+  }
+
+  .header__logo .logo-image {
+    width: 30px;
+    height: 30px;
+  }
+
+  .user-icon-wrapper img {
+    width: 35px;
+    height: 35px;
+  }
+
+  .language-switcher img {
+    width: 20px;
+    height: 20px;
+  }
 }
 
 /* src/components/Adoption.css*/
@@ -591,6 +754,63 @@ body {
   font-size: 1.2rem;
 }
 
+/* Responsive pagination */
+@media (max-width: 768px) {
+  .pagination {
+    margin-top: 30px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .page-item {
+    margin: 3px;
+  }
+
+  .page-item .page-link {
+    width: 38px;
+    height: 38px;
+    font-size: 0.95rem;
+    border-width: 1.5px;
+  }
+
+  .page-item .page-link.active {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .pagination {
+    margin-top: 20px;
+    gap: 2px;
+  }
+
+  .page-item {
+    margin: 2px;
+  }
+
+  .page-item .page-link {
+    width: 32px;
+    height: 32px;
+    font-size: 0.85rem;
+    border-width: 1px;
+  }
+
+  .page-item .page-link.active {
+    font-size: 0.9rem;
+  }
+
+  /* Ẩn một số số trang trên mobile rất nhỏ nếu cần */
+  .page-item:not(.page-item:first-child):not(.page-item:last-child):not(
+      .page-item .page-link.active
+    ) {
+    display: none;
+  }
+
+  .page-item .page-link.active {
+    display: flex !important;
+  }
+}
+
 /* src/components/PetDetailPage.css */
 .pet-detail-page {
   padding: 40px 20px;
@@ -607,6 +827,7 @@ body {
   max-width: 440px;
   max-height: 440px;
   object-fit: cover;
+  object-position: center top;
   border-radius: 15px;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
 }
@@ -892,12 +1113,118 @@ body {
   height: 50px;
 }
 
+/* Responsive for donate page */
+@media (max-width: 992px) {
+  .donate-container {
+    gap: 30px;
+  }
+
+  .feedback-form,
+  .donation-channels {
+    padding: 25px;
+  }
+}
+
+@media (max-width: 768px) {
+  .donate-section {
+    padding: 40px 15px;
+  }
+
+  .donate-container {
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  .feedback-form,
+  .donation-channels {
+    padding: 20px;
+  }
+
+  .feedback-form h2,
+  .donation-channels h2 {
+    font-size: 1.5rem;
+  }
+
+  .channel-item {
+    padding: 15px;
+    gap: 15px;
+  }
+
+  .channel-item i {
+    font-size: 2rem;
+    width: 40px;
+  }
+
+  .qr-code {
+    width: 60px !important;
+    height: 60px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .donate-section {
+    padding: 30px 10px;
+  }
+
+  .feedback-form,
+  .donation-channels {
+    padding: 15px;
+  }
+
+  .feedback-form h2,
+  .donation-channels h2 {
+    font-size: 1.3rem;
+  }
+
+  .form-group input,
+  .form-group textarea {
+    padding: 10px;
+    font-size: 0.95rem;
+  }
+
+  .send-button {
+    padding: 12px 25px;
+    font-size: 0.95rem;
+    width: 100%;
+  }
+
+  .channel-item {
+    flex-direction: column;
+    text-align: center;
+    padding: 15px;
+  }
+
+  .channel-item i {
+    font-size: 2.5rem;
+    width: auto;
+  }
+
+  .qr-code {
+    width: 80px !important;
+    height: 80px !important;
+  }
+
+  .channel-item div {
+    width: 100%;
+  }
+
+  .channel-item strong {
+    font-size: 1rem;
+  }
+
+  .channel-item p {
+    font-size: 0.9rem;
+  }
+}
+
 /* src/components/Auth/AuthForm.css */
 /* frontend/src/components/Auth/AuthForm.css */
 .auth-container {
   display: flex;
   justify-content: center;
   align-items: center;
+  /* Đẩy xuống dưới header giống chat/profile */
+  margin-top: 70px;
   padding: 40px 20px;
 }
 .auth-form {
@@ -1975,9 +2302,109 @@ body {
 /* ========================================= */
 .chat-page-container {
   display: flex;
-  height: calc(100vh - 70px); /* Trừ chiều cao header (~70px) */
   background-color: #fff;
   overflow: hidden;
+  margin-top: 70px; /* Đẩy xuống dưới header */
+  height: calc(100vh - 70px); /* Header assumed ~70px, content fills rest */
+}
+/* ========== Chat Responsive ========== */
+@media (max-width: 1024px) {
+  .chat-page-container {
+    height: auto;
+    min-height: calc(100vh - 70px);
+    flex-direction: row;
+  }
+  .chat-sidebar {
+    width: 300px;
+  }
+  .chat-body {
+    padding: 15px;
+  }
+}
+@media (max-width: 820px) {
+  .chat-page-container {
+    flex-direction: column;
+  }
+  .chat-sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid #e5e5e5;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 12px;
+    padding: 8px 10px;
+  }
+  .chat-sidebar-header {
+    display: none;
+  }
+  .chat-sidebar .conversation-list {
+    flex-direction: row;
+    overflow-x: auto;
+    flex: 1;
+  }
+  .chat-sidebar .conversation-item {
+    min-width: 160px;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .chat-sidebar .conversation-item .chat-avatar {
+    width: 50px;
+    height: 50px;
+  }
+  .chat-sidebar .conversation-details strong,
+  .chat-sidebar .conversation-details p {
+    white-space: normal;
+  }
+  .chat-modal {
+    height: auto;
+  }
+}
+@media (max-width: 600px) {
+  .chat-body {
+    padding: 12px 10px;
+    gap: 10px;
+  }
+  .chat-message-wrapper {
+    max-width: 75%;
+  }
+  .chat-header {
+    padding: 10px 14px;
+  }
+  .chat-header-avatar {
+    width: 34px;
+    height: 34px;
+  }
+  .chat-footer {
+    padding: 10px 14px;
+  }
+  .chat-footer input {
+    padding: 8px 14px;
+    font-size: 0.85rem;
+  }
+  .chat-footer button {
+    width: 32px;
+    height: 32px;
+  }
+  .adoption-confirm-card {
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .btn-confirm-adoption {
+    width: 100%;
+  }
+}
+@media (max-width: 430px) {
+  .chat-message-wrapper {
+    max-width: 85%;
+  }
+  .chat-sidebar .conversation-item {
+    min-width: 140px;
+  }
+  .chat-footer input {
+    font-size: 0.8rem;
+  }
 }
 
 /* Sidebar bên trái */
@@ -2328,7 +2755,8 @@ body {
 /* ========================================= */
 .profile-page-container {
   max-width: 900px;
-  margin: 30px auto;
+  /* Đẩy nội dung xuống dưới header giống chat-page */
+  margin: 70px auto 30px;
   display: flex;
   gap: 20px;
   align-items: flex-start;
@@ -2903,6 +3331,13 @@ body {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
+/* Override for status badge inside admin table (My Posts) */
+.admin-table .status-badge {
+  position: static;
+  display: inline-block;
+  margin: 0;
+}
+
 /* Phần nội dung chữ */
 .card-info {
   padding: 15px;
@@ -2947,14 +3382,55 @@ body {
 }
 
 /* Responsive cho mobile */
-@media (max-width: 600px) {
+@media (max-width: 768px) {
+  .related-title {
+    font-size: 20px;
+    margin-bottom: 15px;
+  }
+
   .related-grid {
     grid-template-columns: repeat(2, 1fr); /* Mobile hiện 2 cột */
+    gap: 12px;
+  }
+
+  .card-image-wrapper {
+    height: 150px; /* Ảnh nhỏ lại chút trên mobile */
+  }
+
+  .pet-name {
+    font-size: 16px;
+  }
+
+  .pet-breed {
+    font-size: 11px;
+    padding: 2px 6px;
+  }
+
+  .pet-details {
+    font-size: 12px;
+  }
+
+  .card-info {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .related-title {
+    font-size: 18px;
+  }
+
+  .related-grid {
+    grid-template-columns: 1fr; /* Mobile nhỏ hiện 1 cột */
     gap: 15px;
   }
 
   .card-image-wrapper {
-    height: 160px; /* Ảnh nhỏ lại chút trên mobile */
+    height: 200px;
+  }
+
+  .pet-name {
+    font-size: 17px;
   }
 }
 
@@ -3165,5 +3641,429 @@ body {
   to {
     transform: scale(1);
     opacity: 1;
+  }
+}
+
+/* === LOADING OVERLAY & SPINNER === */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Keep header visible above overlay */
+  z-index: 999;
+  animation: fadeIn 0.3s ease;
+  backdrop-filter: blur(4px);
+}
+
+.loading-spinner {
+  text-align: center;
+  background: white;
+  padding: 50px 70px;
+  border-radius: 20px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+  animation: zoomIn 0.4s ease;
+}
+
+.spinner {
+  width: 70px;
+  height: 70px;
+  border: 7px solid #f3f3f3;
+  border-top: 7px solid #a0ca92;
+  border-radius: 50%;
+  margin: 0 auto 25px;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-spinner p {
+  margin: 10px 0 8px;
+  font-size: 20px;
+  font-weight: bold;
+  color: #333;
+}
+
+.loading-spinner small {
+  color: #777;
+  font-size: 15px;
+}
+
+/* === FOOTER STYLES === */
+.footer {
+  background-color: #2c2c2c;
+  color: #ffffff;
+  padding: 60px 20px 20px;
+  margin-top: 80px;
+}
+
+.footer-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 40px;
+  margin-bottom: 40px;
+}
+
+.footer-section h3,
+.footer-section h4 {
+  font-family: "K2D", sans-serif;
+  margin-bottom: 20px;
+  color: #a0ca92;
+}
+
+.footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.footer-logo-image {
+  width: 40px;
+  height: 40px;
+}
+
+.footer-description {
+  color: #cccccc;
+  line-height: 1.6;
+  font-size: 0.95rem;
+}
+
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-links li {
+  margin-bottom: 12px;
+}
+
+.footer-links a {
+  color: #cccccc;
+  text-decoration: none;
+  transition: color 0.3s ease;
+  font-size: 0.95rem;
+}
+
+.footer-links a:hover {
+  color: #a0ca92;
+}
+
+.footer-contact {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px 0;
+}
+
+.footer-contact li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: #cccccc;
+  font-size: 0.95rem;
+}
+
+.footer-contact i {
+  color: #a0ca92;
+  width: 20px;
+}
+
+.footer-contact a {
+  color: #cccccc;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.footer-contact a:hover {
+  color: #a0ca92;
+}
+
+.footer-social {
+  display: flex;
+  gap: 15px;
+}
+
+.footer-social a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background-color: #3c3c3c;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 1.2rem;
+  transition: all 0.3s ease;
+}
+
+.footer-social a:hover {
+  background-color: #a0ca92;
+  transform: translateY(-3px);
+}
+
+.footer-bottom {
+  text-align: center;
+  padding-top: 30px;
+  border-top: 1px solid #444444;
+  color: #999999;
+  font-size: 0.9rem;
+}
+
+/* Responsive for Pet Detail Page */
+@media (max-width: 1024px) {
+  .pet-detail-page {
+    max-width: 90%;
+  }
+
+  .detail-container {
+    gap: 30px;
+  }
+
+  .detail-info-content h1 {
+    font-size: 2.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .pet-detail-page {
+    max-width: 100%;
+    padding: 30px 15px;
+  }
+
+  .detail-container {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .detail-images {
+    display: flex;
+    justify-content: center;
+  }
+
+  .main-image {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .detail-info-content h1 {
+    font-size: 2rem;
+    text-align: center;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 15px 0;
+  }
+
+  .info-grid p {
+    font-size: 1.1rem;
+  }
+
+  .description {
+    font-size: 1.2rem;
+  }
+
+  .chat-button,
+  .adoption-button {
+    width: auto;
+    max-width: 100%;
+    text-align: center;
+    padding: 12px 25px;
+    font-size: 0.95rem;
+  }
+
+  .recommendation-section {
+    padding: 0 15px 30px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .detail-info-content h1 {
+    font-size: 1.8rem;
+  }
+
+  .info-grid p {
+    font-size: 1rem;
+  }
+
+  .description {
+    font-size: 1.1rem;
+  }
+}
+
+/* Responsive for Profile Page */
+@media (max-width: 768px) {
+  .profile-page-container {
+    flex-direction: column;
+    /* Giữ khoảng cách dưới header trên mobile giống chat (70px + nội dung) */
+    margin: 70px 15px 25px;
+    gap: 15px;
+  }
+
+  .profile-nav {
+    flex: none;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 10px;
+  }
+
+  .profile-nav button {
+    flex-shrink: 0;
+    width: auto;
+    padding: 10px 20px;
+    margin-bottom: 0;
+    margin-right: 8px;
+    font-size: 0.9rem;
+  }
+
+  .profile-content {
+    padding: 20px 15px;
+  }
+
+  .profile-form {
+    max-width: 100%;
+  }
+
+  .profile-avatar-preview {
+    width: 100px;
+    height: 100px;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-page-container {
+    margin: 70px 10px 20px;
+  }
+
+  .profile-nav button {
+    padding: 8px 15px;
+    font-size: 0.85rem;
+  }
+
+  .profile-content {
+    padding: 15px 10px;
+  }
+
+  .profile-form h3 {
+    font-size: 1.2rem;
+  }
+
+  .profile-avatar-preview {
+    width: 80px;
+    height: 80px;
+  }
+
+  /* Responsive table in My Posts */
+  .admin-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .admin-table td img {
+    width: 60px !important;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    padding: 8px;
+    font-size: 0.85rem;
+  }
+}
+
+/* Responsive for Create Post Form */
+@media (max-width: 768px) {
+  .auth-container {
+    padding: 20px 15px;
+  }
+
+  .auth-form {
+    max-width: 100%;
+    padding: 20px;
+  }
+
+  .auth-form h2 {
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+
+  .form-group-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .form-group label {
+    font-size: 14px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    padding: 10px;
+    font-size: 14px;
+  }
+
+  .checkbox-group {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .submit-button {
+    font-size: 15px;
+    padding: 11px;
+  }
+
+  .modal-box {
+    width: 95%;
+    padding: 25px;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-form {
+    padding: 15px;
+  }
+
+  .auth-form h2 {
+    font-size: 20px;
+  }
+
+  .form-group {
+    margin-bottom: 15px;
+  }
+
+  .submit-button {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .footer-container {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .footer {
+    padding: 40px 20px 20px;
   }
 }

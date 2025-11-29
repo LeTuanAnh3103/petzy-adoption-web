@@ -2,34 +2,39 @@
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const User = require('../models/User');
 
-module.exports = function(passport) {
-    passport.use(new GoogleStrategy({
-        clientID: process.env.GOOGLE_CLIENT_ID,
-        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-        callbackURL: '/api/auth/google/callback'
-    },
-    async (accessToken, refreshToken, profile, done) => {
-        // Lấy thông tin từ Google profile
-        const newUser = {
-            googleId: profile.id,
-            name: profile.displayName,
-            email: profile.emails[0].value,
-        };
+module.exports = function (passport) {
+    const clientID = process.env.GOOGLE_CLIENT_ID;
+    const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
-        try {
-            // Tìm xem user đã tồn tại trong DB chưa
-            let user = await User.findOne({ googleId: profile.id });
+    if (!clientID || !clientSecret) {
+        console.warn('[auth] GOOGLE_CLIENT_ID/SECRET missing; Google OAuth disabled.');
+        return; // Do not register the strategy to avoid crashing
+    }
 
-            if (user) {
-                // Nếu đã tồn tại, tiếp tục
-                done(null, user);
-            } else {
-                // Nếu chưa, tạo user mới
+    passport.use(new GoogleStrategy(
+        {
+            clientID,
+            clientSecret,
+            callbackURL: '/api/auth/google/callback',
+        },
+        async (accessToken, refreshToken, profile, done) => {
+            const newUser = {
+                googleId: profile.id,
+                name: profile.displayName,
+                email: profile.emails?.[0]?.value,
+            };
+
+            try {
+                let user = await User.findOne({ googleId: profile.id });
+                if (user) {
+                    return done(null, user);
+                }
                 user = await User.create(newUser);
-                done(null, user);
+                return done(null, user);
+            } catch (err) {
+                console.error('[auth] Google strategy error:', err);
+                return done(err);
             }
-        } catch (err) {
-            console.error(err);
         }
-    }));
+    ));
 };

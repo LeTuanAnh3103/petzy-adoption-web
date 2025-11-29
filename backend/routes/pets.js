@@ -26,4 +26,7 @@ router.get('/:id', petController.getPetById);
 
 router.put('/:id/mark-adopted', auth, petController.markAsAdopted);
 
+// Owner update: allow editing non-sensitive fields
+router.put('/:id', [auth, uploadPet.single('image')], petController.updateOwnPet);
+
 module.exports = router;

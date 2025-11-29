@@ -1,0 +1,52 @@
+services:
+  mongo:
+    image: mongo:6
+    container_name: petzy-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: petzy-backend
+    env_file:
+      - .env
+    environment:
+      - PORT=5000
+      - MONGO_URI=mongodb://mongo:27017/pet_adoption_db
+      - NODE_ENV=production
+      # Dev secret for signing JWTs (set a strong value in prod)
+      - JWT_SECRET=${JWT_SECRET:-dev_jwt_secret}
+      # Cloudinary credentials: prefer CLOUDINARY_URL, or set the 3 keys below
+      - CLOUDINARY_URL=${CLOUDINARY_URL:-}
+      - CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME:-}
+      - CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY:-}
+      - CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET:-}
+    depends_on:
+      - mongo
+    ports:
+      - "5000:5000"
+    # If you need to mount uploads
+    volumes:
+      - ./backend/uploads:/app/uploads
+
+  frontend:
+    image: node:22-alpine
+    container_name: petzy-frontend
+    working_dir: /app
+    depends_on:
+      - backend
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: sh -c "npm install; npm run dev -- --host 0.0.0.0"
+
+volumes:
+  mongo_data:

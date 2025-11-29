@@ -26,7 +26,7 @@ app = Flask(__name__)
 # Lấy đường dẫn thư mục chứa file code này
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-MONGO_URI = "mongodb+srv://datnmt21it_db_user:V6rK8bHzh1vPYnnS@petadoption.ffesqyl.mongodb.net/"
+MONGO_URI = os.getenv("MONGO_URI", "mongodb+srv://datnmt21it_db_user:V6rK8bHzh1vPYnnS@petadoption.ffesqyl.mongodb.net/")
 DB_NAME = "pet_adoption_db"
 COLLECTION_NAME = "pets"
 

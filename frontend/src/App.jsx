@@ -112,6 +112,10 @@ function App() {
                 element={<BreedListPage allPets={pets} />}
               />
               <Route
+                path="/adopt/:species/:breedName"
+                element={<BreedListPage allPets={pets} />}
+              />
+              <Route
                 path="/pet/:petId"
                 element={<PetDetailPage allPets={pets} />}
               />
@@ -192,6 +196,15 @@ function App() {
                 element={
                   <ProtectedRoute adminOnly={true}>
                     <AdminPetManagement />
+                  </ProtectedRoute>
+                }
+              />
+              {/* Non-admin edit route for user editing their own posts */}
+              <Route
+                path="/edit-pet/:petId"
+                element={
+                  <ProtectedRoute>
+                    <CreatePetPost />
                   </ProtectedRoute>
                 }
               />

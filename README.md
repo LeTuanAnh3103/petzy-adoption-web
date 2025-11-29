@@ -4,10 +4,6 @@ A comprehensive web application for pet adoption, built with the MERN stack and 
 
 ![Petzy Logo](frontend/src/assets/paw.png)
 
-## 📋 Table of Contents
-
-- [Features](#features)
-- [Tech Stack](#tech-stack)
 - [Prerequisites](#prerequisites)
 - [Installation](#installation)
 - [Environment Variables](#environment-variables)
@@ -20,12 +16,8 @@ A comprehensive web application for pet adoption, built with the MERN stack and 
 
 ## ✨ Features
 
-### User Features
-
 - 🏠 **Browse Pets**: View available pets for adoption with detailed profiles
 - 🔍 **Advanced Filtering**: Filter by species, breed, age, sex, and more
-- 💬 **Real-time Chat**: Direct messaging with pet owners via Socket.IO
-- 🌐 **Multi-language Support**: Vietnamese and English translations
 - 🎯 **AI-Powered Matching**: Get personalized pet recommendations
 - 📝 **Pet Surrender**: Submit pets for adoption with AI content moderation
 - 🖼️ **Cloud Storage**: Images stored on Cloudinary for fast loading
@@ -38,8 +30,6 @@ A comprehensive web application for pet adoption, built with the MERN stack and 
 - 👥 **User Management**: Manage user accounts and roles
 - 🔐 **Role-based Access**: Admin-only routes and features
 - 📈 **Analytics**: Track adoption rates and platform activity
-
-### AI Features
 
 - 🤖 **Content Moderation**: Automatic detection of inappropriate content
 - 💡 **Smart Recommendations**: ML-based pet matching system
@@ -55,8 +45,6 @@ A comprehensive web application for pet adoption, built with the MERN stack and 
 - **React Router DOM 7.9.4** - Navigation
 - **Socket.IO Client** - Real-time communication
 - **i18next** - Internationalization
-- **Axios** - HTTP client
-- **Framer Motion** - Animations
 
 ### Backend
 

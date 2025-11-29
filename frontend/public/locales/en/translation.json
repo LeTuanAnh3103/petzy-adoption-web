@@ -83,5 +83,8 @@
     "suggestion6": "Can I come to visit the pet?",
     "suggestion7": "What is the adoption process?",
     "suggestion8": "Is the pet a picky eater?"
+  },
+  "donate": {
+    "title": "Donate"
   }
 }

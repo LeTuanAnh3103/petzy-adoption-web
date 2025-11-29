@@ -3,7 +3,7 @@ import React, { useState, useEffect, useContext } from "react";
 import { AuthContext } from "../context/AuthContext.jsx";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-
+import DetailBanner from "../components/DetailBanner.jsx";
 // Hàm trợ giúp lấy URL ảnh
 const getImageUrl = (url) => {
   if (!url) return "";
@@ -18,6 +18,7 @@ const EditProfile = ({ user, onProfileUpdate }) => {
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleAvatarChange = (e) => {
     const file = e.target.files[0];
@@ -31,6 +32,7 @@ const EditProfile = ({ user, onProfileUpdate }) => {
     e.preventDefault();
     setError("");
     setSuccess("");
+    setLoading(true); // Show loading during upload
     const token = localStorage.getItem("token");
 
     const formData = new FormData();
@@ -56,11 +58,25 @@ const EditProfile = ({ user, onProfileUpdate }) => {
       setPreview(null); // Xóa preview
     } catch (err) {
       setError(err.message);
+    } finally {
+      setLoading(false); // Stop loading
     }
   };
-
+  const bannerBreadcrumbs = [
+    { name: "Home", link: "/" },
+    { name: "My Profile", link: "/profile" },
+  ];
   return (
     <form onSubmit={handleSubmit} className="profile-form">
+      {/* Loading overlay */}
+      {loading && (
+        <div className="loading-overlay">
+          <div className="loading-spinner">
+            <div className="spinner"></div>
+            <p>⏳ Đang update avatar...</p>
+          </div>
+        </div>
+      )}
       <h3>{t("profile.editProfile", { defaultValue: "Sửa Hồ sơ" })}</h3>
       {error && <div className="error-message">{error}</div>}
       {success && <div className="success-message">{success}</div>}
@@ -92,8 +108,10 @@ const EditProfile = ({ user, onProfileUpdate }) => {
         </label>
         <input type="email" id="email" value={user.email} disabled />
       </div>
-      <button type="submit" className="submit-button">
-        {t("profile.save", { defaultValue: "Lưu thay đổi" })}
+      <button type="submit" className="submit-button" disabled={loading}>
+        {loading
+          ? "⏳ Đang upload..."
+          : t("profile.save", { defaultValue: "Lưu thay đổi" })}
       </button>
     </form>
   );
@@ -255,10 +273,10 @@ const MyPosts = ({ userId }) => {
         <table className="admin-table">
           <thead>
             <tr>
-              <th>{t("admin.image")}</th>
-              <th>{t("admin.name")}</th>
-              <th>{t("admin.status")}</th>
-              <th>{t("admin.actions")}</th>
+              <th>{t("profile.image", { defaultValue: "Image" })}</th>
+              <th>{t("profile.name", { defaultValue: "Name" })}</th>
+              <th>{t("profile.status", { defaultValue: "Status" })}</th>
+              <th>{t("profile.actions", { defaultValue: "Actions" })}</th>
             </tr>
           </thead>
           <tbody>
@@ -284,8 +302,8 @@ const MyPosts = ({ userId }) => {
                   </span>
                 </td>
                 <td>
-                  <Link to={`/admin/edit-pet/${pet._id}`} className="btn-edit">
-                    {t("admin.edit")}
+                  <Link to={`/edit-pet/${pet._id}`} className="btn-edit">
+                    {t("profile.edit", { defaultValue: "Edit" })}
                   </Link>
                 </td>
               </tr>

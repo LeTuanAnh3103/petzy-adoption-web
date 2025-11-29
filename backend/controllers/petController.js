@@ -189,3 +189,53 @@ exports.getMyPets = async (req, res) => {
         res.status(500).json({ msg: 'Server error' });
     }
 };
+
+// @route   PUT api/pets/:id
+// @desc    Chủ bài đăng cập nhật thông tin không nhạy cảm
+// @access  Private (owner only)
+exports.updateOwnPet = async (req, res) => {
+    try {
+        const pet = await Pet.findById(req.params.id);
+        if (!pet) return res.status(404).json({ msg: 'Pet not found' });
+
+        // Chỉ chủ bài đăng mới được chỉnh sửa
+        if (pet.postedBy.toString() !== req.user.id) {
+            return res.status(401).json({ msg: 'User not authorized' });
+        }
+
+        // Chỉ cho phép các trường không nhạy cảm
+        const {
+            name, breed, age, sex, neuter, vaccine, description
+        } = req.body;
+
+        const updateFields = {};
+        if (name) updateFields.name = name;
+        if (breed) updateFields.breed = breed;
+        if (age) updateFields.age = age;
+        if (sex) updateFields.sex = sex;
+        if (typeof neuter !== 'undefined') updateFields.neuter = (neuter === 'true' || neuter === true);
+        if (typeof vaccine !== 'undefined') updateFields.vaccine = (vaccine === 'true' || vaccine === true);
+        if (description) updateFields.description = description;
+
+        // Không cho phép sửa các trường nhạy cảm (status, species)
+        if (req.body.status || req.body.species) {
+            return res.status(403).json({ msg: 'Restricted fields: status/species require admin.' });
+        }
+
+        // Ảnh mới nếu có
+        if (req.file && req.file.path) {
+            updateFields.image_url = req.file.path;
+        }
+
+        const updated = await Pet.findByIdAndUpdate(
+            req.params.id,
+            { $set: updateFields },
+            { new: true }
+        );
+
+        res.json(updated);
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ msg: 'Server error' });
+    }
+};

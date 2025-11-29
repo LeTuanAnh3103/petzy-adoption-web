@@ -1,6 +1,6 @@
 // frontend/src/components/Header.jsx
 import React, { useContext, useState, useEffect } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AuthContext } from "../context/AuthContext";
 import { useSocket } from "../hooks/useSocket.js";
@@ -11,23 +11,33 @@ const Header = () => {
   const { t } = useTranslation();
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
+  const location = useLocation();
   const socket = useSocket();
   const [unreadCount, setUnreadCount] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Detect scroll để thêm class "scrolled"
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 50) {
+      const forceScrolled =
+        location.pathname.startsWith("/chat") ||
+        location.pathname.startsWith("/profile") ||
+        location.pathname.startsWith("/login") ||
+        location.pathname.startsWith("/register") ||
+        location.pathname.startsWith("/forgot-password");
+      if (forceScrolled) {
         setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
+        return;
       }
+      setIsScrolled(window.scrollY > 50);
     };
 
+    // Initialize once and on route change
+    handleScroll();
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [location.pathname]);
 
   const fetchUnreadCount = async () => {
     const token = localStorage.getItem("token");
@@ -97,14 +107,24 @@ const Header = () => {
       <div className="header-left">
         <NavLink to="/" className="header__logo">
           <img src={PawImage} alt="Petzy Logo" className="logo-image" />
-          Petzy
+          PETZY
         </NavLink>
-        <nav className="header__nav">
-          <NavLink to="/">{t("header.home")}</NavLink>
-          <NavLink to="/adopt">{t("header.adopt")}</NavLink>
+        <nav className={`header__nav ${isMobileMenuOpen ? "mobile-open" : ""}`}>
+          <NavLink to="/" onClick={() => setIsMobileMenuOpen(false)}>
+            {t("header.home")}
+          </NavLink>
+          <NavLink to="/adopt" onClick={() => setIsMobileMenuOpen(false)}>
+            {t("header.adopt")}
+          </NavLink>
           {/* <NavLink to="/match-me">{t("header.findMatch")}</NavLink>*/}
-          <NavLink to="/donate">{t("header.support")}</NavLink>
-          <NavLink to="/create-post" className="create-post-link">
+          <NavLink to="/donate" onClick={() => setIsMobileMenuOpen(false)}>
+            {t("header.support")}
+          </NavLink>
+          <NavLink
+            to="/create-post"
+            className="create-post-link"
+            onClick={() => setIsMobileMenuOpen(false)}
+          >
             {t("header.postPet")}
           </NavLink>
           {/* SỬA 3: Xóa "Post Pet" ở đây vì nó chỉ dành cho user đã đăng nhập */}
@@ -154,6 +174,15 @@ const Header = () => {
             {t("header.login")}
           </NavLink>
         )}
+
+        {/* Mobile menu toggle */}
+        <button
+          className="mobile-menu-toggle"
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          aria-label="Toggle menu"
+        >
+          <i className={`fas ${isMobileMenuOpen ? "fa-times" : "fa-bars"}`}></i>
+        </button>
       </div>
     </header>
   );

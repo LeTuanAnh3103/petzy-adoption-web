@@ -3,6 +3,9 @@ import React, { useState } from "react";
 import DetailBanner from "./DetailBanner";
 import ScrollAnimation from "./ScrollAnimation";
 import { useTranslation } from "react-i18next"; // Import hook dịch
+// Import assets via Vite so they build correctly
+import paypalImg from "../assets/paypal.png";
+import qrCodeImg from "../assets/qr-code.jpg";
 
 const DonatePage = () => {
   const { t } = useTranslation();
@@ -60,7 +63,7 @@ const DonatePage = () => {
   return (
     <>
       <DetailBanner
-        title={t("donate.title", { defaultValue: "Fundraise & Donate" })}
+        title={t("donate.title", { defaultValue: "Donate" })}
         breadcrumbs={bannerBreadcrumbs}
       />
 
@@ -158,7 +161,7 @@ const DonatePage = () => {
               </div> */}
               <div className="channel-item">
                 <img
-                  src="/src/assets/paypal.png"
+                  src={paypalImg}
                   alt="Da Nang Animal Rescue"
                   className="qr-code"
                   style={{ width: "80px", height: "80px" }}
@@ -174,7 +177,7 @@ const DonatePage = () => {
               </div>
               <div className="channel-item">
                 <img
-                  src="/src/assets/qr-code.jpg"
+                  src={qrCodeImg}
                   alt="Momo QR Code"
                   className="qr-code"
                   style={{ width: "80px", height: "80px" }}

@@ -25,7 +25,8 @@ const CreatePetPost = () => {
   });
   const [imageFile, setImageFile] = useState(null);
   const [existingImage, setExistingImage] = useState("");
-  const [loading, setLoading] = useState(false);
+  // Removed fetch loading state to avoid any 'loading all pet' text
+  const [uploadLoading, setUploadLoading] = useState(false); // For uploading image
 
   // State Popup (Thay thế cho error/successMessage cũ)
   const [popup, setPopup] = useState({
@@ -38,7 +39,6 @@ const CreatePetPost = () => {
   // Tải dữ liệu nếu là Edit Mode
   useEffect(() => {
     if (isEditMode) {
-      setLoading(true);
       const fetchPetData = async () => {
         try {
           const response = await fetch(
@@ -68,7 +68,7 @@ const CreatePetPost = () => {
             message: err.message,
           });
         } finally {
-          setLoading(false);
+          // no-op
         }
       };
       fetchPetData();
@@ -118,6 +118,7 @@ const CreatePetPost = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setUploadLoading(true); // Show loading state
 
     const token = localStorage.getItem("token");
     const postFormData = new FormData();
@@ -169,6 +170,8 @@ const CreatePetPost = () => {
         title: isEditMode ? "Cập nhật thất bại ⚠️" : "Đăng tin thất bại ⚠️",
         message: err.message || "Có lỗi xảy ra",
       });
+    } finally {
+      setUploadLoading(false); // Hide loading after completion
     }
   };
 
@@ -178,7 +181,7 @@ const CreatePetPost = () => {
     return `http://localhost:5000${url}`;
   };
 
-  if (loading) return <p className="loading-text">Loading pet data...</p>;
+  // Removed fetch loading text/state entirely
 
   return (
     <>
@@ -200,6 +203,17 @@ const CreatePetPost = () => {
       />
 
       <div className="auth-container">
+        {/* --- LOADING OVERLAY --- */}
+        {uploadLoading && (
+          <div className="loading-overlay">
+            <div className="loading-spinner">
+              <div className="spinner"></div>
+              <p>⏳Hang on</p>
+              <small>Vui lòng chờ trong giây lát</small>
+            </div>
+          </div>
+        )}
+
         {/* --- POPUP MODAL --- */}
         {popup.show && (
           <div className="modal-overlay">
@@ -388,8 +402,14 @@ const CreatePetPost = () => {
             )}
           </div>
 
-          <button type="submit" className="submit-button">
-            {isEditMode
+          <button
+            type="submit"
+            className="submit-button"
+            disabled={uploadLoading}
+          >
+            {uploadLoading
+              ? "⏳ Đang tải ảnh lên..."
+              : isEditMode
               ? t("admin.update", { defaultValue: "Cập nhật" })
               : t("createPet.submit", { defaultValue: "Đăng tin" })}
           </button>

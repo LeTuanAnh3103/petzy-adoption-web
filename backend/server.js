@@ -192,6 +192,10 @@ process.on('SIGTERM', cleanup);
 
 // ======================================================
 
+// Centralized JSON error handler (keeps frontend from parsing HTML)
+const errorHandler = require('./middleware/errorHandler');
+app.use(errorHandler);
+
 
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
