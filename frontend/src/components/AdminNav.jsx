@@ -25,6 +25,12 @@ const AdminNav = () => {
         {/* <<< THÊM LINK NÀY */}
         {t("admin.feedback", { defaultValue: "Hòm thư Góp ý" })}
       </NavLink>
+      <NavLink to="/admin/care-guides">
+        {t("admin.careGuides", { defaultValue: "Quản lý Care Guides" })}
+      </NavLink>
+      <NavLink to="/admin/qa-moderation">
+        {t("admin.qaModeration", { defaultValue: "Duyệt Q&A" })}
+      </NavLink>
     </nav>
   );
 };

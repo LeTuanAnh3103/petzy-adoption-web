@@ -29,6 +29,13 @@ import AdminFeedback from "./pages/AdminFeedback";
 import ProfilePage from "./pages/ProfilePage";
 import ChatPage from "./pages/ChatPage";
 import InboxPage from "./pages/InboxPage";
+import CareGuidesPage from "./pages/CareGuidesPage";
+import CareGuideDetailPage from "./pages/CareGuideDetailPage";
+import AdminCareGuides from "./pages/AdminCareGuides";
+import CommunityQAPage from "./pages/CommunityQAPage";
+import QuestionDetailPage from "./pages/QuestionDetailPage";
+import AskQuestionPage from "./pages/AskQuestionPage";
+import AdminQAModeration from "./pages/AdminQAModeration";
 import "./App.css";
 
 function App() {
@@ -120,6 +127,21 @@ function App() {
                 element={<PetDetailPage allPets={pets} />}
               />
               <Route path="/donate" element={<DonatePage />} />
+              <Route path="/care-guides" element={<CareGuidesPage />} />
+              <Route
+                path="/care-guides/:id"
+                element={<CareGuideDetailPage />}
+              />
+              <Route path="/qa" element={<CommunityQAPage />} />
+              <Route path="/qa/:id" element={<QuestionDetailPage />} />
+              <Route
+                path="/qa/ask"
+                element={
+                  <ProtectedRoute>
+                    <AskQuestionPage />
+                  </ProtectedRoute>
+                }
+              />
               <Route path="/auth/callback" element={<AuthCallback />} />
               <Route path="/match-me" element={<MatchQuiz />} />
               <Route
@@ -196,6 +218,22 @@ function App() {
                 element={
                   <ProtectedRoute adminOnly={true}>
                     <AdminPetManagement />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/care-guides"
+                element={
+                  <ProtectedRoute adminOnly={true}>
+                    <AdminCareGuides />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/qa-moderation"
+                element={
+                  <ProtectedRoute adminOnly={true}>
+                    <AdminQAModeration />
                   </ProtectedRoute>
                 }
               />

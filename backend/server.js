@@ -44,6 +44,8 @@ app.use('/api/pets', require('./routes/pets'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/feedback', require('./routes/feedback'));
 app.use('/api/chat', require('./routes/chat'));
+app.use('/api/care-guides', require('./routes/careGuides'));
+app.use('/api/qa', require('./routes/qa'));
 
 // --- LOGIC SOCKET.IO ---
 io.on('connection', (socket) => {

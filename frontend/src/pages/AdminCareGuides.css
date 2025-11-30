@@ -1,0 +1,246 @@
+:root {
+  --bg: #0b0c10;
+  --panel: #ffffff;
+  --muted: #6b7280;
+  --text: #111827;
+  --brand: #2563eb;
+  --brand-2: #10b981;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --border: #e5e7eb;
+  --hover: #f9fafb;
+}
+
+.admin-guides {
+  padding: 24px;
+}
+.page-title h1 {
+  margin: 0 0 16px 0;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.admin-guides-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.sticky {
+  position: sticky;
+  top: 88px;
+  align-self: start;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.error-text {
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow: auto;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.admin-table thead th {
+  text-align: left;
+  font-weight: 700;
+  font-size: 13px;
+  color: #374151;
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+}
+.admin-table tbody td {
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text);
+  vertical-align: top;
+}
+.admin-table tbody tr:hover {
+  background: var(--hover);
+}
+.cell-ellipsis {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge.ok {
+  background: #ecfdf5;
+  color: #065f46;
+}
+.badge.warn {
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: #111827;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.btn:hover {
+  background: var(--hover);
+}
+.btn-primary {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+.btn-primary:hover {
+  filter: brightness(0.95);
+}
+.btn-success {
+  background: var(--brand-2);
+  color: #fff;
+  border-color: var(--brand-2);
+}
+.btn-success:hover {
+  filter: brightness(0.95);
+}
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+.btn-danger:hover {
+  filter: brightness(0.95);
+}
+.btn-secondary {
+  background: #111827;
+  color: #fff;
+  border-color: #111827;
+}
+.btn-ghost {
+  background: transparent;
+  color: #6b7280;
+}
+
+.form-card {
+  padding-bottom: 20px;
+}
+.form-title {
+  margin: 0 0 8px 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.form-section {
+  border: 1px dashed var(--border);
+  padding: 12px;
+  border-radius: 10px;
+}
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.grid {
+  display: grid;
+  gap: 12px;
+}
+.grid-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.field input,
+.field select,
+.field textarea {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+}
+.field textarea {
+  resize: vertical;
+}
+
+.checklist-row,
+.tip-row {
+  display: grid;
+  grid-template-columns: 1fr 140px 90px;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tip-row {
+  grid-template-columns: 1fr 90px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .admin-guides-layout {
+    grid-template-columns: 1fr;
+  }
+  .sticky {
+    position: static;
+  }
+}

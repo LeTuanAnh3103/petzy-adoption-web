@@ -25,7 +25,9 @@ const Header = () => {
         location.pathname.startsWith("/profile") ||
         location.pathname.startsWith("/login") ||
         location.pathname.startsWith("/register") ||
-        location.pathname.startsWith("/forgot-password");
+        location.pathname.startsWith("/forgot-password") ||
+        location.pathname.startsWith("/qa") ||
+        location.pathname.startsWith("/admin");
       if (forceScrolled) {
         setIsScrolled(true);
         return;
@@ -115,6 +117,12 @@ const Header = () => {
           </NavLink>
           <NavLink to="/adopt" onClick={() => setIsMobileMenuOpen(false)}>
             {t("header.adopt")}
+          </NavLink>
+          <NavLink to="/care-guides" onClick={() => setIsMobileMenuOpen(false)}>
+            {t("header.careGuides", { defaultValue: "Care Guides" })}
+          </NavLink>
+          <NavLink to="/qa" onClick={() => setIsMobileMenuOpen(false)}>
+            {t("header.communityQA", { defaultValue: "Community Q&A" })}
           </NavLink>
           {/* <NavLink to="/match-me">{t("header.findMatch")}</NavLink>*/}
           <NavLink to="/donate" onClick={() => setIsMobileMenuOpen(false)}>
