@@ -6,6 +6,7 @@ import { AuthContext } from "../context/AuthContext";
 import { useSocket } from "../hooks/useSocket.js";
 import LanguageSwitcher from "./LanguageSwitcher";
 import PawImage from "../assets/paw.png";
+import { Bell, Menu, X } from "lucide-react";
 
 const Header = () => {
   const { t } = useTranslation();
@@ -149,7 +150,7 @@ const Header = () => {
               {t("header.welcome", { name: getLastName(user.name) })}
             </span>
             <NavLink to="/inbox" className="inbox-link">
-              <i className="fa-solid fa-bell"></i>
+              <Bell size={20} />
               {unreadCount > 0 && (
                 <span className="inbox-badge">{unreadCount}</span>
               )}
@@ -189,7 +190,7 @@ const Header = () => {
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           aria-label="Toggle menu"
         >
-          <i className={`fas ${isMobileMenuOpen ? "fa-times" : "fa-bars"}`}></i>
+          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
     </header>

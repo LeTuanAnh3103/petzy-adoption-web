@@ -28,8 +28,6 @@ const CareGuideSchema = new mongoose.Schema({
   imageUrl: { type: String },
   // Author (admin) who created/updated this guide
   author: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-  // Approval status
-  isApproved: { type: Boolean, default: false },
   views: { type: Number, default: 0 },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }

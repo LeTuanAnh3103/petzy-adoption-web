@@ -1,16 +1,28 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import axios from "axios";
+import { User, ThumbsUp, MessageCircle, Calendar } from "lucide-react";
 
 const CommunityQAPage = () => {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedTag, setSelectedTag] = useState("");
+  const [selectedTag, setSelectedTag] = useState(searchParams.get("tag") || "");
   const [page, setPage] = useState(1);
+  const [expandedQuestionId, setExpandedQuestionId] = useState(null);
+  const [answerText, setAnswerText] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const tags = ["health", "behavior", "training", "other"];
+
+  useEffect(() => {
+    const tagFromUrl = searchParams.get("tag");
+    if (tagFromUrl) {
+      setSelectedTag(tagFromUrl);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     fetchQuestions();
@@ -64,29 +76,128 @@ const CommunityQAPage = () => {
           {questions.length === 0 ? (
             <p>{t("qa.noQuestions")}</p>
           ) : (
-            questions.map((q) => (
-              <Link to={`/qa/${q._id}`} key={q._id} className="qa-item">
-                <div className="qa-item-header">
-                  <h3>{q.title}</h3>
-                  <div className="qa-tags">
-                    {q.tags.map((tag, i) => (
-                      <span key={i} className="tag">
-                        {t(`qa.tags.${tag}`)}
-                      </span>
-                    ))}
+            questions.map((q) => {
+              const getAvatarUrl = () => {
+                if (!q.author) return null;
+                const url = q.author.avatarUrl || q.author.avatar;
+                if (!url) return null;
+                return url.startsWith("http")
+                  ? url
+                  : `http://localhost:5000${url}`;
+              };
+
+              const avatarUrl = getAvatarUrl();
+
+              return (
+                <div
+                  key={q._id}
+                  className="qa-item-card"
+                  onClick={(e) => {
+                    // Only navigate if clicking outside of interactive elements
+                    if (
+                      !e.target.closest(".btn-answer") &&
+                      !e.target.closest(".qa-answer-form")
+                    ) {
+                      window.location.href = `/qa/${q._id}`;
+                    }
+                  }}
+                >
+                  <div className="qa-avatar">
+                    {avatarUrl ? (
+                      <img src={avatarUrl} alt={q.author?.name || "User"} />
+                    ) : (
+                      <User size={40} />
+                    )}
+                  </div>
+
+                  <div className="qa-main-content">
+                    <div className="qa-header-row">
+                      <div className="qa-tags">
+                        {q.tags.map((tag, i) => (
+                          <span key={i} className="tag-badge">
+                            {t(`qa.tags.${tag}`)}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="qa-author-info">
+                        <span>
+                          Asked: {new Date(q.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    </div>
+
+                    <h3 className="qa-title">{q.title}</h3>
+
+                    <p className="qa-description">{q.content}</p>
+
+                    <div className="qa-footer-row">
+                      <div className="qa-stats-info">
+                        <span className="stat-item">
+                          <MessageCircle size={16} /> {q.answers?.length || 0}{" "}
+                          Answers
+                        </span>
+                      </div>
+                      <button
+                        className="btn-answer"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setExpandedQuestionId(
+                            expandedQuestionId === q._id ? null : q._id
+                          );
+                          setAnswerText("");
+                        }}
+                      >
+                        {expandedQuestionId === q._id ? "Cancel" : "Answer"}
+                      </button>
+                    </div>
+
+                    {expandedQuestionId === q._id && (
+                      <div className="qa-answer-form">
+                        <textarea
+                          value={answerText}
+                          onChange={(e) => setAnswerText(e.target.value)}
+                          placeholder={t("qa.writeAnswer", {
+                            defaultValue: "Write your answer here...",
+                          })}
+                          rows={4}
+                        />
+                        <div className="answer-form-actions">
+                          <button
+                            className="btn-submit-answer"
+                            onClick={async (e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              if (!answerText.trim()) return;
+                              setSubmitting(true);
+                              try {
+                                const token = localStorage.getItem("token");
+                                await axios.post(
+                                  `http://localhost:5000/api/qa/${q._id}/answer`,
+                                  { content: answerText },
+                                  { headers: { "x-auth-token": token } }
+                                );
+                                setAnswerText("");
+                                setExpandedQuestionId(null);
+                                fetchQuestions();
+                              } catch (err) {
+                                console.error(err);
+                                alert("Failed to submit answer");
+                              } finally {
+                                setSubmitting(false);
+                              }
+                            }}
+                            disabled={submitting || !answerText.trim()}
+                          >
+                            {submitting ? "Submitting..." : "Submit Answer"}
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
-                <p className="qa-content">{q.content.substring(0, 200)}...</p>
-                <div className="qa-meta">
-                  <span>👤 {q.author?.name || "Anonymous"}</span>
-                  <span>👍 {q.upvotes?.length || 0}</span>
-                  <span>
-                    💬 {q.answers?.length || 0} {t("qa.answers")}
-                  </span>
-                  <span>📅 {new Date(q.createdAt).toLocaleDateString()}</span>
-                </div>
-              </Link>
-            ))
+              );
+            })
           )}
         </div>
       )}

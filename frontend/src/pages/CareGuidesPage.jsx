@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DetailBanner from "../components/DetailBanner";
 import ScrollAnimation from "../components/ScrollAnimation";
+import { Eye } from "lucide-react";
 
 const CareGuidesPage = () => {
   const { t } = useTranslation();
@@ -209,7 +210,7 @@ const CareGuidesPage = () => {
                       <p>{guide.description}</p>
                       <div className="guide-card-footer">
                         <span className="guide-views">
-                          <i className="fas fa-eye"></i> {guide.views}{" "}
+                          <Eye size={16} /> {guide.views}{" "}
                           {t("careGuides.views", { defaultValue: "views" })}
                         </span>
                         <span className="guide-read-more">

@@ -1,5 +1,6 @@
 // frontend/src/components/Pagination.jsx
 import React from "react";
+import { PawPrint } from "lucide-react";
 // import './Pagination.css'; // Bỏ import CSS ở đây vì bạn dùng App.css
 
 const Pagination = ({ petsPerPage, totalPets, paginate, currentPage }) => {
@@ -21,11 +22,7 @@ const Pagination = ({ petsPerPage, totalPets, paginate, currentPage }) => {
               className={`page-link ${currentPage === number ? "active" : ""}`}
             >
               {/* Nếu là trang hiện tại thì dùng icon, nếu không thì dùng số */}
-              {currentPage === number ? (
-                <i className="fa-solid fa-paw"></i>
-              ) : (
-                number
-              )}
+              {currentPage === number ? <PawPrint size={16} /> : number}
             </button>
           </li>
         ))}

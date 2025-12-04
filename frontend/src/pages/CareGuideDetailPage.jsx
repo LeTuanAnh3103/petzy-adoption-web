@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DetailBanner from "../components/DetailBanner";
+import { Printer, User, Eye, Calendar, Lightbulb } from "lucide-react";
 
 const CareGuideDetailPage = () => {
   const { t } = useTranslation();
@@ -76,7 +77,7 @@ const CareGuideDetailPage = () => {
           {/* Print Button - Hidden when printing */}
           <div className="guide-actions no-print">
             <button onClick={handlePrint} className="btn-print">
-              <i className="fas fa-print"></i>{" "}
+              <Printer size={16} />{" "}
               {t("careGuides.print", { defaultValue: "Print Guide" })}
             </button>
             <Link to="/care-guides" className="btn-back">
@@ -100,15 +101,15 @@ const CareGuideDetailPage = () => {
               <div className="guide-stats">
                 {guide.author && (
                   <span className="guide-author">
-                    <i className="fas fa-user"></i> {guide.author.name}
+                    <User size={16} /> {guide.author.name}
                   </span>
                 )}
                 <span className="guide-views">
-                  <i className="fas fa-eye"></i> {guide.views}{" "}
+                  <Eye size={16} /> {guide.views}{" "}
                   {t("careGuides.views", { defaultValue: "views" })}
                 </span>
                 <span className="guide-date">
-                  <i className="fas fa-calendar"></i>{" "}
+                  <Calendar size={16} />{" "}
                   {new Date(guide.createdAt).toLocaleDateString()}
                 </span>
               </div>
@@ -143,7 +144,7 @@ const CareGuideDetailPage = () => {
                 <ul className="tips-list">
                   {guide.tips.map((tip, index) => (
                     <li key={index}>
-                      <i className="fas fa-lightbulb"></i>
+                      <Lightbulb size={16} />
                       {tip}
                     </li>
                   ))}

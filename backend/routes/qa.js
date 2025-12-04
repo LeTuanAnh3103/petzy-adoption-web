@@ -6,20 +6,24 @@ const adminAuth = require('../middleware/adminAuth');
 
 // Admin pending (must be before /:id)
 router.get('/admin/pending', adminAuth, qaController.getPendingQuestions);
+router.get('/admin/reports', adminAuth, qaController.getReports);
+router.patch('/admin/reports/:id', adminAuth, qaController.updateReportStatus);
 
 // Public
 router.get('/', qaController.getQuestions);
-router.get('/:id', qaController.getQuestionById);
 
-// Authenticated
+// Authenticated (routes with /answers must be before /:id)
 router.post('/', auth, qaController.createQuestion);
 router.post('/:id/answer', auth, qaController.answerQuestion);
-router.post('/:id/upvote', auth, qaController.upvoteQuestion);
-router.post('/:qid/answers/:aid/upvote', auth, qaController.upvoteAnswer);
-router.post('/:qid/answers/:aid/best', auth, qaController.markBestAnswer);
+router.post('/:id/answers/:aid/upvote', auth, qaController.upvoteAnswer);
+router.put('/:id/answers/:aid', auth, qaController.editAnswer);
+router.delete('/:id/answers/:aid', auth, qaController.deleteAnswer);
+router.post('/:id/answers/:aid/report', auth, qaController.reportAnswer);
+
+// Public (must be after /answers routes)
+router.get('/:id', qaController.getQuestionById);
 
 // Moderation (admin/mod)
 router.post('/:id/approve', adminAuth, qaController.approveQuestion);
-router.post('/:qid/answers/:aid/approve', adminAuth, qaController.approveAnswer);
 
 module.exports = router;

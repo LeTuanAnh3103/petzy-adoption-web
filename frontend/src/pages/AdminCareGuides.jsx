@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
-import "./AdminCareGuides.css";
+import AdminNav from "../components/AdminNav";
 
 const API = "http://localhost:5000";
 
 function AdminCareGuides() {
   const [guides, setGuides] = useState([]);
-  const [pendingOnly, setPendingOnly] = useState(true);
+  // Removed pendingOnly filter; show all guides and visually indicate approval status
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -23,16 +23,16 @@ function AdminCareGuides() {
 
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
+  const [uploading, setUploading] = useState(false);
 
   const token = localStorage.getItem("token");
 
   const fetchGuides = async () => {
     try {
       setLoading(true);
-      const url = pendingOnly
-        ? `${API}/api/care-guides/admin/pending`
-        : `${API}/api/care-guides/admin/all`;
-      const res = await fetch(url, { headers: { "x-auth-token": token } });
+      const res = await fetch(`${API}/api/care-guides/admin/all`, {
+        headers: { "x-auth-token": token },
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.msg || "Failed to load guides");
       setGuides(data);
@@ -46,7 +46,7 @@ function AdminCareGuides() {
   useEffect(() => {
     fetchGuides();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingOnly]);
+  }, []);
 
   const resetForm = () => {
     setForm(emptyForm);
@@ -78,20 +78,6 @@ function AdminCareGuides() {
     }
   };
 
-  const approveGuide = async (id) => {
-    try {
-      const res = await fetch(`${API}/api/care-guides/admin/${id}/approve`, {
-        method: "POST",
-        headers: { "x-auth-token": token },
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.msg || "Approve failed");
-      fetchGuides();
-    } catch (e) {
-      setError(e.message);
-    }
-  };
-
   const deleteGuide = async (id) => {
     if (!window.confirm("Delete this guide?")) return;
     try {
@@ -104,6 +90,34 @@ function AdminCareGuides() {
       fetchGuides();
     } catch (e) {
       setError(e.message);
+    }
+  };
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setUploading(true);
+    setError("");
+
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+
+      const res = await fetch(`${API}/api/care-guides/admin/upload-image`, {
+        method: "POST",
+        headers: { "x-auth-token": token },
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.msg || "Upload failed");
+
+      setForm({ ...form, imageUrl: data.imageUrl });
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -120,300 +134,303 @@ function AdminCareGuides() {
   };
 
   return (
-    <div className="admin-guides">
-      <div className="page-title">
-        <h1>Admin Care Guides</h1>
-      </div>
+    <div className="admin-container">
+      <AdminNav />
+      <div className="admin-content">
+        <h2>Admin Care Guides</h2>
 
-      <div className="admin-guides-layout">
-        <section className="card">
-          <div className="toolbar">
-            <label className="checkbox">
-              <input
-                type="checkbox"
-                checked={pendingOnly}
-                onChange={(e) => setPendingOnly(e.target.checked)}
-              />
-              Show pending only
-            </label>
-            {error && <span className="error-text">{error}</span>}
-          </div>
-
-          {loading ? (
-            <p>Loading...</p>
-          ) : (
-            <div className="table-wrapper">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Title</th>
-                    <th>Species</th>
-                    <th>Category</th>
-                    <th>Approved</th>
-                    <th>Views</th>
-                    <th style={{ width: 220 }}>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {guides.map((g) => (
-                    <tr key={g._id}>
-                      <td className="cell-ellipsis" title={g.title}>
-                        {g.title}
-                      </td>
-                      <td>{g.species}</td>
-                      <td>{g.category}</td>
-                      <td>
-                        <span
-                          className={`badge ${g.isApproved ? "ok" : "warn"}`}
-                        >
-                          {g.isApproved ? "Yes" : "No"}
-                        </span>
-                      </td>
-                      <td>{g.views}</td>
-                      <td className="actions">
-                        {!g.isApproved && (
-                          <button
-                            className="btn btn-success"
-                            onClick={() => approveGuide(g._id)}
-                          >
-                            Approve
-                          </button>
-                        )}
-                        <button
-                          className="btn"
-                          onClick={() => {
-                            setEditingId(g._id);
-                            setForm({
-                              title: g.title || "",
-                              species: g.species || "Dog",
-                              breed: g.breed || "",
-                              category: g.category || "general",
-                              description: g.description || "",
-                              content: g.content || "",
-                              checklist: g.checklist || [],
-                              tips: g.tips || [],
-                              imageUrl: g.imageUrl || "",
-                            });
-                          }}
-                        >
-                          Edit
-                        </button>
-                        <button
-                          className="btn btn-danger"
-                          onClick={() => deleteGuide(g._id)}
-                        >
-                          Delete
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        <div className="admin-guides-layout">
+          <section className="card">
+            <div className="toolbar">
+              {error && <span className="error-text">{error}</span>}
             </div>
-          )}
-        </section>
 
-        <aside className="card form-card sticky">
-          <h2 className="form-title">
-            {editingId ? "Edit Guide" : "Create Guide"}
-          </h2>
-          <form onSubmit={handleSubmit} className="admin-form">
-            <div className="form-section">
-              <h3>Basic Info</h3>
-              <div className="grid grid-2">
+            {loading ? (
+              <p>Loading...</p>
+            ) : (
+              <div className="table-wrapper">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Species</th>
+                      <th>Category</th>
+                      <th>Views</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {guides.map((g) => (
+                      <tr key={g._id}>
+                        <td className="cell-ellipsis" title={g.title}>
+                          {g.title}
+                        </td>
+                        <td>{g.species}</td>
+                        <td>{g.category}</td>
+                        <td>{g.views}</td>
+                        <td className="actions">
+                          <button
+                            className="btn"
+                            onClick={() => {
+                              setEditingId(g._id);
+                              setForm({
+                                title: g.title || "",
+                                species: g.species || "Dog",
+                                breed: g.breed || "",
+                                category: g.category || "general",
+                                description: g.description || "",
+                                content: g.content || "",
+                                checklist: g.checklist || [],
+                                tips: g.tips || [],
+                                imageUrl: g.imageUrl || "",
+                              });
+                            }}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            className="btn btn-danger"
+                            onClick={() => deleteGuide(g._id)}
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <aside className="card form-card sticky">
+            <h2 className="form-title">
+              {editingId ? "Edit Guide" : "Create Guide"}
+            </h2>
+            <form onSubmit={handleSubmit} className="admin-form">
+              <div className="form-section">
+                <h3>Basic Info</h3>
+                <div className="grid grid-2">
+                  <div className="field">
+                    <label>Title</label>
+                    <input
+                      value={form.title}
+                      onChange={(e) =>
+                        setForm({ ...form, title: e.target.value })
+                      }
+                      required
+                    />
+                  </div>
+                  <div className="field">
+                    <label>Species</label>
+                    <select
+                      value={form.species}
+                      onChange={(e) =>
+                        setForm({ ...form, species: e.target.value })
+                      }
+                    >
+                      <option value="Dog">Dog</option>
+                      <option value="Cat">Cat</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label>Breed (optional)</label>
+                    <input
+                      value={form.breed}
+                      onChange={(e) =>
+                        setForm({ ...form, breed: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="field">
+                    <label>Category</label>
+                    <select
+                      value={form.category}
+                      onChange={(e) =>
+                        setForm({ ...form, category: e.target.value })
+                      }
+                    >
+                      <option value="nutrition">Nutrition</option>
+                      <option value="health">Health</option>
+                      <option value="grooming">Grooming</option>
+                      <option value="training">Training</option>
+                      <option value="behavior">Behavior</option>
+                      <option value="general">General</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="form-section">
+                <h3>Media</h3>
                 <div className="field">
-                  <label>Title</label>
+                  <label>Upload Image</label>
                   <input
-                    value={form.title}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    disabled={uploading}
+                  />
+                  {uploading && (
+                    <p style={{ color: "#666", fontSize: "14px" }}>
+                      Uploading...
+                    </p>
+                  )}
+                  {form.imageUrl && (
+                    <div style={{ marginTop: "10px" }}>
+                      <img
+                        src={form.imageUrl}
+                        alt="Preview"
+                        style={{
+                          maxWidth: "200px",
+                          maxHeight: "150px",
+                          borderRadius: "8px",
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        style={{ display: "block", marginTop: "8px" }}
+                        onClick={() => setForm({ ...form, imageUrl: "" })}
+                      >
+                        Remove Image
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="form-section">
+                <h3>Description</h3>
+                <div className="field">
+                  <textarea
+                    value={form.description}
                     onChange={(e) =>
-                      setForm({ ...form, title: e.target.value })
+                      setForm({ ...form, description: e.target.value })
                     }
+                    rows={3}
                     required
                   />
                 </div>
+              </div>
+
+              <div className="form-section">
+                <h3>Content</h3>
                 <div className="field">
-                  <label>Species</label>
-                  <select
-                    value={form.species}
+                  <textarea
+                    value={form.content}
                     onChange={(e) =>
-                      setForm({ ...form, species: e.target.value })
+                      setForm({ ...form, content: e.target.value })
                     }
-                  >
-                    <option value="Dog">Dog</option>
-                    <option value="Cat">Cat</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-                <div className="field">
-                  <label>Breed (optional)</label>
-                  <input
-                    value={form.breed}
-                    onChange={(e) =>
-                      setForm({ ...form, breed: e.target.value })
-                    }
+                    rows={8}
+                    required
                   />
                 </div>
-                <div className="field">
-                  <label>Category</label>
-                  <select
-                    value={form.category}
-                    onChange={(e) =>
-                      setForm({ ...form, category: e.target.value })
-                    }
-                  >
-                    <option value="nutrition">Nutrition</option>
-                    <option value="health">Health</option>
-                    <option value="grooming">Grooming</option>
-                    <option value="training">Training</option>
-                    <option value="behavior">Behavior</option>
-                    <option value="general">General</option>
-                  </select>
-                </div>
               </div>
-            </div>
 
-            <div className="form-section">
-              <h3>Media</h3>
-              <div className="field">
-                <label>Image URL</label>
-                <input
-                  value={form.imageUrl}
-                  onChange={(e) =>
-                    setForm({ ...form, imageUrl: e.target.value })
-                  }
-                />
-              </div>
-            </div>
-
-            <div className="form-section">
-              <h3>Description</h3>
-              <div className="field">
-                <textarea
-                  value={form.description}
-                  onChange={(e) =>
-                    setForm({ ...form, description: e.target.value })
-                  }
-                  rows={3}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="form-section">
-              <h3>Content</h3>
-              <div className="field">
-                <textarea
-                  value={form.content}
-                  onChange={(e) =>
-                    setForm({ ...form, content: e.target.value })
-                  }
-                  rows={8}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="form-section">
-              <div className="section-header">
-                <h3>Checklist</h3>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() =>
-                    setForm({
-                      ...form,
-                      checklist: [
-                        ...(form.checklist || []),
-                        { text: "", category: "daily" },
-                      ],
-                    })
-                  }
-                >
-                  Add Item
-                </button>
-              </div>
-              {(form.checklist || []).map((item, idx) => (
-                <div key={idx} className="checklist-row">
-                  <input
-                    placeholder="Item text"
-                    value={item.text || ""}
-                    onChange={(e) =>
-                      updateChecklistItem(idx, "text", e.target.value)
-                    }
-                  />
-                  <select
-                    value={item.category || "daily"}
-                    onChange={(e) =>
-                      updateChecklistItem(idx, "category", e.target.value)
-                    }
-                  >
-                    <option value="daily">Daily</option>
-                    <option value="weekly">Weekly</option>
-                    <option value="monthly">Monthly</option>
-                    <option value="initial">Initial</option>
-                  </select>
+              <div className="form-section">
+                <div className="section-header">
+                  <h3>Checklist</h3>
                   <button
                     type="button"
-                    className="btn btn-ghost"
-                    onClick={() => {
-                      const next = [...form.checklist];
-                      next.splice(idx, 1);
-                      setForm({ ...form, checklist: next });
-                    }}
+                    className="btn btn-secondary"
+                    onClick={() =>
+                      setForm({
+                        ...form,
+                        checklist: [
+                          ...(form.checklist || []),
+                          { text: "", category: "daily" },
+                        ],
+                      })
+                    }
                   >
-                    Remove
+                    Add Item
                   </button>
                 </div>
-              ))}
-            </div>
-
-            <div className="form-section">
-              <div className="section-header">
-                <h3>Tips</h3>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() =>
-                    setForm({ ...form, tips: [...(form.tips || []), ""] })
-                  }
-                >
-                  Add Tip
-                </button>
+                {(form.checklist || []).map((item, idx) => (
+                  <div key={idx} className="checklist-row">
+                    <input
+                      placeholder="Item text"
+                      value={item.text || ""}
+                      onChange={(e) =>
+                        updateChecklistItem(idx, "text", e.target.value)
+                      }
+                    />
+                    <select
+                      value={item.category || "daily"}
+                      onChange={(e) =>
+                        updateChecklistItem(idx, "category", e.target.value)
+                      }
+                    >
+                      <option value="daily">Daily</option>
+                      <option value="weekly">Weekly</option>
+                      <option value="monthly">Monthly</option>
+                      <option value="initial">Initial</option>
+                    </select>
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      onClick={() => {
+                        const next = [...form.checklist];
+                        next.splice(idx, 1);
+                        setForm({ ...form, checklist: next });
+                      }}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
               </div>
-              {(form.tips || []).map((tip, idx) => (
-                <div key={idx} className="tip-row">
-                  <input
-                    placeholder={`Tip #${idx + 1}`}
-                    value={tip || ""}
-                    onChange={(e) => updateTip(idx, e.target.value)}
-                  />
+
+              <div className="form-section">
+                <div className="section-header">
+                  <h3>Tips</h3>
                   <button
                     type="button"
-                    className="btn btn-ghost"
-                    onClick={() => {
-                      const next = [...form.tips];
-                      next.splice(idx, 1);
-                      setForm({ ...form, tips: next });
-                    }}
+                    className="btn btn-secondary"
+                    onClick={() =>
+                      setForm({ ...form, tips: [...(form.tips || []), ""] })
+                    }
                   >
-                    Remove
+                    Add Tip
                   </button>
                 </div>
-              ))}
-            </div>
+                {(form.tips || []).map((tip, idx) => (
+                  <div key={idx} className="tip-row">
+                    <input
+                      placeholder={`Tip #${idx + 1}`}
+                      value={tip || ""}
+                      onChange={(e) => updateTip(idx, e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      onClick={() => {
+                        const next = [...form.tips];
+                        next.splice(idx, 1);
+                        setForm({ ...form, tips: next });
+                      }}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
 
-            <div className="form-actions">
-              <button type="submit" className="btn btn-primary">
-                {editingId ? "Save Changes" : "Create Guide"}
-              </button>
-              {editingId && (
-                <button type="button" className="btn" onClick={resetForm}>
-                  Cancel
+              <div className="form-actions">
+                <button type="submit" className="btn btn-primary">
+                  {editingId ? "Save Changes" : "Create Guide"}
                 </button>
-              )}
-            </div>
-          </form>
-        </aside>
+                {editingId && (
+                  <button type="button" className="btn" onClick={resetForm}>
+                    Cancel
+                  </button>
+                )}
+              </div>
+            </form>
+          </aside>
+        </div>
       </div>
     </div>
   );

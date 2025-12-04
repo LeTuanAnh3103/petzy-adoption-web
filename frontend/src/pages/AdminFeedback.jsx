@@ -1,6 +1,7 @@
 // frontend/src/pages/AdminFeedback.jsx
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { Mail, Phone } from "lucide-react";
 import AdminNav from "../components/AdminNav";
 // import './AdminFeedback.css'; // Đã chuyển CSS sang App.css
 
@@ -72,12 +73,12 @@ const AdminFeedback = () => {
                 <div className="feedback-contact-info">
                   {fb.email && (
                     <span>
-                      <i className="fa-solid fa-envelope"></i> {fb.email}
+                      <Mail size={16} /> {fb.email}
                     </span>
                   )}
                   {fb.phone && (
                     <span>
-                      <i className="fa-solid fa-phone"></i> {fb.phone}
+                      <Phone size={16} /> {fb.phone}
                     </span>
                   )}
                 </div>

@@ -1,6 +1,7 @@
 // frontend/src/components/SplashScreen.jsx
 import React from "react";
-import PawImage from "../assets/paw.png"; // Đảm bảo đường dẫn này đúng
+import PawImage from "../assets/paw.png";
+import { Loader2 } from "lucide-react";
 
 // isFadingOut là prop để điều khiển hiệu ứng mờ dần
 const SplashScreen = ({ isFadingOut }) => {
@@ -9,7 +10,7 @@ const SplashScreen = ({ isFadingOut }) => {
       <div className="splash-content">
         <img src={PawImage} alt="Petzy Logo" className="splash-logo" />
         <h1 className="splash-title">Petzy</h1>
-        <i className="fas fa-spinner fa-spin splash-spinner"></i>
+        <Loader2 className="splash-spinner" size={40} />
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next"; // 1. Import hook dịch
 import { motion } from "framer-motion";
+import { Sparkles, Cake, Syringe, Hourglass } from "lucide-react";
 const PetCard = ({ pet, species, breed }) => {
   const { t } = useTranslation(); // 2. Lấy hàm dịch
 
@@ -53,17 +54,15 @@ const PetCard = ({ pet, species, breed }) => {
           <hr className="divider" />
           <div className="pet-attributes">
             <p>
-              <i className="fas fa-venus-mars"></i>{" "}
-              {t("petCard.sex", { defaultValue: "Sex" })}:{" "}
-              <span>{pet.sex}</span>
+              <Sparkles size={16} /> {t("petCard.sex", { defaultValue: "Sex" })}
+              : <span>{pet.sex}</span>
             </p>
             <p>
-              <i className="fas fa-birthday-cake"></i>{" "}
-              {t("petCard.age", { defaultValue: "Age" })}:{" "}
+              <Cake size={16} /> {t("petCard.age", { defaultValue: "Age" })}:{" "}
               <span>{pet.age}</span>
             </p>
             <p>
-              <i className="fas fa-syringe"></i>{" "}
+              <Syringe size={16} />{" "}
               {t("petCard.neuter", { defaultValue: "Neuter" })}:{" "}
               <span>
                 {pet.neuter
@@ -75,7 +74,7 @@ const PetCard = ({ pet, species, breed }) => {
             {/* 5. ÁP DỤNG LOGIC MỚI: Hiển thị nếu isWaiting VÀ hasWaitingDays */}
             {isWaiting && hasWaitingDays && (
               <p className="home-waiting-days">
-                <i className="fas fa-hourglass-half"></i>{" "}
+                <Hourglass size={16} />{" "}
                 {t("petCard.waiting", { defaultValue: "Waiting" })}:{" "}
                 <span>
                   {pet.waiting_days}{" "}

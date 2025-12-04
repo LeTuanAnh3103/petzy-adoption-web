@@ -18,6 +18,7 @@ if (!fs.existsSync(localUploadsDir)) {
 
 let avatarStorage;
 let petStorage;
+let careGuideStorage;
 
 if (hasCloudinary) {
   // Cloudinary storage
@@ -26,7 +27,6 @@ if (hasCloudinary) {
     params: {
       folder: 'user_avatars',
       allowed_formats: ['jpg', 'jpeg', 'png', 'gif', 'webp'],
-      // Speed: auto quality reduces upload size
       transformation: [{ width: 500, height: 500, crop: 'limit', quality: 'auto:good' }]
     }
   });
@@ -36,10 +36,19 @@ if (hasCloudinary) {
     params: {
       folder: 'pet_images',
       allowed_formats: ['jpg', 'jpeg', 'png', 'gif', 'webp'],
-      // Speed optimization: limit quality & dimensions
       transformation: [{ width: 1200, height: 1200, crop: 'limit', quality: 'auto:good' }]
     }
   });
+
+  careGuideStorage = new CloudinaryStorage({
+    cloudinary: cloudinary,
+    params: {
+      folder: 'care_guides',
+      allowed_formats: ['jpg', 'jpeg', 'png', 'gif', 'webp'],
+      transformation: [{ width: 1200, height: 800, crop: 'limit', quality: 'auto:good' }]
+    }
+  });
+
 } else {
   // Local disk storage
   const disk = multer.diskStorage({
@@ -52,12 +61,13 @@ if (hasCloudinary) {
       cb(null, unique + ext);
     }
   });
+
   avatarStorage = disk;
   petStorage = disk;
+  careGuideStorage = disk;
 }
 
-// Note: When using disk storage, req.file.path will be a local filesystem path.
-// Create a small middleware to normalize `req.file.path` to a public URL under /uploads
+// Normalize local path
 function normalizeLocalPath(fieldName) {
   return function (req, res, next) {
     if (!hasCloudinary && req.file) {
@@ -91,12 +101,11 @@ const uploadAvatar = {
   }
 };
 
-// Upload cho Pet Images
+// Upload cho Pet
 const uploadPetCore = multer({
   storage: petStorage,
   limits: { fileSize: 5 * 1024 * 1024 }
 });
-// Wrap .single to optionally normalize local file path into a public URL
 const uploadPet = {
   single(field) {
     const runner = uploadPetCore.single(field);
@@ -113,4 +122,25 @@ const uploadPet = {
   }
 };
 
-module.exports = { uploadAvatar, uploadPet };
+// Upload cho CareGuide
+const uploadCareGuideCore = multer({
+  storage: careGuideStorage,
+  limits: { fileSize: 5 * 1024 * 1024 }
+});
+const uploadCareGuide = {
+  single(field) {
+    const runner = uploadCareGuideCore.single(field);
+    return (req, res, next) => {
+      runner(req, res, (err) => {
+        if (err) return next(err);
+        if (!hasCloudinary && req.file) {
+          const filename = req.file.filename || path.basename(req.file.path || '');
+          if (filename) req.file.path = `/uploads/${filename}`;
+        }
+        next();
+      });
+    };
+  }
+};
+
+module.exports = { uploadAvatar, uploadPet, uploadCareGuide };

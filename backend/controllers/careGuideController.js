@@ -1,10 +1,10 @@
 const CareGuide = require('../models/CareGuide');
 
-// Public: list approved guides
+// Public: list all guides
 exports.listApproved = async (req, res) => {
   try {
     const { species, q } = req.query;
-    const filter = { isApproved: true };
+    const filter = {};
     if (species) filter.species = species;
     if (q) filter.title = { $regex: q, $options: 'i' };
     const guides = await CareGuide.find(filter).sort({ createdAt: -1 });
@@ -20,7 +20,7 @@ exports.getOne = async (req, res) => {
     const { id } = req.params;
     const isMongoId = id.match(/^[a-f\d]{24}$/i);
     const guide = await CareGuide.findOne(
-      isMongoId ? { _id: id, isApproved: true } : { slug: id, isApproved: true }
+      isMongoId ? { _id: id } : { slug: id }
     );
     if (!guide) return res.status(404).json({ msg: 'Not found' });
     guide.views += 1;
@@ -31,16 +31,7 @@ exports.getOne = async (req, res) => {
   }
 };
 
-// Admin: list all or pending
-exports.listPending = async (req, res) => {
-  try {
-    const guides = await CareGuide.find({ isApproved: false }).sort({ createdAt: -1 });
-    res.json(guides);
-  } catch (err) {
-    res.status(500).json({ msg: 'Server error', error: err.message });
-  }
-};
-
+// Admin: list all
 exports.listAll = async (req, res) => {
   try {
     const guides = await CareGuide.find({}).sort({ createdAt: -1 });
@@ -88,19 +79,6 @@ exports.remove = async (req, res) => {
     const guide = await CareGuide.findByIdAndDelete(id);
     if (!guide) return res.status(404).json({ msg: 'Not found' });
     res.json({ msg: 'Deleted' });
-  } catch (err) {
-    res.status(500).json({ msg: 'Server error', error: err.message });
-  }
-};
-
-exports.approve = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const guide = await CareGuide.findById(id);
-    if (!guide) return res.status(404).json({ msg: 'Not found' });
-    guide.isApproved = true;
-    await guide.save();
-    res.json(guide);
   } catch (err) {
     res.status(500).json({ msg: 'Server error', error: err.message });
   }

@@ -36,6 +36,7 @@ import CommunityQAPage from "./pages/CommunityQAPage";
 import QuestionDetailPage from "./pages/QuestionDetailPage";
 import AskQuestionPage from "./pages/AskQuestionPage";
 import AdminQAModeration from "./pages/AdminQAModeration";
+import AdminReports from "./pages/AdminReports";
 import "./App.css";
 
 function App() {
@@ -234,6 +235,14 @@ function App() {
                 element={
                   <ProtectedRoute adminOnly={true}>
                     <AdminQAModeration />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/reports"
+                element={
+                  <ProtectedRoute adminOnly={true}>
+                    <AdminReports />
                   </ProtectedRoute>
                 }
               />

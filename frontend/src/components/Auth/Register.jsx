@@ -2,6 +2,7 @@
 import React, { useState, useContext } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
+import { Eye, EyeOff } from "lucide-react";
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -102,7 +103,7 @@ const Register = () => {
             className="toggle-password"
             onClick={() => setShowPassword(!showPassword)}
           >
-            <i className={showPassword ? "fas fa-eye-slash" : "fas fa-eye"}></i>
+            {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
           </button>
         </div>
 

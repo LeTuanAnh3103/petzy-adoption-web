@@ -1,6 +1,7 @@
 // frontend/src/components/LanguageSwitcher.jsx
 import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { ChevronDown } from "lucide-react";
 
 // Import flag images
 import vnFlag from "../assets/flags/vi.jpg";
@@ -53,12 +54,10 @@ const LanguageSwitcher = () => {
           alt={currentLanguage.name}
           className="flag-icon"
         />
-        <i
-          className={`fas fa-chevron-down dropdown-arrow ${
-            isOpen ? "open" : ""
-          }`}
-        ></i>{" "}
-        {/* Arrow icon */}
+        <ChevronDown
+          size={16}
+          className={`dropdown-arrow ${isOpen ? "open" : ""}`}
+        />
       </button>
 
       {/* Dropdown menu - shown only if isOpen is true */}

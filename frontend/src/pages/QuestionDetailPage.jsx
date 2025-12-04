@@ -1,7 +1,18 @@
-import { useState, useEffect, useRef, useContext } from "react";
+import { useState, useEffect, useRef, useContext, Fragment } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AuthContext } from "../context/AuthContext";
+import {
+  User,
+  Calendar,
+  ThumbsUp,
+  ArrowLeft,
+  Share2,
+  AlertCircle,
+  MessageCircle,
+  Edit2,
+  Trash2,
+} from "lucide-react";
 import axios from "axios";
 
 const QuestionDetailPage = () => {
@@ -12,6 +23,12 @@ const QuestionDetailPage = () => {
   const [question, setQuestion] = useState(null);
   const [loading, setLoading] = useState(true);
   const [answerContent, setAnswerContent] = useState("");
+  const [showAnswerForm, setShowAnswerForm] = useState(false);
+  const [subscribeEmail, setSubscribeEmail] = useState(false);
+  const [answersPerPage] = useState(5);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [editingAnswerId, setEditingAnswerId] = useState(null);
+  const [editContent, setEditContent] = useState("");
   const hasFetched = useRef(false);
 
   useEffect(() => {
@@ -32,55 +49,21 @@ const QuestionDetailPage = () => {
     }
   };
 
-  const handleUpvoteQuestion = async () => {
-    if (!user) {
-      alert(t("qa.loginRequired"));
-      return;
-    }
-    try {
-      const token = localStorage.getItem("token");
-      await axios.post(
-        `http://localhost:5000/api/qa/${id}/upvote`,
-        {},
-        { headers: { "x-auth-token": token } }
-      );
-      fetchQuestion();
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
   const handleUpvoteAnswer = async (answerId) => {
     if (!user) {
       alert(t("qa.loginRequired"));
       return;
     }
     try {
+      const scrollPos = window.scrollY;
       const token = localStorage.getItem("token");
       await axios.post(
         `http://localhost:5000/api/qa/${id}/answers/${answerId}/upvote`,
         {},
         { headers: { "x-auth-token": token } }
       );
-      fetchQuestion();
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const handleMarkBest = async (answerId) => {
-    if (!user || user._id !== question.author._id) {
-      alert(t("qa.onlyAuthorCanMarkBest"));
-      return;
-    }
-    try {
-      const token = localStorage.getItem("token");
-      await axios.post(
-        `http://localhost:5000/api/qa/${id}/answers/${answerId}/best`,
-        {},
-        { headers: { "x-auth-token": token } }
-      );
-      fetchQuestion();
+      await fetchQuestion();
+      setTimeout(() => window.scrollTo(0, scrollPos), 0);
     } catch (err) {
       console.error(err);
     }
@@ -94,6 +77,7 @@ const QuestionDetailPage = () => {
     }
     if (!answerContent.trim()) return;
     try {
+      const scrollPos = window.scrollY;
       const token = localStorage.getItem("token");
       await axios.post(
         `http://localhost:5000/api/qa/${id}/answer`,
@@ -101,44 +85,195 @@ const QuestionDetailPage = () => {
         { headers: { "x-auth-token": token } }
       );
       setAnswerContent("");
-      alert(t("qa.answerSubmitted"));
-      fetchQuestion();
+      await fetchQuestion();
+      setTimeout(() => window.scrollTo(0, scrollPos), 0);
     } catch (err) {
       console.error(err);
+      alert(t("common.error"));
+    }
+  };
+
+  const handleEditAnswer = (answerId, content) => {
+    setEditingAnswerId(answerId);
+    setEditContent(content);
+  };
+
+  const handleSaveEdit = async (answerId) => {
+    if (!editContent.trim()) return;
+    try {
+      const token = localStorage.getItem("token");
+      await axios.put(
+        `http://localhost:5000/api/qa/${id}/answers/${answerId}`,
+        { content: editContent },
+        { headers: { "x-auth-token": token } }
+      );
+      setEditingAnswerId(null);
+      setEditContent("");
+      await fetchQuestion();
+    } catch (err) {
+      console.error(err);
+      alert(t("common.error"));
+    }
+  };
+
+  const handleDeleteAnswer = async (answerId) => {
+    if (!window.confirm("Are you sure you want to delete this answer?")) return;
+    try {
+      const token = localStorage.getItem("token");
+      await axios.delete(
+        `http://localhost:5000/api/qa/${id}/answers/${answerId}`,
+        { headers: { "x-auth-token": token } }
+      );
+      await fetchQuestion();
+    } catch (err) {
+      console.error(err);
+      alert(t("common.error"));
+    }
+  };
+
+  const handleReportAnswer = async (answerId) => {
+    const reason = prompt("Please provide a reason for reporting:");
+    if (!reason) return;
+    try {
+      const token = localStorage.getItem("token");
+      await axios.post(
+        `http://localhost:5000/api/qa/${id}/answers/${answerId}/report`,
+        { reason },
+        { headers: { "x-auth-token": token } }
+      );
+      alert("Report submitted successfully");
+    } catch (err) {
+      console.error(err);
+      alert(t("common.error"));
     }
   };
 
   if (loading) return <p>{t("common.loading")}</p>;
   if (!question) return <p>{t("qa.questionNotFound")}</p>;
 
-  const approvedAnswers = question.answers.filter((a) => a.isApproved);
+  const approvedAnswers = question.answers
+    .filter((a) => a.isApproved)
+    .slice()
+    .sort((a, b) => (b.upvotes?.length || 0) - (a.upvotes?.length || 0));
+  const maxVotes =
+    approvedAnswers.length > 0
+      ? Math.max(...approvedAnswers.map((a) => a.upvotes?.length || 0))
+      : 0;
 
   return (
     <div className="question-detail-page">
       <button onClick={() => navigate("/qa")} className="btn-back">
-        ← {t("qa.backToQuestions")}
+        <ArrowLeft size={18} /> {t("qa.backToQuestions")}
       </button>
 
       <div className="question-card">
         <div className="question-header">
-          <h1>{question.title}</h1>
-          <div className="qa-tags">
-            {question.tags.map((tag, i) => (
-              <span key={i} className="tag">
-                {t(`qa.tags.${tag}`)}
-              </span>
-            ))}
+          <div className="question-left">
+            <img
+              src={
+                question.author?.avatarUrl || "https://via.placeholder.com/40"
+              }
+              alt={question.author?.name}
+              className="question-author-avatar"
+            />
+          </div>
+          <div className="question-content-wrapper">
+            <div className="question-author-info">
+              <div className="author-left">
+                <span className="question-author-name">
+                  {question.author?.name || "Anonymous"}
+                </span>
+                {question.author?.role && (
+                  <span className="author-role-badge">
+                    {question.author.role}
+                  </span>
+                )}
+              </div>
+              <div className="author-right">
+                <span className="question-meta-text">
+                  Asked: {new Date(question.createdAt).toLocaleDateString()}
+                </span>
+                <span className="question-meta-text">
+                  In:
+                  {question.tags.map((tag, i) => (
+                    <span
+                      key={i}
+                      className="tag-link"
+                      onClick={() => navigate(`/qa?tag=${tag}`)}
+                    >
+                      {t(`qa.tags.${tag}`)}
+                      {i < question.tags.length - 1 ? ", " : ""}
+                    </span>
+                  ))}
+                </span>
+              </div>
+            </div>
+            <h1>{question.title}</h1>
+            <p className="question-content">{question.content}</p>
           </div>
         </div>
-        <p className="question-content">{question.content}</p>
-        <div className="question-meta">
-          <span>👤 {question.author?.name || "Anonymous"}</span>
-          <span>📅 {new Date(question.createdAt).toLocaleDateString()}</span>
+        <div className="question-footer">
+          <div className="question-stats">
+            <div className="stat-item">
+              <MessageCircle size={18} />
+              <span className="stat-value">{approvedAnswers.length}</span>
+              <span className="stat-label">Answers</span>
+            </div>
+          </div>
+          <button
+            className="btn-answer-question"
+            onClick={() => setShowAnswerForm(!showAnswerForm)}
+          >
+            Answer
+          </button>
         </div>
-        <button onClick={handleUpvoteQuestion} className="btn-upvote">
-          👍 {question.upvotes?.length || 0} {t("qa.upvote")}
-        </button>
       </div>
+
+      {user && showAnswerForm && (
+        <div className="answer-form">
+          <div className="answer-form-header">
+            <img
+              src={user?.avatarUrl || "https://via.placeholder.com/40"}
+              alt={user?.name}
+              className="form-user-avatar"
+            />
+            <div className="form-user-info">
+              <div className="form-user-name">{user?.name || "Anonymous"}</div>
+            </div>
+          </div>
+          <form onSubmit={handleSubmitAnswer}>
+            <textarea
+              value={answerContent}
+              onChange={(e) => setAnswerContent(e.target.value)}
+              placeholder="Want to leave an answer!"
+              rows="8"
+              required
+            />
+            <div className="answer-form-footer">
+              <label className="email-subscribe">
+                <input
+                  type="checkbox"
+                  checked={subscribeEmail}
+                  onChange={(e) => setSubscribeEmail(e.target.checked)}
+                />
+                <span>Subscribe to the Email Notifications</span>
+              </label>
+              <div className="answer-form-actions">
+                <button
+                  type="button"
+                  className="btn-cancel"
+                  onClick={() => setShowAnswerForm(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-submit">
+                  Submit
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      )}
 
       <div className="answers-section">
         <h2>
@@ -147,59 +282,160 @@ const QuestionDetailPage = () => {
         {approvedAnswers.length === 0 ? (
           <p>{t("qa.noAnswers")}</p>
         ) : (
-          approvedAnswers.map((answer) => (
-            <div
-              key={answer._id}
-              className={`answer-card ${answer.isBest ? "best-answer" : ""}`}
-            >
-              {answer.isBest && (
-                <div className="best-badge">✅ {t("qa.bestAnswer")}</div>
-              )}
-              <p className="answer-content">{answer.content}</p>
-              <div className="answer-meta">
-                <span>👤 {answer.author?.name || "Anonymous"}</span>
-                <span>
-                  📅 {new Date(answer.createdAt).toLocaleDateString()}
-                </span>
-              </div>
-              <div className="answer-actions">
+          <>
+            {approvedAnswers.length > answersPerPage &&
+              currentPage * answersPerPage < approvedAnswers.length && (
                 <button
-                  onClick={() => handleUpvoteAnswer(answer._id)}
-                  className="btn-upvote"
+                  className="btn-load-more"
+                  onClick={() => setCurrentPage(currentPage + 1)}
                 >
-                  👍 {answer.upvotes?.length || 0}
+                  Load More{" "}
+                  {approvedAnswers.length - currentPage * answersPerPage}{" "}
+                  Answers
                 </button>
-                {user && user._id === question.author._id && !answer.isBest && (
-                  <button
-                    onClick={() => handleMarkBest(answer._id)}
-                    className="btn-mark-best"
-                  >
-                    {t("qa.markAsBest")}
-                  </button>
-                )}
-              </div>
+              )}
+            <div className="answers-list">
+              {approvedAnswers
+                .slice(0, currentPage * answersPerPage)
+                .map((answer, index) => {
+                  const isTopVoted = index === 0 && maxVotes > 0;
+                  const isLast =
+                    index ===
+                    approvedAnswers.slice(0, currentPage * answersPerPage)
+                      .length -
+                      1;
+                  return (
+                    <Fragment key={answer._id}>
+                      <div
+                        className={`answer-item ${
+                          isTopVoted ? "best-answer" : ""
+                        }`}
+                      >
+                        {isTopVoted && (
+                          <div className="answer-badge">
+                            <span>BEST ANSWER</span>
+                          </div>
+                        )}
+
+                        <div className="answer-layout">
+                          <img
+                            src={
+                              answer.author?.avatarUrl ||
+                              "https://via.placeholder.com/40"
+                            }
+                            alt={answer.author?.name}
+                            className="answer-avatar"
+                          />
+                          <div className="answer-content-wrapper">
+                            <div className="answer-author-info">
+                              <span className="answer-author-name">
+                                {answer.author?.name || "Anonymous"}
+                              </span>
+                              {answer.author?.role && (
+                                <span className="answer-author-badge">
+                                  {answer.author.role}
+                                </span>
+                              )}
+                              <span className="answer-author-date">
+                                Added an answer on{" "}
+                                {new Date(
+                                  answer.createdAt
+                                ).toLocaleDateString()}
+                              </span>
+                            </div>
+
+                            {editingAnswerId === answer._id ? (
+                              <div className="answer-edit-form">
+                                <textarea
+                                  value={editContent}
+                                  onChange={(e) =>
+                                    setEditContent(e.target.value)
+                                  }
+                                  rows="6"
+                                  className="edit-textarea"
+                                />
+                                <div className="edit-actions">
+                                  <button
+                                    onClick={() => handleSaveEdit(answer._id)}
+                                    className="btn-save-edit"
+                                  >
+                                    Save
+                                  </button>
+                                  <button
+                                    onClick={() => setEditingAnswerId(null)}
+                                    className="btn-cancel-edit"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="answer-text">
+                                {answer.content}
+                              </div>
+                            )}
+
+                            <div className="answer-actions">
+                              <button
+                                onClick={() => handleUpvoteAnswer(answer._id)}
+                                className="action-btn upvote-btn"
+                              >
+                                <ThumbsUp size={16} />
+                                <span>
+                                  Upvote ({answer.upvotes?.length || 0})
+                                </span>
+                              </button>
+
+                              {user && user._id === answer.author?._id ? (
+                                <>
+                                  <button
+                                    onClick={() =>
+                                      handleEditAnswer(
+                                        answer._id,
+                                        answer.content
+                                      )
+                                    }
+                                    className="action-btn edit-btn"
+                                  >
+                                    <Edit2 size={16} />
+                                    <span>Edit</span>
+                                  </button>
+                                  <button
+                                    onClick={() =>
+                                      handleDeleteAnswer(answer._id)
+                                    }
+                                    className="action-btn delete-btn"
+                                  >
+                                    <Trash2 size={16} />
+                                    <span>Delete</span>
+                                  </button>
+                                </>
+                              ) : (
+                                user &&
+                                user._id !== question.author?._id && (
+                                  <button
+                                    onClick={() =>
+                                      handleReportAnswer(answer._id)
+                                    }
+                                    className="action-btn report-btn"
+                                  >
+                                    <AlertCircle size={16} />
+                                    <span>Report</span>
+                                  </button>
+                                )
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      {!isLast && <hr className="answer-divider" />}
+                    </Fragment>
+                  );
+                })}
             </div>
-          ))
+          </>
         )}
       </div>
-
-      {user && (
-        <div className="answer-form">
-          <h3>{t("qa.yourAnswer")}</h3>
-          <form onSubmit={handleSubmitAnswer}>
-            <textarea
-              value={answerContent}
-              onChange={(e) => setAnswerContent(e.target.value)}
-              placeholder={t("qa.answerPlaceholder")}
-              rows="6"
-              required
-            />
-            <button type="submit" className="btn-submit">
-              {t("qa.submitAnswer")}
-            </button>
-          </form>
-        </div>
-      )}
     </div>
   );
 };

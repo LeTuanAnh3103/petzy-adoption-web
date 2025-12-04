@@ -1,4 +1,5 @@
 const { Question } = require('../models/QA');
+const Report = require('../models/Report');
 const mongoose = require('mongoose');
 
 // Get all questions (with filter, pagination, tag)
@@ -12,7 +13,7 @@ exports.getQuestions = async (req, res) => {
       .sort('-createdAt')
       .skip((page - 1) * limit)
       .limit(Number(limit))
-      .populate('author', 'name');
+      .populate('author', 'name avatarUrl');
     res.json(questions);
   } catch (err) {
     res.status(500).json({ msg: 'Server error' });
@@ -29,7 +30,7 @@ exports.getPendingQuestions = async (req, res) => {
       .sort('-createdAt')
       .skip((page - 1) * limit)
       .limit(Number(limit))
-      .populate('author', 'name');
+      .populate('author', 'name avatarUrl');
     res.json(questions);
   } catch (err) {
     res.status(500).json({ msg: 'Server error' });
@@ -40,9 +41,13 @@ exports.getPendingQuestions = async (req, res) => {
 exports.getQuestionById = async (req, res) => {
   try {
     const question = await Question.findById(req.params.id)
-      .populate('author', 'name')
-      .populate('answers.author', 'name');
+      .populate('author', 'name avatarUrl')
+      .populate('answers.author', 'name avatarUrl');
     if (!question || !question.isApproved) return res.status(404).json({ msg: 'Not found' });
+    
+    // Sort answers by upvotes (most voted first)
+    question.answers.sort((a, b) => b.upvotes.length - a.upvotes.length);
+    
     res.json(question);
   } catch (err) {
     res.status(500).json({ msg: 'Server error' });
@@ -75,44 +80,37 @@ exports.createQuestion = async (req, res) => {
 // Answer a question
 exports.answerQuestion = async (req, res) => {
   try {
+    console.log('=== ANSWER QUESTION ===');
+    console.log('Body:', req.body);
+    console.log('User:', req.user);
+    console.log('Question ID:', req.params.id);
     const { content } = req.body;
     const question = await Question.findById(req.params.id);
     if (!question || !question.isApproved) return res.status(404).json({ msg: 'Not found' });
     const answer = {
       content,
       author: req.user.id,
-      isApproved: false // moderation required
+      isApproved: true // auto-approved
     };
     question.answers.push(answer);
     await question.save();
+    console.log('Answer added successfully, total answers:', question.answers.length);
     res.status(201).json(question);
   } catch (err) {
-    res.status(400).json({ msg: 'Invalid data' });
+    console.error('Error answering question:', err);
+    res.status(400).json({ msg: 'Invalid data', error: err.message });
   }
 };
 
-// Upvote question
-exports.upvoteQuestion = async (req, res) => {
-  try {
-    const question = await Question.findById(req.params.id);
-    if (!question || !question.isApproved) return res.status(404).json({ msg: 'Not found' });
-    if (!question.upvotes.includes(req.user.id)) {
-      question.upvotes.push(req.user.id);
-      await question.save();
-    }
-    res.json({ upvotes: question.upvotes.length });
-  } catch (err) {
-    res.status(400).json({ msg: 'Invalid data' });
-  }
-};
+
 
 // Upvote answer
 exports.upvoteAnswer = async (req, res) => {
   try {
-    const question = await Question.findById(req.params.qid);
+    const question = await Question.findById(req.params.id);
     if (!question || !question.isApproved) return res.status(404).json({ msg: 'Not found' });
     const answer = question.answers.id(req.params.aid);
-    if (!answer || !answer.isApproved) return res.status(404).json({ msg: 'Answer not found' });
+    if (!answer) return res.status(404).json({ msg: 'Answer not found' });
     if (!answer.upvotes.includes(req.user.id)) {
       answer.upvotes.push(req.user.id);
       await question.save();
@@ -123,18 +121,83 @@ exports.upvoteAnswer = async (req, res) => {
   }
 };
 
-// Mark best answer
-exports.markBestAnswer = async (req, res) => {
+
+
+// Edit answer
+exports.editAnswer = async (req, res) => {
   try {
-    const question = await Question.findById(req.params.qid);
-    if (!question || !question.isApproved) return res.status(404).json({ msg: 'Not found' });
+    const { content } = req.body;
+    const question = await Question.findById(req.params.id);
+    if (!question) return res.status(404).json({ msg: 'Question not found' });
+    
     const answer = question.answers.id(req.params.aid);
-    if (!answer || !answer.isApproved) return res.status(404).json({ msg: 'Answer not found' });
-    question.bestAnswer = answer._id;
-    answer.isBest = true;
+    if (!answer) return res.status(404).json({ msg: 'Answer not found' });
+    
+    // Check if user is the author
+    if (answer.author.toString() !== req.user.id) {
+      return res.status(403).json({ msg: 'Not authorized' });
+    }
+    
+    answer.content = content;
     await question.save();
-    res.json({ bestAnswer: answer._id });
+    res.json(question);
   } catch (err) {
+    res.status(400).json({ msg: 'Invalid data' });
+  }
+};
+
+// Delete answer
+exports.deleteAnswer = async (req, res) => {
+  try {
+    const question = await Question.findById(req.params.id);
+    if (!question) return res.status(404).json({ msg: 'Question not found' });
+    
+    const answer = question.answers.id(req.params.aid);
+    if (!answer) return res.status(404).json({ msg: 'Answer not found' });
+    
+    // Check if user is the author
+    if (answer.author.toString() !== req.user.id) {
+      return res.status(403).json({ msg: 'Not authorized' });
+    }
+    
+    answer.remove();
+    await question.save();
+    res.json({ msg: 'Answer deleted' });
+  } catch (err) {
+    res.status(400).json({ msg: 'Invalid data' });
+  }
+};
+
+// Report answer
+exports.reportAnswer = async (req, res) => {
+  try {
+    const { reason } = req.body;
+    const question = await Question.findById(req.params.id);
+    if (!question) return res.status(404).json({ msg: 'Question not found' });
+    
+    const answer = question.answers.id(req.params.aid);
+    if (!answer) return res.status(404).json({ msg: 'Answer not found' });
+    
+    // Don't allow question author to report answers
+    if (question.author.toString() === req.user.id) {
+      return res.status(403).json({ msg: 'Question author cannot report answers' });
+    }
+    
+    // Save report to database
+    const report = new Report({
+      type: 'answer',
+      targetId: answer._id,
+      questionId: question._id,
+      reporter: req.user.id,
+      reason,
+      status: 'pending'
+    });
+    
+    await report.save();
+    
+    res.json({ msg: 'Report submitted successfully' });
+  } catch (err) {
+    console.error('Error reporting answer:', err);
     res.status(400).json({ msg: 'Invalid data' });
   }
 };
@@ -148,15 +211,61 @@ exports.approveQuestion = async (req, res) => {
     res.status(400).json({ msg: 'Invalid data' });
   }
 };
-exports.approveAnswer = async (req, res) => {
+
+// Admin: Get all reports
+exports.getReports = async (req, res) => {
   try {
-    const question = await Question.findById(req.params.qid);
-    if (!question) return res.status(404).json({ msg: 'Not found' });
-    const answer = question.answers.id(req.params.aid);
-    if (!answer) return res.status(404).json({ msg: 'Answer not found' });
-    answer.isApproved = true;
-    await question.save();
-    res.json(answer);
+    const { status = 'pending', page = 1, limit = 20 } = req.query;
+    const filter = {};
+    if (status && status !== 'all') filter.status = status;
+    
+    const reports = await Report.find(filter)
+      .sort('-createdAt')
+      .skip((page - 1) * limit)
+      .limit(Number(limit))
+      .populate('reporter', 'name email')
+      .populate({
+        path: 'questionId',
+        select: 'title answers',
+        populate: {
+          path: 'answers.author',
+          select: 'name'
+        }
+      });
+    
+    // Add answer content to each report
+    const reportsWithAnswers = reports.map(report => {
+      const reportObj = report.toObject();
+      if (report.type === 'answer' && report.questionId) {
+        const answer = report.questionId.answers.find(
+          a => a._id.toString() === report.targetId.toString()
+        );
+        if (answer) {
+          reportObj.answerContent = answer.content;
+          reportObj.answerAuthor = answer.author;
+        }
+      }
+      return reportObj;
+    });
+    
+    res.json(reportsWithAnswers);
+  } catch (err) {
+    console.error('Error getting reports:', err);
+    res.status(500).json({ msg: 'Server error' });
+  }
+};
+
+// Admin: Update report status
+exports.updateReportStatus = async (req, res) => {
+  try {
+    const { status, adminNote } = req.body;
+    const report = await Report.findByIdAndUpdate(
+      req.params.id,
+      { status, adminNote },
+      { new: true }
+    ).populate('reporter', 'name email').populate('questionId', 'title');
+    
+    res.json(report);
   } catch (err) {
     res.status(400).json({ msg: 'Invalid data' });
   }

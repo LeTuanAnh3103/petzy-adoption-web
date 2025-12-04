@@ -1,6 +1,14 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Facebook,
+  Instagram,
+  Twitter,
+} from "lucide-react";
 
 const Footer = () => {
   const { t } = useTranslation();
@@ -79,15 +87,15 @@ const Footer = () => {
           <h4>{t("footer.contact", { defaultValue: "Liên hệ" })}</h4>
           <ul className="footer-contact">
             <li>
-              <i className="fas fa-envelope"></i>
+              <Mail size={16} />
               <a href="mailto:info@petzy.com">info@petzy.com</a>
             </li>
             <li>
-              <i className="fas fa-phone"></i>
+              <Phone size={16} />
               <a href="tel:+84123456789">+84 123 456 789</a>
             </li>
             <li>
-              <i className="fas fa-map-marker-alt"></i>
+              <MapPin size={16} />
               <span>Hà Nội, Việt Nam</span>
             </li>
           </ul>
@@ -97,21 +105,21 @@ const Footer = () => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <i className="fab fa-facebook"></i>
+              <Facebook size={20} />
             </a>
             <a
               href="https://instagram.com"
               target="_blank"
               rel="noopener noreferrer"
             >
-              <i className="fab fa-instagram"></i>
+              <Instagram size={20} />
             </a>
             <a
               href="https://twitter.com"
               target="_blank"
               rel="noopener noreferrer"
             >
-              <i className="fab fa-twitter"></i>
+              <Twitter size={20} />
             </a>
           </div>
         </div>
