@@ -2,6 +2,7 @@ import { useState, useEffect, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { AuthContext } from "../context/AuthContext";
 import AdminNav from "../components/AdminNav";
+import AdminHeader from "../components/AdminHeader";
 import axios from "axios";
 
 const AdminQAModeration = () => {
@@ -53,40 +54,52 @@ const AdminQAModeration = () => {
     return <p>{t("admin.accessDenied")}</p>;
   }
 
-  if (loading) return <p>{t("common.loading")}</p>;
+  if (loading) {
+    return (
+      <div className="admin-loading-overlay">
+        <div className="admin-loading-spinner" />
+        <p>Loading...</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="admin-container admin-qa">
-      <AdminNav />
-      <div className="admin-content">
-        <h2>{t("qa.moderation")}</h2>
+    <>
+      <AdminHeader />
+      <div className="admin-layout">
+        <AdminNav />
+        <div className="admin-content">
+          <h2>{t("qa.moderation")}</h2>
 
-        {pendingQuestions.length === 0 ? (
-          <p>{t("qa.noPendingQuestions")}</p>
-        ) : (
-          <div className="moderation-list">
-            {pendingQuestions.map((q) => (
-              <div key={q._id} className="moderation-item">
-                <div className="question-info">
-                  <h3>{q.title}</h3>
-                  <p>{q.content.substring(0, 200)}...</p>
-                  <div className="qa-meta">
-                    <span>👤 {q.author?.name || "Anonymous"}</span>
-                    <span>📅 {new Date(q.createdAt).toLocaleDateString()}</span>
+          {pendingQuestions.length === 0 ? (
+            <p>{t("qa.noPendingQuestions")}</p>
+          ) : (
+            <div className="moderation-list">
+              {pendingQuestions.map((q) => (
+                <div key={q._id} className="moderation-item">
+                  <div className="question-info">
+                    <h3>{q.title}</h3>
+                    <p>{q.content.substring(0, 200)}...</p>
+                    <div className="qa-meta">
+                      <span>👤 {q.author?.name || "Anonymous"}</span>
+                      <span>
+                        📅 {new Date(q.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => handleApproveQuestion(q._id)}
+                      className="btn-approve"
+                    >
+                      ✅ {t("qa.approveQuestion")}
+                    </button>
                   </div>
-                  <button
-                    onClick={() => handleApproveQuestion(q._id)}
-                    className="btn-approve"
-                  >
-                    ✅ {t("qa.approveQuestion")}
-                  </button>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

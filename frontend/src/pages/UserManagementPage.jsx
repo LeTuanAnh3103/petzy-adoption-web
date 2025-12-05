@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import AdminNav from "../components/AdminNav";
+import AdminHeader from "../components/AdminHeader";
 import { AuthContext } from "../context/AuthContext";
 
 const UserManagementPage = () => {
@@ -86,62 +87,67 @@ const UserManagementPage = () => {
     }
   };
 
-  if (loading) return <p>Loading users...</p>;
+  if (loading) return null;
 
   return (
-    <div className="admin-container">
-      <AdminNav />
-      <div className="admin-content">
-        <h2>
-          {t("admin.manageUsers", { defaultValue: "Quản lý Người Dùng" })}
-        </h2>
-        {error && <p className="error-message">{error}</p>}
-        <table className="user-table">
-          <thead>
-            <tr>
-              <th>{t("admin.name", { defaultValue: "Tên" })}</th>
-              <th>{t("admin.email", { defaultValue: "Email" })}</th>
-              <th>{t("admin.role", { defaultValue: "Vai trò" })}</th>
-              <th>{t("admin.status", { defaultValue: "Trạng thái" })}</th>
-              <th>{t("admin.actions", { defaultValue: "Hành động" })}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.map((user) => (
-              <tr key={user._id}>
-                <td>{user.name}</td>
-                <td>{user.email}</td>
-                <td>{user.role}</td>
-                <td>{user.isActive ? "Active" : "Banned"}</td>
-                <td>
-                  <button
-                    className="btn-role"
-                    onClick={() => handleChangeRole(user._id, user.role)}
-                    disabled={user._id === currentUser.id} // Vô hiệu hóa nút nếu là chính mình
-                  >
-                    {user.role === "admin" ? "Set as User" : "Set as Admin"}
-                  </button>
-                  <button
-                    className="btn-ban"
-                    onClick={() => handleToggleStatus(user._id, user.isActive)}
-                    disabled={user._id === currentUser.id}
-                  >
-                    {user.isActive ? "Ban" : "Unban"}
-                  </button>
-                  <button
-                    className="btn-delete"
-                    onClick={() => handleDelete(user._id)}
-                    disabled={user._id === currentUser.id}
-                  >
-                    Delete
-                  </button>
-                </td>
+    <>
+      <AdminHeader />
+      <div className="admin-layout">
+        <AdminNav />
+        <div className="admin-content">
+          <h2>
+            {t("admin.manageUsers", { defaultValue: "Quản lý Người Dùng" })}
+          </h2>
+          {error && <p className="error-message">{error}</p>}
+          <table className="user-table">
+            <thead>
+              <tr>
+                <th>{t("admin.name", { defaultValue: "Tên" })}</th>
+                <th>{t("admin.email", { defaultValue: "Email" })}</th>
+                <th>{t("admin.role", { defaultValue: "Vai trò" })}</th>
+                <th>{t("admin.status", { defaultValue: "Trạng thái" })}</th>
+                <th>{t("admin.actions", { defaultValue: "Hành động" })}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {users.map((user) => (
+                <tr key={user._id}>
+                  <td>{user.name}</td>
+                  <td>{user.email}</td>
+                  <td>{user.role}</td>
+                  <td>{user.isActive ? "Active" : "Banned"}</td>
+                  <td>
+                    <button
+                      className="btn-role"
+                      onClick={() => handleChangeRole(user._id, user.role)}
+                      disabled={user._id === currentUser.id}
+                    >
+                      {user.role === "admin" ? "Set as User" : "Set as Admin"}
+                    </button>
+                    <button
+                      className="btn-ban"
+                      onClick={() =>
+                        handleToggleStatus(user._id, user.isActive)
+                      }
+                      disabled={user._id === currentUser.id}
+                    >
+                      {user.isActive ? "Ban" : "Unban"}
+                    </button>
+                    <button
+                      className="btn-delete"
+                      onClick={() => handleDelete(user._id)}
+                      disabled={user._id === currentUser.id}
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

@@ -33,4 +33,7 @@ router.post('/reset-password/:token', authController.resetPassword);
 // --- CẬP NHẬT THÔNG TIN & AVATAR ---
 router.put('/me', [auth, uploadAvatar.single('avatar')], authController.updateProfile);
 
+// --- ĐỔI MẬT KHẨU ---
+router.post('/change-password', auth, authController.changePassword);
+
 module.exports = router;

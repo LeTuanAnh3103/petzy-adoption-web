@@ -9,11 +9,20 @@ const ProtectedRoute = ({ children, adminOnly = false }) => {
   const location = useLocation();
 
   if (loading) {
-    return null; // Hoặc spinner
+    return (
+      <div className="admin-loading-overlay">
+        <div className="admin-loading-spinner" />
+        <p>Loading...</p>
+      </div>
+    );
   }
 
   // 2. Kiểm tra đăng nhập trước tiên
   if (!user) {
+    // Nếu route này là adminOnly, chuyển tới trang login admin
+    if (adminOnly) {
+      return <Navigate to="/admin/login" state={{ from: location }} replace />;
+    }
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 

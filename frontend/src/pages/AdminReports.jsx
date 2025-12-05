@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import AdminNav from "../components/AdminNav";
+import AdminHeader from "../components/AdminHeader";
+import { Eye, Edit3, CheckCircle, X } from "lucide-react";
 import axios from "axios";
 
 const AdminReports = () => {
@@ -45,161 +47,208 @@ const AdminReports = () => {
   };
 
   return (
-    <div className="admin-layout">
-      <AdminNav />
-      <div className="admin-content">
-        <div className="admin-reports-page">
-          <h1>Reports Management</h1>
+    <>
+      <AdminHeader />
+      <div className="admin-layout">
+        <AdminNav />
+        <div className="admin-content">
+          <div className="admin-reports-page">
+            <h1>Reports Management</h1>
 
-          <div className="reports-filters">
-            <button
-              className={statusFilter === "all" ? "active" : ""}
-              onClick={() => setStatusFilter("all")}
-            >
-              All
-            </button>
-            <button
-              className={statusFilter === "pending" ? "active" : ""}
-              onClick={() => setStatusFilter("pending")}
-            >
-              Pending
-            </button>
-            <button
-              className={statusFilter === "reviewed" ? "active" : ""}
-              onClick={() => setStatusFilter("reviewed")}
-            >
-              Reviewed
-            </button>
-            <button
-              className={statusFilter === "resolved" ? "active" : ""}
-              onClick={() => setStatusFilter("resolved")}
-            >
-              Resolved
-            </button>
-            <button
-              className={statusFilter === "dismissed" ? "active" : ""}
-              onClick={() => setStatusFilter("dismissed")}
-            >
-              Dismissed
-            </button>
-          </div>
-
-          {loading ? (
-            <p>Loading...</p>
-          ) : (
-            <div className="reports-list">
-              {reports.length === 0 ? (
-                <p>No reports found.</p>
-              ) : (
-                reports.map((report) => (
-                  <div key={report._id} className="report-card">
-                    <div className="report-header">
-                      <span className={`report-type ${report.type}`}>
-                        {report.type}
-                      </span>
-                      <span className={`report-status ${report.status}`}>
-                        {report.status}
-                      </span>
-                    </div>
-                    <div className="report-body">
-                      <p>
-                        <strong>Question:</strong>{" "}
-                        {report.questionId?.title || "N/A"}
-                      </p>
-                      {report.type === "answer" && report.answerContent && (
-                        <>
-                          <p>
-                            <strong>Answer by:</strong>{" "}
-                            {report.answerAuthor?.name || "Unknown"}
-                          </p>
-                          <p>
-                            <strong>Answer content:</strong>{" "}
-                            <span style={{ fontWeight: "bold", color: "#555" }}>
-                              "{report.answerContent}"
-                            </span>
-                          </p>
-                        </>
-                      )}
-                      <p>
-                        <strong>Reporter:</strong> {report.reporter?.name} (
-                        {report.reporter?.email})
-                      </p>
-                      <p>
-                        <strong>Reason:</strong> {report.reason}
-                      </p>
-                      <p>
-                        <strong>Reported at:</strong>{" "}
-                        {new Date(report.createdAt).toLocaleString()}
-                      </p>
-                      {report.adminNote && (
-                        <p>
-                          <strong>Admin Note:</strong> {report.adminNote}
-                        </p>
-                      )}
-                    </div>
-                    <div className="report-actions">
-                      <button
-                        onClick={() =>
-                          window.open(`/qa/${report.questionId?._id}`, "_blank")
-                        }
-                        className="btn-view"
-                      >
-                        View Question
-                      </button>
-                      {report.status === "pending" && (
-                        <>
-                          <button
-                            onClick={() => {
-                              const note = prompt("Add admin note (optional):");
-                              handleUpdateStatus(
-                                report._id,
-                                "reviewed",
-                                note || ""
-                              );
-                            }}
-                            className="btn-review"
-                          >
-                            Mark as Reviewed
-                          </button>
-                          <button
-                            onClick={() => {
-                              const note = prompt("Add resolution note:");
-                              if (note)
-                                handleUpdateStatus(
-                                  report._id,
-                                  "resolved",
-                                  note
-                                );
-                            }}
-                            className="btn-resolve"
-                          >
-                            Resolve
-                          </button>
-                          <button
-                            onClick={() => {
-                              const note = prompt("Add dismissal reason:");
-                              if (note)
-                                handleUpdateStatus(
-                                  report._id,
-                                  "dismissed",
-                                  note
-                                );
-                            }}
-                            className="btn-dismiss"
-                          >
-                            Dismiss
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                ))
-              )}
+            <div className="reports-filters">
+              <button
+                className={statusFilter === "pending" ? "active" : ""}
+                onClick={() => setStatusFilter("pending")}
+              >
+                Pending ({reports.length})
+              </button>
+              <button
+                className={statusFilter === "reviewed" ? "active" : ""}
+                onClick={() => setStatusFilter("reviewed")}
+              >
+                Revised
+              </button>
+              <button
+                className={statusFilter === "resolved" ? "active" : ""}
+                onClick={() => setStatusFilter("resolved")}
+              >
+                Resolved
+              </button>
+              <button
+                className={statusFilter === "dismissed" ? "active" : ""}
+                onClick={() => setStatusFilter("dismissed")}
+              >
+                Dismissed
+              </button>
             </div>
-          )}
+
+            {loading ? (
+              <div className="admin-loading-overlay">
+                <div className="admin-loading-spinner"></div>
+                <p>Loading...</p>
+              </div>
+            ) : (
+              <div className="reports-list">
+                {reports.length === 0 ? (
+                  <p className="no-reports">No reports found.</p>
+                ) : (
+                  reports.map((report) => (
+                    <div key={report._id} className="report-card">
+                      <div className="report-header">
+                        <div className="report-question">
+                          <strong>Question Reported:</strong>{" "}
+                          {report.questionId?.title || "N/A"}
+                        </div>
+                        <div className="report-status-badge">
+                          {report.status.toUpperCase()}
+                        </div>
+                      </div>
+
+                      <div className="report-body">
+                        <div className="report-left">
+                          {report.type === "answer" && report.answerContent && (
+                            <div className="answer-section">
+                              <div className="answer-label">
+                                Answer Content:
+                              </div>
+                              <div className="answer-content">
+                                <span className="quote-icon">›</span>
+                                <span className="answer-text">
+                                  "{report.answerContent}"
+                                </span>
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="reason-section">
+                            <div className="reason-label">
+                              Reason for{" "}
+                              <span className="report-text">Report:</span>
+                            </div>
+                            <div className="reason-content">
+                              {report.reason}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="report-right">
+                          {report.type === "answer" && report.answerAuthor && (
+                            <div className="info-row">
+                              <div className="info-label">Answer by:</div>
+                              <div className="info-value">
+                                {report.answerAuthor?.name || "Unknown"}
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="info-row">
+                            <div className="info-label">Reported by:</div>
+                            <div className="info-value">
+                              {report.reporter?.name}{" "}
+                              <span className="user-icon">👤</span>{" "}
+                              <span className="reporter-email">
+                                ({report.reporter?.email})
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="info-row">
+                            <div className="info-label">Reported at</div>
+                            <div className="info-value">
+                              {new Date(report.createdAt).toLocaleString(
+                                "en-GB",
+                                {
+                                  day: "2-digit",
+                                  month: "2-digit",
+                                  year: "numeric",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                  second: "2-digit",
+                                }
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="report-actions">
+                        <button
+                          onClick={() =>
+                            window.open(
+                              `/qa/${report.questionId?._id}`,
+                              "_blank"
+                            )
+                          }
+                          className="btn-view"
+                        >
+                          <Eye size={16} />
+                          View Question
+                        </button>
+                        {report.status === "pending" && (
+                          <>
+                            <button
+                              onClick={() => {
+                                const note = prompt(
+                                  "Add admin note (optional):"
+                                );
+                                handleUpdateStatus(
+                                  report._id,
+                                  "reviewed",
+                                  note || ""
+                                );
+                              }}
+                              className="btn-review"
+                            >
+                              <Edit3 size={16} />
+                              Mark as Revived
+                            </button>
+                            <button
+                              onClick={() => {
+                                const note = prompt("Add resolution note:");
+                                if (note)
+                                  handleUpdateStatus(
+                                    report._id,
+                                    "resolved",
+                                    note
+                                  );
+                              }}
+                              className="btn-resolve"
+                            >
+                              <CheckCircle size={16} />
+                              Resolve
+                            </button>
+                            <button
+                              onClick={() => {
+                                const note = prompt("Add dismissal reason:");
+                                if (note)
+                                  handleUpdateStatus(
+                                    report._id,
+                                    "dismissed",
+                                    note
+                                  );
+                              }}
+                              className="btn-dismiss"
+                            >
+                              <X size={16} />
+                            </button>
+                          </>
+                        )}
+                      </div>
+
+                      {report.adminNote && (
+                        <div className="admin-note">
+                          <strong>Admin Note:</strong> {report.adminNote}
+                        </div>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

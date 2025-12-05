@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Mail, Phone } from "lucide-react";
 import AdminNav from "../components/AdminNav";
+import AdminHeader from "../components/AdminHeader";
 // import './AdminFeedback.css'; // Đã chuyển CSS sang App.css
 
 const AdminFeedback = () => {
@@ -43,64 +44,76 @@ const AdminFeedback = () => {
     }
   };
 
-  if (loading) return <p>Loading feedback...</p>;
+  if (loading) {
+    return (
+      <div className="admin-loading-overlay">
+        <div className="admin-loading-spinner" />
+        <p>Loading...</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="admin-container">
-      <AdminNav />
-      <div className="admin-content">
-        <h2>{t("admin.feedback", { defaultValue: "Hòm thư Góp ý" })}</h2>
-        <div className="feedback-list">
-          {feedbackList.length === 0 ? (
-            <p>
-              {t("admin.noFeedback", { defaultValue: "Không có góp ý nào." })}
-            </p>
-          ) : (
-            feedbackList.map((fb) => (
-              // === CẤU TRÚC MỚI ĐÃ SẮP XẾP LẠI ===
-              <div
-                key={fb._id}
-                className={`feedback-item ${fb.isRead ? "is-read" : ""}`}
-              >
-                {/* Phần Header: Tên và Ngày tháng */}
-                <div className="feedback-header">
-                  <strong>{fb.fullName}</strong>{" "}
-                  {/* Sửa từ fb.name thành fb.fullName */}
-                  <small>{new Date(fb.createdAt).toLocaleString()}</small>
-                </div>
+    <>
+      <AdminHeader />
+      <div className="admin-layout">
+        <AdminNav />
+        <div className="admin-content">
+          <h2>{t("admin.feedback", { defaultValue: "Hòm thư Góp ý" })}</h2>
+          <div className="feedback-list">
+            {feedbackList.length === 0 ? (
+              <p>
+                {t("admin.noFeedback", { defaultValue: "Không có góp ý nào." })}
+              </p>
+            ) : (
+              feedbackList.map((fb) => (
+                // === CẤU TRÚC MỚI ĐÃ SẮP XẾP LẠI ===
+                <div
+                  key={fb._id}
+                  className={`feedback-item ${fb.isRead ? "is-read" : ""}`}
+                >
+                  {/* Phần Header: Tên và Ngày tháng */}
+                  <div className="feedback-header">
+                    <strong>{fb.fullName}</strong>{" "}
+                    {/* Sửa từ fb.name thành fb.fullName */}
+                    <small>{new Date(fb.createdAt).toLocaleString()}</small>
+                  </div>
 
-                {/* Phần Thông tin liên hệ: Email và SĐT */}
-                <div className="feedback-contact-info">
-                  {fb.email && (
-                    <span>
-                      <Mail size={16} /> {fb.email}
-                    </span>
+                  {/* Phần Thông tin liên hệ: Email và SĐT */}
+                  <div className="feedback-contact-info">
+                    {fb.email && (
+                      <span>
+                        <Mail size={16} /> {fb.email}
+                      </span>
+                    )}
+                    {fb.phone && (
+                      <span>
+                        <Phone size={16} /> {fb.phone}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Nội dung tin nhắn */}
+                  <p className="feedback-message">{fb.message}</p>
+
+                  {/* Nút hành động */}
+                  {!fb.isRead && (
+                    <button
+                      onClick={() => handleMarkAsRead(fb._id)}
+                      className="btn-mark-read"
+                    >
+                      {t("admin.markAsRead", {
+                        defaultValue: "Đánh dấu đã đọc",
+                      })}
+                    </button>
                   )}
-                  {fb.phone && (
-                    <span>
-                      <Phone size={16} /> {fb.phone}
-                    </span>
-                  )}
                 </div>
-
-                {/* Nội dung tin nhắn */}
-                <p className="feedback-message">{fb.message}</p>
-
-                {/* Nút hành động */}
-                {!fb.isRead && (
-                  <button
-                    onClick={() => handleMarkAsRead(fb._id)}
-                    className="btn-mark-read"
-                  >
-                    {t("admin.markAsRead", { defaultValue: "Đánh dấu đã đọc" })}
-                  </button>
-                )}
-              </div>
-            ))
-          )}
+              ))
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

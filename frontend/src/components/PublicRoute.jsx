@@ -12,10 +12,15 @@ const PublicRoute = ({ children }) => {
     return <div>Loading...</div>; // Hoặc một spinner
   }
 
-  // Nếu có user (đã đăng nhập), chuyển hướng họ về trang chủ
+  // Nếu có user (đã đăng nhập), chuyển hướng họ về trang phù hợp
   if (user) {
-    // `replace` sẽ thay thế trang /login trong lịch sử trình duyệt,
-    // giúp người dùng không bị kẹt khi bấm nút "Back"
+    // Nếu đang ở trang admin login và là admin, chuyển về admin dashboard
+    if (location.pathname === "/admin/login" && user.role === "admin") {
+      return (
+        <Navigate to="/admin/dashboard" state={{ from: location }} replace />
+      );
+    }
+    // Các trường hợp khác, chuyển về trang chủ
     return <Navigate to="/" state={{ from: location }} replace />;
   }
 

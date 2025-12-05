@@ -1,6 +1,11 @@
 // src/App.jsx
 import React, { useState, useEffect, useContext } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  useLocation,
+} from "react-router-dom";
 import { AuthContext } from "./context/AuthContext";
 
 // Import các component và trang
@@ -10,6 +15,7 @@ import AdoptionPage from "./components/AdoptionPage";
 import BreedListPage from "./components/BreedListPage";
 import DonatePage from "./components/DonatePage";
 import Login from "./components/Auth/Login";
+import AdminLogin from "./components/Auth/AdminLogin";
 import Register from "./components/Auth/Register";
 import PublicRoute from "./components/PublicRoute";
 import AuthCallback from "./components/Auth/AuthCallback";
@@ -37,6 +43,7 @@ import QuestionDetailPage from "./pages/QuestionDetailPage";
 import AskQuestionPage from "./pages/AskQuestionPage";
 import AdminQAModeration from "./pages/AdminQAModeration";
 import AdminReports from "./pages/AdminReports";
+import AdminProfile from "./pages/AdminProfile";
 import "./App.css";
 
 function App() {
@@ -104,11 +111,26 @@ function App() {
 
   return (
     <Router>
+      <AppContent
+        pets={pets}
+        isSplashScreenVisible={isSplashScreenVisible}
+        isFadingOut={isFadingOut}
+      />
+    </Router>
+  );
+}
+
+function AppContent({ pets, isSplashScreenVisible, isFadingOut }) {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith("/admin");
+
+  return (
+    <>
       {isSplashScreenVisible && <SplashScreen isFadingOut={isFadingOut} />}
 
       {!isSplashScreenVisible && (
         <div className="App">
-          <Header />
+          {!isAdminRoute && <Header />}
           <main>
             <Routes>
               {/* 2. SỬA LẠI ROUTE TRANG CHỦ */}
@@ -155,6 +177,14 @@ function App() {
                 element={
                   <PublicRoute>
                     <Login />
+                  </PublicRoute>
+                }
+              />
+              <Route
+                path="/admin/login"
+                element={
+                  <PublicRoute>
+                    <AdminLogin />
                   </PublicRoute>
                 }
               />
@@ -246,6 +276,14 @@ function App() {
                   </ProtectedRoute>
                 }
               />
+              <Route
+                path="/admin/profile"
+                element={
+                  <ProtectedRoute adminOnly={true}>
+                    <AdminProfile />
+                  </ProtectedRoute>
+                }
+              />
               {/* Non-admin edit route for user editing their own posts */}
               <Route
                 path="/edit-pet/:petId"
@@ -299,7 +337,7 @@ function App() {
           </main>
         </div>
       )}
-    </Router>
+    </>
   );
 }
 

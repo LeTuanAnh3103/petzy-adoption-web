@@ -53,7 +53,7 @@ const Login = () => {
       // Gọi hàm login từ context để cập nhật trạng thái toàn cục
       login(data.token);
 
-      // Chuyển hướng về trang chủ sau khi đăng nhập thành công
+      // User thường về trang chủ
       navigate("/");
     } catch (err) {
       setError(err.message);
@@ -155,6 +155,14 @@ const Login = () => {
           {t("loginPage.noAccount", { defaultValue: "Don't have an account?" })}{" "}
           <Link to="/register">
             {t("loginPage.signUp", { defaultValue: "Sign Up" })}
+          </Link>
+        </p>
+        <p
+          className="redirect-link"
+          style={{ marginTop: "8px", fontSize: "13px" }}
+        >
+          <Link to="/admin/login" style={{ color: "#6b7280" }}>
+            Admin Login →
           </Link>
         </p>
       </form>
