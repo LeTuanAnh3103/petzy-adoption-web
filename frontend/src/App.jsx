@@ -12,7 +12,7 @@ import { AuthContext } from "./context/AuthContext";
 import Header from "./components/Header";
 import PetDetailPage from "./components/PetDetailPage";
 import AdoptionPage from "./components/AdoptionPage";
-import BreedListPage from "./components/BreedListPage";
+import BreedDetailPage from "./components/BreedDetailPage";
 import DonatePage from "./components/DonatePage";
 import Login from "./components/Auth/Login";
 import AdminLogin from "./components/Auth/AdminLogin";
@@ -139,11 +139,11 @@ function AppContent({ pets, isSplashScreenVisible, isFadingOut }) {
               <Route path="/adopt" element={<AdoptionPage allPets={pets} />} />
               <Route
                 path="/adopt/breed/:breedName"
-                element={<BreedListPage allPets={pets} />}
+                element={<BreedDetailPage allPets={pets} />}
               />
               <Route
                 path="/adopt/:species/:breedName"
-                element={<BreedListPage allPets={pets} />}
+                element={<BreedDetailPage allPets={pets} />}
               />
               <Route
                 path="/pet/:petId"

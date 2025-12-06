@@ -16,6 +16,7 @@ const AdoptionPage = ({ allPets }) => {
       const statusMatch =
         pet.status?.toLowerCase() === "available for adoption" ||
         pet.status?.toLowerCase() === "approved";
+
       return speciesMatch && statusMatch;
     });
     const groups = {};
@@ -60,6 +61,7 @@ const AdoptionPage = ({ allPets }) => {
               Cats
             </button>
           </div>
+
           <div className="breed-grid">
             {groupedPets.length > 0 ? (
               groupedPets.map((group) => (

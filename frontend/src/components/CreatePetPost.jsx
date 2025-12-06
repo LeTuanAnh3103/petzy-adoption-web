@@ -11,6 +11,10 @@ const CreatePetPost = () => {
 
   const isEditMode = Boolean(petId);
 
+  // State cho multi-step form
+  const [currentStep, setCurrentStep] = useState(1);
+  const totalSteps = 4;
+
   // State dữ liệu form
   const [formData, setFormData] = useState({
     name: "",
@@ -22,7 +26,50 @@ const CreatePetPost = () => {
     vaccine: false,
     description: "",
     status: "Pending",
+    ownerName: "",
+    phone: "",
+    email: "",
+    province: "",
   });
+
+  // Danh sách 63 tỉnh thành Việt Nam
+  const provinces = [
+    "Tỉnh Tuyên Quang",
+    "Tỉnh Lào Cai",
+    "Tỉnh Thái Nguyên",
+    "Tỉnh Phú Thọ",
+    "Tỉnh Bắc Ninh",
+    "Tỉnh Hưng Yên",
+    "Thành phố Hải Phòng",
+    "Tỉnh Ninh Bình",
+    "Tỉnh Quảng Trị",
+    "Thành phố Đà Nẵng",
+    "Tỉnh Quảng Ngãi",
+    "Tỉnh Gia Lai",
+    "Tỉnh Khánh Hòa",
+    "Tỉnh Lâm Đồng",
+    "Tỉnh Đắk Lắk",
+    "Thành phố Hồ Chí Minh",
+    "Tỉnh Đồng Nai",
+    "Tỉnh Tây Ninh",
+    "Thành phố Cần Thơ",
+    "Tỉnh Vĩnh Long",
+    "Tỉnh Đồng Tháp",
+    "Tỉnh Cà Mau",
+    "Tỉnh An Giang",
+    "Thành phố Hà Nội",
+    "Thành phố Huế",
+    "Tỉnh Lai Châu",
+    "Tỉnh Điện Biên",
+    "Tỉnh Sơn La",
+    "Tỉnh Lạng Sơn",
+    "Tỉnh Quảng Ninh",
+    "Tỉnh Thanh Hóa",
+    "Tỉnh Nghệ An",
+    "Tỉnh Hà Tĩnh",
+    "Tỉnh Cao Bằng",
+  ];
+
   const [imageFile, setImageFile] = useState(null);
   const [existingImage, setExistingImage] = useState("");
   // Removed fetch loading state to avoid any 'loading all pet' text
@@ -108,6 +155,10 @@ const CreatePetPost = () => {
           vaccine: false,
           description: "",
           status: "Pending",
+          ownerName: "",
+          phone: "",
+          email: "",
+          province: "",
         });
         setImageFile(null);
         setExistingImage("");
@@ -118,6 +169,13 @@ const CreatePetPost = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Chỉ submit khi ở bước cuối
+    if (currentStep < totalSteps) {
+      setCurrentStep(currentStep + 1);
+      return;
+    }
+
     setUploadLoading(true); // Show loading state
 
     const token = localStorage.getItem("token");
@@ -183,6 +241,243 @@ const CreatePetPost = () => {
 
   // Removed fetch loading text/state entirely
 
+  // Hàm render nội dung từng bước
+  const renderStepContent = () => {
+    switch (currentStep) {
+      case 1:
+        return (
+          <>
+            <div className="form-group">
+              <input
+                type="text"
+                id="ownerName"
+                name="ownerName"
+                value={formData.ownerName}
+                onChange={handleChange}
+                placeholder="Họ và tên"
+              />
+            </div>
+            <div className="form-group">
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                value={formData.phone}
+                onChange={handleChange}
+                placeholder="Số điện thoại *"
+                required
+              />
+            </div>
+            <div className="form-group">
+              <input
+                type="email"
+                id="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="Email *"
+                required
+              />
+            </div>
+            <div className="form-group">
+              <select
+                id="province"
+                name="province"
+                value={formData.province}
+                onChange={handleChange}
+              >
+                <option value="">Tỉnh/Thành phố</option>
+                {provinces.map((province) => (
+                  <option key={province} value={province}>
+                    {province}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </>
+        );
+      case 2:
+        return (
+          <>
+            <div className="form-group">
+              <input
+                type="text"
+                id="name"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                placeholder="Tên thú cưng *"
+                required
+              />
+            </div>
+            <div className="form-group">
+              <select
+                id="species"
+                name="species"
+                value={formData.species}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Loài thú cưng *</option>
+                <option value="Dog">{t("createPet.dog")}</option>
+                <option value="Cat">{t("createPet.cat")}</option>
+                <option value="Other">{t("createPet.other")}</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <input
+                type="text"
+                id="breed"
+                name="breed"
+                value={formData.breed}
+                onChange={handleChange}
+                placeholder="Giống (nếu biết)"
+              />
+            </div>
+            <div className="form-group-row">
+              <div className="form-group">
+                <select
+                  id="age"
+                  name="age"
+                  value={formData.age}
+                  onChange={handleChange}
+                >
+                  <option value="">Độ tuổi</option>
+                  <option value="Young">{t("createPet.young")}</option>
+                  <option value="Mature">{t("createPet.mature")}</option>
+                  <option value="Senior">{t("createPet.senior")}</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <select
+                  id="sex"
+                  name="sex"
+                  value={formData.sex}
+                  onChange={handleChange}
+                >
+                  <option value="">Giới tính</option>
+                  <option value="Male">{t("createPet.male")}</option>
+                  <option value="Female">{t("createPet.female")}</option>
+                  <option value="Dont know">{t("createPet.dontKnow")}</option>
+                </select>
+              </div>
+            </div>
+          </>
+        );
+      case 3:
+        return (
+          <>
+            <div className="form-group checkbox-group">
+              <label>
+                <input
+                  type="checkbox"
+                  name="neuter"
+                  checked={formData.neuter}
+                  onChange={handleChange}
+                />{" "}
+                {t("createPet.neutered")}
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  name="vaccine"
+                  checked={formData.vaccine}
+                  onChange={handleChange}
+                />{" "}
+                {t("createPet.vaccinated")}
+              </label>
+            </div>
+            <div className="form-group">
+              <textarea
+                id="description"
+                name="description"
+                value={formData.description}
+                onChange={handleChange}
+                rows="5"
+                required
+                placeholder="Mô tả về thú cưng của bạn *"
+              ></textarea>
+            </div>
+          </>
+        );
+      case 4:
+        return (
+          <>
+            {isEditMode && (
+              <div className="form-group">
+                <select
+                  id="status"
+                  name="status"
+                  value={formData.status}
+                  onChange={handleChange}
+                >
+                  <option value="Pending">Pending</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Adopted">Adopted</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+              </div>
+            )}
+            <div className="form-group">
+              <label htmlFor="image" className="file-upload-label">
+                📷 {isEditMode ? "Thay đổi ảnh" : "Chọn ảnh thú cưng *"}
+              </label>
+              <input
+                type="file"
+                id="image"
+                name="image"
+                accept="image/jpeg,image/png,image/gif"
+                onChange={handleImageChange}
+                ref={fileInputRef}
+                required={!isEditMode}
+                style={{ display: "none" }}
+              />
+              {isEditMode && !imageFile && existingImage && (
+                <div style={{ marginTop: "10px" }}>
+                  <p>Ảnh hiện tại:</p>
+                  <img
+                    src={getImageUrl(existingImage)}
+                    alt="Current pet"
+                    width="100"
+                    style={{ borderRadius: "5px" }}
+                  />
+                </div>
+              )}
+              {imageFile && (
+                <p
+                  style={{
+                    marginTop: "10px",
+                    fontSize: "0.9em",
+                    color: "#10b981",
+                    fontWeight: 600,
+                  }}
+                >
+                  ✓ {imageFile.name}
+                </p>
+              )}
+            </div>
+          </>
+        );
+      default:
+        return null;
+    }
+  };
+
+  const getStepTitle = (step) => {
+    switch (step) {
+      case 1:
+        return "Thông tin chủ";
+      case 2:
+        return "Hồ sơ thú cưng";
+      case 3:
+        return "Sức khỏe & Tính cách";
+      case 4:
+        return "Ảnh hồ sơ & Xác nhận";
+      default:
+        return "";
+    }
+  };
+
   return (
     <>
       {/* Banner trang */}
@@ -232,187 +527,54 @@ const CreatePetPost = () => {
 
         <form
           onSubmit={handleSubmit}
-          className="auth-form"
+          className="auth-form multi-step-form"
           encType="multipart/form-data"
         >
           <h2>
             {isEditMode
               ? t("admin.editPet", { defaultValue: "Chỉnh sửa Thú cưng" })
-              : t("createPet.title", { defaultValue: "Đăng tin Nhận nuôi" })}
+              : "Hỗ trợ tìm gia đình mới cho thú cưng của bạn."}
           </h2>
 
-          {/* Các trường nhập liệu */}
-          <div className="form-group">
-            <label htmlFor="name">{t("createPet.name")}*</label>
-            <input
-              type="text"
-              id="name"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="species">{t("createPet.species")}*</label>
-            <select
-              id="species"
-              name="species"
-              value={formData.species}
-              onChange={handleChange}
-              required
-            >
-              <option value="Dog">{t("createPet.dog")}</option>
-              <option value="Cat">{t("createPet.cat")}</option>
-              <option value="Other">{t("createPet.other")}</option>
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="breed">{t("createPet.breed")}</label>
-            <input
-              type="text"
-              id="breed"
-              name="breed"
-              value={formData.breed}
-              onChange={handleChange}
-              placeholder={t("createPet.breedPlaceholder")}
-            />
-          </div>
-
-          <div className="form-group-row">
-            <div className="form-group">
-              <label htmlFor="age">{t("createPet.age")}</label>
-              <select
-                id="age"
-                name="age"
-                value={formData.age}
-                onChange={handleChange}
+          {/* Step Indicator */}
+          <div className="step-indicator">
+            {[1, 2, 3, 4].map((step) => (
+              <div
+                key={step}
+                className={`step-item ${currentStep === step ? "active" : ""} ${
+                  currentStep > step ? "completed" : ""
+                }`}
               >
-                <option value="Young">{t("createPet.young")}</option>
-                <option value="Mature">{t("createPet.mature")}</option>
-                <option value="Senior">{t("createPet.senior")}</option>
-              </select>
-            </div>
-            <div className="form-group">
-              <label htmlFor="sex">{t("createPet.sex")}</label>
-              <select
-                id="sex"
-                name="sex"
-                value={formData.sex}
-                onChange={handleChange}
-              >
-                <option value="Male">{t("createPet.male")}</option>
-                <option value="Female">{t("createPet.female")}</option>
-                <option value="Dont know">{t("createPet.dontKnow")}</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="form-group checkbox-group">
-            <label>
-              <input
-                type="checkbox"
-                name="neuter"
-                checked={formData.neuter}
-                onChange={handleChange}
-              />{" "}
-              {t("createPet.neutered")}
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                name="vaccine"
-                checked={formData.vaccine}
-                onChange={handleChange}
-              />{" "}
-              {t("createPet.vaccinated")}
-            </label>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="description">{t("createPet.description")}*</label>
-            <textarea
-              id="description"
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              rows="5"
-              required
-              placeholder={t("createPet.descPlaceholder")}
-            ></textarea>
-          </div>
-
-          {isEditMode && (
-            <div className="form-group">
-              <label htmlFor="status">
-                {t("admin.status", { defaultValue: "Trạng thái" })}
-              </label>
-              <select
-                id="status"
-                name="status"
-                value={formData.status}
-                onChange={handleChange}
-              >
-                <option value="Pending">Pending</option>
-                <option value="Approved">Approved</option>
-                <option value="Adopted">Adopted</option>
-                <option value="Rejected">Rejected</option>
-              </select>
-            </div>
-          )}
-
-          <div className="form-group">
-            <label htmlFor="image">
-              {isEditMode
-                ? t("admin.changeImage", { defaultValue: "Thay đổi ảnh" })
-                : t("createPet.imageUpload", {
-                    defaultValue: "Tải ảnh đại diện",
-                  })}{" "}
-              *
-            </label>
-            <input
-              type="file"
-              id="image"
-              name="image"
-              accept="image/jpeg,image/png,image/gif"
-              onChange={handleImageChange}
-              ref={fileInputRef}
-              required={!isEditMode}
-            />
-
-            {isEditMode && !imageFile && existingImage && (
-              <div style={{ marginTop: "10px" }}>
-                <p>
-                  {t("admin.currentImage", { defaultValue: "Ảnh hiện tại:" })}
-                </p>
-                <img
-                  src={getImageUrl(existingImage)}
-                  alt="Current pet"
-                  width="100"
-                  style={{ borderRadius: "5px" }}
-                />
+                <div className="step-number">{step}</div>
+                <div className="step-label">{getStepTitle(step)}</div>
               </div>
-            )}
-            {imageFile && (
-              <p style={{ marginTop: "5px", fontSize: "0.9em", color: "#555" }}>
-                {t("createPet.selectedFile")} {imageFile.name}
-              </p>
-            )}
+            ))}
           </div>
 
-          <button
-            type="submit"
-            className="submit-button"
-            disabled={uploadLoading}
-          >
-            {uploadLoading
-              ? "⏳ Đang tải ảnh lên..."
-              : isEditMode
-              ? t("admin.update", { defaultValue: "Cập nhật" })
-              : t("createPet.submit", { defaultValue: "Đăng tin" })}
-          </button>
+          {/* Form Content */}
+          <div className="form-content">{renderStepContent()}</div>
+
+          {/* Navigation Buttons */}
+          <div className="form-navigation">
+            {currentStep > 1 && (
+              <button
+                type="button"
+                className="btn-prev"
+                onClick={() => setCurrentStep(currentStep - 1)}
+              >
+                Quay lại
+              </button>
+            )}
+            <button type="submit" className="btn-next" disabled={uploadLoading}>
+              {uploadLoading
+                ? "⏳ Đang tải..."
+                : currentStep === totalSteps
+                ? isEditMode
+                  ? t("admin.update", { defaultValue: "Cập nhật" })
+                  : "Hoàn tất"
+                : `Tiếp theo: ${getStepTitle(currentStep + 1)} ›`}
+            </button>
+          </div>
         </form>
       </div>
     </>

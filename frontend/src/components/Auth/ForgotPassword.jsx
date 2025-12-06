@@ -1,11 +1,33 @@
 // frontend/src/components/Auth/ForgotPassword.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import "./Login.css";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  const heroImages = [
+    "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1517423440428-a5a00ad493e8?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1508672019048-805c876b67e2?auto=format&fit=crop&w=1400&q=80",
+  ];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % heroImages.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [heroImages.length]);
+
+  useEffect(() => {
+    document.body.classList.add("auth-page");
+    return () => {
+      document.body.classList.remove("auth-page");
+    };
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -35,36 +57,67 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="auth-container">
-      <form onSubmit={handleSubmit} className="auth-form">
-        <h2>Forgot Your Password?</h2>
-        <p>
-          No worries! Enter your email below and we'll send you a link to reset
-          it.
-        </p>
-
-        {message && <p className="success-message">{message}</p>}
-        {error && <p className="error-message">{error}</p>}
-
-        <div className="form-group">
-          <label htmlFor="email">Email</label>
-          <input
-            type="email"
-            id="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
+    <div className="login-container">
+      {/* Background Slideshow */}
+      <div className="background-slider">
+        {heroImages.map((img, idx) => (
+          <div
+            key={idx}
+            className={`bg-slide ${idx === currentSlide ? "active" : ""}`}
+            style={{ backgroundImage: `url(${img})` }}
           />
+        ))}
+        <div className="bg-overlay"></div>
+      </div>
+
+      {/* Main Card */}
+      <div className="login-card">
+        {/* Header (Back to Login Button) */}
+        <div className="auth-toggle">
+          <Link to="/login" className="toggle-btn inactive">
+            ← Back to Login
+          </Link>
         </div>
 
-        <button type="submit" className="submit-button">
-          Send Reset Link
-        </button>
-
-        <p className="redirect-link">
-          Remember your password? <Link to="/login">Back to Login</Link>
+        <h2
+          style={{
+            textAlign: "center",
+            marginBottom: "10px",
+            fontSize: "22px",
+          }}
+        >
+          Forgot Your Password?
+        </h2>
+        <p
+          style={{
+            textAlign: "center",
+            color: "#64748b",
+            fontSize: "13px",
+            marginBottom: "20px",
+          }}
+        >
+          No worries! Enter your email below and we'll send you a reset link.
         </p>
-      </form>
+
+        {message && <div className="success-alert">{message}</div>}
+        {error && <div className="error-alert">{error}</div>}
+
+        <form onSubmit={handleSubmit} className="auth-form">
+          <div className="input-group">
+            <input
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          <button type="submit" className="submit-btn">
+            SEND RESET LINK
+          </button>
+        </form>
+      </div>
     </div>
   );
 };

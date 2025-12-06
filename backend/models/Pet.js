@@ -14,6 +14,12 @@ const PetSchema = new mongoose.Schema({
     description: { type: String, required: true },
     image_url: { type: String, required: true }, // URL ảnh
 
+    // --- Thông tin chủ ---
+    ownerName: { type: String },
+    phone: { type: String },
+    email: { type: String },
+    province: { type: String }, // Tỉnh thành
+
     status: { 
         type: String, 
         enum: ['Pending', 'Approved', 'Available for adoption', 'Adopted', 'Rejected'], 

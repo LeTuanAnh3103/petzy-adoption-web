@@ -8,12 +8,21 @@ const { uploadAvatar } = require('../middleware/upload');
 const authController = require('../controllers/authController');
 
 // --- GOOGLE OAUTH ROUTES ---
-router.get('/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
+const googleEnabled = !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
-router.get('/google/callback', 
-    passport.authenticate('google', { failureRedirect: '/login', session: false }),
-    authController.googleCallback
-);
+router.get('/google', (req, res, next) => {
+    if (!googleEnabled) {
+        return res.status(503).json({ msg: 'Google OAuth not configured' });
+    }
+    return passport.authenticate('google', { scope: ['profile', 'email'] })(req, res, next);
+});
+
+router.get('/google/callback', (req, res, next) => {
+    if (!googleEnabled) {
+        return res.status(503).json({ msg: 'Google OAuth not configured' });
+    }
+    return passport.authenticate('google', { failureRedirect: '/login', session: false })(req, res, next);
+}, authController.googleCallback);
 
 // --- ĐĂNG KÝ BẰNG EMAIL ---
 router.post('/register', authController.register);

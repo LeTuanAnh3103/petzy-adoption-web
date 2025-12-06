@@ -1,58 +1,57 @@
-// src/components/HowItWorks.jsx
 import React from "react";
-import { useTranslation } from "react-i18next"; // 1. Import hook
+import { Search, MessageCircle, Home } from "lucide-react";
 
 const HowItWorks = () => {
-  const { t } = useTranslation(); // 2. Lấy hàm t()
+  const steps = [
+    {
+      id: 1,
+      icon: <Search size={32} strokeWidth={2.5} />,
+      title: "Tìm kiếm Thú cưng",
+      desc: "Duyệt qua danh sách các bé thú cưng đang chờ được nhận nuôi trên hệ thống Petzy.",
+    },
+    {
+      id: 2,
+      icon: <MessageCircle size={32} strokeWidth={2.5} />,
+      title: "Liên hệ Chủ sở hữu",
+      desc: "Kết nối trực tiếp với người đang chăm sóc hoặc trạm cứu hộ để tìm hiểu thêm.",
+    },
+    {
+      id: 3,
+      icon: <Home size={32} strokeWidth={2.5} />,
+      title: "Đón bé về nhà",
+      desc: "Hoàn tất thủ tục nhận nuôi và đưa người bạn mới về ngôi nhà thân yêu của bạn.",
+    },
+  ];
 
   return (
     <section className="how-it-works">
-      <h2 className="section-title">
-        {t("homePage.howItWorks", { defaultValue: "How It Works" })}
-      </h2>
-
-      {/* Container chính - Giả sử CSS của bạn xử lý layout hàng ngang và đường kẻ */}
-      <div className="steps-container">
-        {/* Step 1 - Sử dụng cấu trúc JSX gốc của bạn */}
-        <div className="step">
-          <div className="step__circle">1</div>
-          <h3 className="step__title">
-            {t("homePage.step1", { defaultValue: "Discover" })}
-          </h3>
-          <p className="step__description">
-            {t("homePage.step1Desc", {
-              defaultValue:
-                "Browse through lovely pets waiting for a home. Let your heart guide you to the one that feels right.",
-            })}
-          </p>
+      <div className="container">
+        {/* HEADER SECTION */}
+        <div className="section-header">
+          <h2 className="main-title">
+            Cách thức <span className="highlight">Nhận nuôi</span>
+          </h2>
         </div>
 
-        {/* Step 2 - Sử dụng cấu trúc JSX gốc của bạn */}
-        <div className="step">
-          <div className="step__circle">2</div>
-          <h3 className="step__title">
-            {t("homePage.step2", { defaultValue: "Connect" })}
-          </h3>
-          <p className="step__description">
-            {t("homePage.step2Desc", {
-              defaultValue:
-                "Learn their story, understand their needs, and see if you’re the perfect match for each other.",
-            })}
-          </p>
-        </div>
+        {/* STEPS SECTION */}
+        <div className="steps-container">
+          {/* Đường kẻ đứt nét nền */}
+          <div className="dashed-line"></div>
 
-        {/* Step 3 - Sử dụng cấu trúc JSX gốc của bạn */}
-        <div className="step">
-          <div className="step__circle">3</div>
-          <h3 className="step__title">
-            {t("homePage.step3", { defaultValue: "Adopt & Love" })}
-          </h3>
-          <p className="step__description">
-            {t("homePage.step3Desc", {
-              defaultValue:
-                "Bring your new friend home and start a beautiful journey filled with care, joy, and companionship.",
-            })}
-          </p>
+          <div className="steps-row">
+            {steps.map((step) => (
+              <div key={step.id} className="step-item">
+                <div className="icon-wrapper">
+                  <div className="main-icon">{step.icon}</div>
+                  {/* Số thứ tự nhỏ (Badge) */}
+                  <div className="step-badge">{step.id}</div>
+                </div>
+
+                <h3 className="step-title">{step.title}</h3>
+                <p className="step-desc">{step.desc}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

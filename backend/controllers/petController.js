@@ -19,7 +19,8 @@ const BLACKLIST = [
 exports.createPet = async (req, res) => {
     const {
         name, species, breed, age, sex, 
-        neuter, vaccine, description
+        neuter, vaccine, description,
+        ownerName, phone, email, province
     } = req.body;
 
     // --- 1. VALIDATE CƠ BẢN ---
@@ -89,6 +90,10 @@ exports.createPet = async (req, res) => {
             description,
             image_url, // Link Cloudinary (https://res.cloudinary.com/...)
             postedBy: req.user.id,
+            ownerName,
+            phone,
+            email,
+            province,
             // status: 'Pending' (mặc định, chờ admin duyệt)
         });
 
