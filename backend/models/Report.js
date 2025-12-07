@@ -26,8 +26,12 @@ const ReportSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['pending', 'reviewed', 'resolved', 'dismissed'],
+    enum: ['pending', 'resolved'],
     default: 'pending'
+  },
+  isViolation: {
+    type: Boolean,
+    default: false
   },
   adminNote: {
     type: String

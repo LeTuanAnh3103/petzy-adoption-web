@@ -29,6 +29,8 @@ const QuestionDetailPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [editingAnswerId, setEditingAnswerId] = useState(null);
   const [editContent, setEditContent] = useState("");
+  const [replyingToAnswerId, setReplyingToAnswerId] = useState(null);
+  const [replyContent, setReplyContent] = useState("");
   const hasFetched = useRef(false);
 
   useEffect(() => {
@@ -81,10 +83,11 @@ const QuestionDetailPage = () => {
       const token = localStorage.getItem("token");
       await axios.post(
         `http://localhost:5000/api/qa/${id}/answer`,
-        { content: answerContent },
+        { content: answerContent, subscribeEmail },
         { headers: { "x-auth-token": token } }
       );
       setAnswerContent("");
+      setSubscribeEmail(false);
       await fetchQuestion();
       setTimeout(() => window.scrollTo(0, scrollPos), 0);
     } catch (err) {
@@ -142,6 +145,33 @@ const QuestionDetailPage = () => {
         { headers: { "x-auth-token": token } }
       );
       alert("Report submitted successfully");
+    } catch (err) {
+      console.error(err);
+      alert(t("common.error"));
+    }
+  };
+
+  const handleReplyToAnswer = (answerId) => {
+    setReplyingToAnswerId(answerId);
+    setReplyContent("");
+  };
+
+  const handleSubmitReply = async (answerId) => {
+    if (!user) {
+      alert(t("qa.loginRequired"));
+      return;
+    }
+    if (!replyContent.trim()) return;
+    try {
+      const token = localStorage.getItem("token");
+      await axios.post(
+        `http://localhost:5000/api/qa/${id}/answers/${answerId}/reply`,
+        { content: replyContent },
+        { headers: { "x-auth-token": token } }
+      );
+      setReplyingToAnswerId(null);
+      setReplyContent("");
+      await fetchQuestion();
     } catch (err) {
       console.error(err);
       alert(t("common.error"));
@@ -370,8 +400,15 @@ const QuestionDetailPage = () => {
                                 </div>
                               </div>
                             ) : (
-                              <div className="answer-text">
-                                {answer.content}
+                              <div>
+                                <div className="answer-text">
+                                  {answer.content}
+                                </div>
+                                {answer.isViolation && (
+                                  <div className="violation-label">
+                                    ⚠️ Marked as Violation
+                                  </div>
+                                )}
                               </div>
                             )}
 
@@ -385,6 +422,18 @@ const QuestionDetailPage = () => {
                                   Upvote ({answer.upvotes?.length || 0})
                                 </span>
                               </button>
+
+                              {user && (
+                                <button
+                                  onClick={() =>
+                                    handleReplyToAnswer(answer._id)
+                                  }
+                                  className="action-btn reply-btn"
+                                >
+                                  <MessageCircle size={16} />
+                                  <span>Reply</span>
+                                </button>
+                              )}
 
                               {user && user._id === answer.author?._id ? (
                                 <>
@@ -425,6 +474,70 @@ const QuestionDetailPage = () => {
                                 )
                               )}
                             </div>
+
+                            {/* Replies Section */}
+                            {answer.replies && answer.replies.length > 0 && (
+                              <div className="replies-section">
+                                {answer.replies.map((reply) => (
+                                  <div key={reply._id} className="reply-item">
+                                    <img
+                                      src={
+                                        reply.author?.avatarUrl ||
+                                        "https://via.placeholder.com/30"
+                                      }
+                                      alt={reply.author?.name}
+                                      className="reply-avatar"
+                                    />
+                                    <div className="reply-content-wrapper">
+                                      <div className="reply-author-info">
+                                        <span className="reply-author-name">
+                                          {reply.author?.name || "Anonymous"}
+                                        </span>
+                                        <span className="reply-date">
+                                          {new Date(
+                                            reply.createdAt
+                                          ).toLocaleDateString()}
+                                        </span>
+                                      </div>
+                                      <div className="reply-text">
+                                        {reply.content}
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                            {/* Reply Form */}
+                            {replyingToAnswerId === answer._id && (
+                              <div className="reply-form">
+                                <textarea
+                                  value={replyContent}
+                                  onChange={(e) =>
+                                    setReplyContent(e.target.value)
+                                  }
+                                  placeholder="Write your reply..."
+                                  rows="3"
+                                  className="reply-textarea"
+                                />
+                                <div className="reply-form-actions">
+                                  <button
+                                    onClick={() =>
+                                      handleSubmitReply(answer._id)
+                                    }
+                                    className="btn-submit-reply"
+                                  >
+                                    Submit Reply
+                                  </button>
+                                  <button
+                                    onClick={() => setReplyingToAnswerId(null)}
+                                    className="btn-cancel-reply"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </div>
+                            )}
                           </div>
                         </div>
                       </div>

@@ -1,6 +1,8 @@
 const Pet = require('../models/Pet');
 const User = require('../models/User');
 const Feedback = require('../models/Feedback');
+const { Question } = require('../models/QA');
+const Report = require('../models/Report');
 const axios = require('axios');
 const cloudinary = require('../config/cloudinary');
 
@@ -266,3 +268,154 @@ exports.markFeedbackAsRead = async (req, res) => {
         res.status(500).json({ msg: 'Server error' });
     }
 };
+
+// @route   GET /api/admin/notification-count
+exports.getNotificationCount = async (req, res) => {
+    try {
+        const { since } = req.query;
+        const sinceDate = since ? new Date(since) : null;
+
+        const petQuery = { status: 'Pending' };
+        if (sinceDate) petQuery.createdAt = { $gt: sinceDate };
+
+        const userQuery = sinceDate ? { createdAt: { $gt: sinceDate } } : {};
+
+        const feedbackQuery = { isRead: false };
+        if (sinceDate) feedbackQuery.createdAt = { $gt: sinceDate };
+
+        const qaQuery = { isApproved: false };
+        if (sinceDate) qaQuery.createdAt = { $gt: sinceDate };
+
+        const reportQuery = { status: 'pending' };
+        if (sinceDate) reportQuery.createdAt = { $gt: sinceDate };
+
+        const [
+            pendingPetsCount,
+            newUsersCount,
+            unreadFeedbackCount,
+            pendingQuestionsCount,
+            pendingReportsCount
+        ] = await Promise.all([
+            Pet.countDocuments(petQuery),
+            User.countDocuments(userQuery),
+            Feedback.countDocuments(feedbackQuery),
+            Question.countDocuments(qaQuery),
+            Report.countDocuments(reportQuery),
+        ]);
+
+        const totalCount = pendingPetsCount + newUsersCount + unreadFeedbackCount + pendingQuestionsCount + pendingReportsCount;
+        res.json({ count: totalCount });
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ msg: 'Server error' });
+    }
+};
+
+// Get detailed notifications for admin (merged list)
+exports.getNotifications = async (req, res) => {
+    try {
+        const limitPerType = 20;
+
+        const [pendingPets, newUsers, unreadFeedback, pendingQuestions, pendingReports] = await Promise.all([
+            Pet.find({ status: 'Pending' })
+                .populate('postedBy', 'name email')
+                .sort({ createdAt: -1 })
+                .limit(limitPerType),
+            User.find()
+                .sort({ createdAt: -1 })
+                .limit(limitPerType),
+            Feedback.find({ isRead: false })
+                .sort({ createdAt: -1 })
+                .limit(limitPerType),
+            Question.find({ isApproved: false })
+                .populate('author', 'name email')
+                .sort({ createdAt: -1 })
+                .limit(limitPerType),
+            Report.find({ status: 'pending' })
+                .populate('reporter', 'name email')
+                .sort({ createdAt: -1 })
+                .limit(limitPerType)
+        ]);
+
+        const mapPet = pendingPets.map(pet => ({
+            _id: pet._id,
+            type: 'pet',
+            title: `New ${pet.species || 'pet'} pending approval`,
+            description: `${pet.name} posted by ${pet.postedBy?.name || 'Unknown user'}`,
+            time: getTimeAgo(pet.createdAt),
+            createdAt: pet.createdAt,
+            link: '/admin/pending-pets'
+        }));
+
+        const mapUser = newUsers.map(u => ({
+            _id: u._id,
+            type: 'user',
+            title: 'New user registered',
+            description: `${u.name} (${u.email})`,
+            time: getTimeAgo(u.createdAt),
+            createdAt: u.createdAt,
+            link: '/admin/users'
+        }));
+
+        const mapFeedback = unreadFeedback.map(fb => ({
+            _id: fb._id,
+            type: 'feedback',
+            title: 'New feedback received',
+            description: `${fb.fullName || 'Anonymous'}: ${fb.message?.slice(0, 80) || ''}`,
+            time: getTimeAgo(fb.createdAt),
+            createdAt: fb.createdAt,
+            link: '/admin/feedback'
+        }));
+
+        const mapQuestions = pendingQuestions.map(q => ({
+            _id: q._id,
+            type: 'qa',
+            title: 'New Q&A pending approval',
+            description: `${q.title} by ${q.author?.name || 'Unknown user'}`,
+            time: getTimeAgo(q.createdAt),
+            createdAt: q.createdAt,
+            link: '/admin/qa-moderation'
+        }));
+
+        const mapReports = pendingReports.map(r => ({
+            _id: r._id,
+            type: 'report',
+            title: 'New content report',
+            description: `${r.reason?.slice(0, 80) || ''} (by ${r.reporter?.name || 'Unknown'})`,
+            time: getTimeAgo(r.createdAt),
+            createdAt: r.createdAt,
+            link: '/admin/reports'
+        }));
+
+        const merged = [...mapPet, ...mapUser, ...mapFeedback, ...mapQuestions, ...mapReports]
+            .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+            .slice(0, 40); // cap total returned
+
+        res.json(merged);
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ msg: 'Server error' });
+    }
+};
+
+// Helper function to calculate time ago
+function getTimeAgo(date) {
+    const seconds = Math.floor((new Date() - new Date(date)) / 1000);
+    
+    let interval = Math.floor(seconds / 31536000);
+    if (interval >= 1) return interval + (interval === 1 ? ' year ago' : ' years ago');
+    
+    interval = Math.floor(seconds / 2592000);
+    if (interval >= 1) return interval + (interval === 1 ? ' month ago' : ' months ago');
+    
+    interval = Math.floor(seconds / 86400);
+    if (interval >= 1) return interval + (interval === 1 ? ' day ago' : ' days ago');
+    
+    interval = Math.floor(seconds / 3600);
+    if (interval >= 1) return interval + (interval === 1 ? ' hour ago' : ' hours ago');
+    
+    interval = Math.floor(seconds / 60);
+    if (interval >= 1) return interval + (interval === 1 ? ' minute ago' : ' minutes ago');
+    
+    return 'Just now';
+}

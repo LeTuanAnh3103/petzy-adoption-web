@@ -1,6 +1,8 @@
 const { Question } = require('../models/QA');
 const Report = require('../models/Report');
 const mongoose = require('mongoose');
+const { emitAdminNotification } = require('../utils/socketHelper');
+const { sendNewAnswerNotification, sendNewReplyNotification } = require('../utils/emailService');
 
 // Get all questions (with filter, pagination, tag)
 exports.getQuestions = async (req, res) => {
@@ -42,12 +44,16 @@ exports.getQuestionById = async (req, res) => {
   try {
     const question = await Question.findById(req.params.id)
       .populate('author', 'name avatarUrl')
-      .populate('answers.author', 'name avatarUrl');
+      .populate('answers.author', 'name avatarUrl')
+      .populate('answers.replies.author', 'name avatarUrl');
     if (!question || !question.isApproved) return res.status(404).json({ msg: 'Not found' });
-    
+
+    // Remove hidden answers from public view
+    question.answers = question.answers.filter((a) => !a.isHidden);
+
     // Sort answers by upvotes (most voted first)
     question.answers.sort((a, b) => b.upvotes.length - a.upvotes.length);
-    
+
     res.json(question);
   } catch (err) {
     res.status(500).json({ msg: 'Server error' });
@@ -69,6 +75,11 @@ exports.createQuestion = async (req, res) => {
       isApproved: false // moderation required
     });
     await question.save();
+    emitAdminNotification('new_pending_qa', {
+      questionId: question._id,
+      title: question.title,
+      author: req.user?.name || 'User'
+    });
     console.log('Question saved:', question._id);
     res.status(201).json(question);
   } catch (err) {
@@ -84,7 +95,7 @@ exports.answerQuestion = async (req, res) => {
     console.log('Body:', req.body);
     console.log('User:', req.user);
     console.log('Question ID:', req.params.id);
-    const { content } = req.body;
+    const { content, subscribeEmail } = req.body;
     const question = await Question.findById(req.params.id);
     if (!question || !question.isApproved) return res.status(404).json({ msg: 'Not found' });
     const answer = {
@@ -93,11 +104,67 @@ exports.answerQuestion = async (req, res) => {
       isApproved: true // auto-approved
     };
     question.answers.push(answer);
+    
+    // Add user to subscribers if they checked the box and not already subscribed
+    if (subscribeEmail && !question.subscribers.includes(req.user.id)) {
+      question.subscribers.push(req.user.id);
+    }
+    
     await question.save();
+    
+    // Send email notifications to subscribers
+    if (question.subscribers.length > 0) {
+      const populatedQuestion = await Question.findById(req.params.id)
+        .populate('author', 'name email')
+        .populate('subscribers', 'name email');
+      const answerAuthor = { _id: req.user.id, name: req.user.name, email: req.user.email };
+      sendNewAnswerNotification(populatedQuestion, answerAuthor, populatedQuestion.subscribers);
+    }
+    
     console.log('Answer added successfully, total answers:', question.answers.length);
     res.status(201).json(question);
   } catch (err) {
     console.error('Error answering question:', err);
+    res.status(400).json({ msg: 'Invalid data', error: err.message });
+  }
+};
+
+// Reply to an answer
+exports.replyToAnswer = async (req, res) => {
+  try {
+    const { content } = req.body;
+    const question = await Question.findById(req.params.id);
+    if (!question || !question.isApproved) return res.status(404).json({ msg: 'Question not found' });
+    
+    const answer = question.answers.id(req.params.aid);
+    if (!answer) return res.status(404).json({ msg: 'Answer not found' });
+    
+    const reply = {
+      content,
+      author: req.user.id,
+      createdAt: new Date()
+    };
+    
+    answer.replies.push(reply);
+    await question.save();
+    
+    // Re-populate to return proper data
+    const updatedQuestion = await Question.findById(req.params.id)
+      .populate('author', 'name avatarUrl')
+      .populate('answers.author', 'name avatarUrl email')
+      .populate('answers.replies.author', 'name avatarUrl');
+    
+    // Send email notification to answer author
+    const replyWithAuthor = {
+      content,
+      author: { _id: req.user.id, name: req.user.name }
+    };
+    const answerAuthorData = updatedQuestion.answers.id(req.params.aid).author;
+    sendNewReplyNotification(updatedQuestion, replyWithAuthor, answerAuthorData);
+    
+    res.status(201).json(updatedQuestion);
+  } catch (err) {
+    console.error('Error replying to answer:', err);
     res.status(400).json({ msg: 'Invalid data', error: err.message });
   }
 };
@@ -149,22 +216,35 @@ exports.editAnswer = async (req, res) => {
 // Delete answer
 exports.deleteAnswer = async (req, res) => {
   try {
-    const question = await Question.findById(req.params.id);
+    const questionId = req.params.id;
+    const answerId = req.params.aid;
+
+    // Ensure question exists first (lightweight projection)
+    const question = await Question.findById(questionId).select('_id answers author');
     if (!question) return res.status(404).json({ msg: 'Question not found' });
-    
-    const answer = question.answers.id(req.params.aid);
+
+    const answer = question.answers.id(answerId);
     if (!answer) return res.status(404).json({ msg: 'Answer not found' });
-    
+
     // Check if user is the author
     if (answer.author.toString() !== req.user.id) {
       return res.status(403).json({ msg: 'Not authorized' });
     }
-    
-    answer.remove();
-    await question.save();
+
+    // Use atomic pull to avoid validation on entire document
+    const result = await Question.updateOne(
+      { _id: questionId },
+      { $pull: { answers: { _id: answerId } } }
+    );
+
+    if (result.modifiedCount === 0) {
+      return res.status(400).json({ msg: 'Failed to delete answer' });
+    }
+
     res.json({ msg: 'Answer deleted' });
   } catch (err) {
-    res.status(400).json({ msg: 'Invalid data' });
+    console.error('Error deleting answer:', err);
+    res.status(400).json({ msg: 'Invalid data', error: err.message });
   }
 };
 
@@ -194,6 +274,12 @@ exports.reportAnswer = async (req, res) => {
     });
     
     await report.save();
+    emitAdminNotification('new_report', {
+      reportId: report._id,
+      reason: report.reason,
+      reporter: req.user?.name || 'User',
+      questionId: question._id
+    });
     
     res.json({ msg: 'Report submitted successfully' });
   } catch (err) {
@@ -258,15 +344,28 @@ exports.getReports = async (req, res) => {
 // Admin: Update report status
 exports.updateReportStatus = async (req, res) => {
   try {
-    const { status, adminNote } = req.body;
+    const { status, isViolation } = req.body;
     const report = await Report.findByIdAndUpdate(
       req.params.id,
-      { status, adminNote },
+      { status, isViolation },
       { new: true }
-    ).populate('reporter', 'name email').populate('questionId', 'title');
-    
+    ).populate('reporter', 'name email').populate('questionId', 'title answers');
+
+    // If marking as violation, add isViolation flag to answer
+    if (isViolation && report && report.type === 'answer') {
+      const question = await Question.findById(report.questionId._id);
+      if (question) {
+        const answer = question.answers.id(report.targetId);
+        if (answer) {
+          answer.isViolation = true;
+          await question.save();
+        }
+      }
+    }
+
     res.json(report);
   } catch (err) {
+    console.error('Error updating report:', err);
     res.status(400).json({ msg: 'Invalid data' });
   }
 };

@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 const User = require('../models/User');
 const cloudinary = require('../config/cloudinary');
+const { emitAdminNotification } = require('../utils/socketHelper');
 
 exports.googleCallback = (req, res) => {
     if (!req.user.isActive) {
@@ -31,6 +32,13 @@ exports.register = async (req, res) => {
         const salt = await bcrypt.genSalt(10);
         user.password = await bcrypt.hash(password, salt);
         await user.save();
+
+        // Emit admin notification for new user
+        emitAdminNotification('new_user', {
+            userId: user.id,
+            name: user.name,
+            email: user.email
+        });
 
         const payload = { user: { id: user.id } };
         jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '5h' }, (err, token) => {

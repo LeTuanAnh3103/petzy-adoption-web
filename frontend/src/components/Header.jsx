@@ -108,10 +108,22 @@ const Header = () => {
   return (
     <header className={`header ${isScrolled ? "scrolled" : ""}`}>
       <div className="header-left">
-        <NavLink to="/" className="header__logo">
-          <img src={PawImage} alt="Petzy Logo" className="logo-image" />
-          PETZY
-        </NavLink>
+        <header className="petzy-header">
+          <a href="/" className="logo-container" aria-label="PETZY Homepage">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 280 80"
+              className="petzy-logo-svg"
+            >
+              <title>PETZY Logo</title>
+              <path d="M90.8,39.4c0,13.1-9.5,22.8-23.6,24.5V80H42.6V4.2h25.1C80.3,4.2,90.8,14.8,90.8,39.4z M67.2,33 c-1.7-2.9-5.6-3.8-8.7-2s-3.8,5.6-2,8.7c1.7,2.9,5.6,3.8,8.7,2C68.3,39.8,69,36,67.2,33z M54.4,30c-1.3-2.3-4.3-3-6.7-1.6 c-2.3,1.3-3,4.3-1.6,6.7c1.3,2.3,4.3,3,6.7,1.6C55.2,35.4,55.8,32.4,54.4,30z M76.4,38.2c-1.3-2.3-4.3-3-6.7-1.6 c-2.3,1.3-3,4.3-1.6,6.7c1.3,2.3,4.3,3,6.7,1.6C77.2,43.6,77.9,40.5,76.4,38.2z M65.4,46c-2.7,0-5.1,1.3-6.5,3.4 c-2,2.9-1.7,7.3,1.4,10.1c2.7,2.4,7.6,2.4,10.3,0c3.1-2.7,3.4-7.2,1.4-10.1C70.5,47.3,68.1,46,65.4,46z" />
+              <path d="M140.7,61.2v18.8h-43V4.2h41.8v18.8h-17.2v8.7h15.6v17.8h-15.6v11.8H140.7z" />
+              <path d="M167.9,23V80h-25.9V23h-15.8V4.2h57.4V23H167.9z" />
+              <path d="M229.7,61.2v18.8H187V62l22.1-39h-20.8V4.2h40.3v17L207.7,61.2H229.7z" />
+              <path d="M256.6,49v31h-25.9V49l-18.5-44.8h26.9l5.4,17.6l5.2-17.6h25.6L256.6,49z" />
+            </svg>
+          </a>
+        </header>
         <nav className={`header__nav ${isMobileMenuOpen ? "mobile-open" : ""}`}>
           <NavLink to="/" onClick={() => setIsMobileMenuOpen(false)}>
             {t("header.home")}

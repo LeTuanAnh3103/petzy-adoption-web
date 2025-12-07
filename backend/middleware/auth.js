@@ -1,7 +1,8 @@
 // backend/middleware/auth.js
 const jwt = require('jsonwebtoken');
+const User = require('../models/User');
 
-module.exports = function(req, res, next) {
+module.exports = async function(req, res, next) {
     // Lấy token từ header
     const token = req.header('x-auth-token');
 
@@ -13,7 +14,19 @@ module.exports = function(req, res, next) {
     // Xác thực token
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        req.user = decoded.user;
+        
+        // Get user info from database to have name and email
+        const user = await User.findById(decoded.user.id).select('name email role');
+        if (!user) {
+            return res.status(401).json({ msg: 'User not found' });
+        }
+        
+        req.user = {
+            id: user._id.toString(),
+            name: user.name,
+            email: user.email,
+            role: user.role
+        };
         next();
     } catch (err) {
         res.status(401).json({ msg: 'Token is not valid' });

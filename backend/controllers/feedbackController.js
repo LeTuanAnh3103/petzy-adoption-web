@@ -1,4 +1,5 @@
 const Feedback = require('../models/Feedback');
+const { emitAdminNotification } = require('../utils/socketHelper');
 
 // @route   POST /api/feedback
 // @desc    Gửi feedback mới
@@ -13,6 +14,12 @@ exports.createFeedback = async (req, res) => {
             fullName, phone, email, message 
         });
         await newFeedback.save();
+        emitAdminNotification('new_feedback', {
+            feedbackId: newFeedback._id,
+            fullName: newFeedback.fullName,
+            email: newFeedback.email,
+            message: newFeedback.message
+        });
         res.status(201).json({ msg: 'Feedback submitted successfully' });
     } catch (err) {
         console.error(err.message);

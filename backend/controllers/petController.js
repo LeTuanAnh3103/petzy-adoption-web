@@ -1,5 +1,6 @@
 const Pet = require('../models/Pet');
 const axios = require('axios'); 
+const { emitAdminNotification } = require('../utils/socketHelper');
 // Lưu ý: Đã bỏ 'fs' và 'path' vì Cloudinary tự quản lý file
 
 const WHITELIST = [
@@ -98,6 +99,14 @@ exports.createPet = async (req, res) => {
         });
 
         const pet = await newPet.save();
+
+        // Emit real-time notification to admin
+        emitAdminNotification('new_pending_pet', {
+            petId: pet._id,
+            petName: pet.name,
+            species: pet.species,
+            postedBy: req.user.name
+        });
 
         res.status(201).json(pet);
 

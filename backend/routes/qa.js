@@ -15,6 +15,7 @@ router.get('/', qaController.getQuestions);
 // Authenticated (routes with /answers must be before /:id)
 router.post('/', auth, qaController.createQuestion);
 router.post('/:id/answer', auth, qaController.answerQuestion);
+router.post('/:id/answers/:aid/reply', auth, qaController.replyToAnswer);
 router.post('/:id/answers/:aid/upvote', auth, qaController.upvoteAnswer);
 router.put('/:id/answers/:aid', auth, qaController.editAnswer);
 router.delete('/:id/answers/:aid', auth, qaController.deleteAnswer);

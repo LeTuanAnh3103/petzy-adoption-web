@@ -10,10 +10,41 @@ const AdminReports = () => {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("pending");
+  const [statusCounts, setStatusCounts] = useState({
+    pending: 0,
+    resolved: 0,
+  });
 
   useEffect(() => {
     fetchReports();
   }, [statusFilter]);
+
+  // Fetch counts for all statuses so tabs can show numbers
+  useEffect(() => {
+    const fetchCounts = async () => {
+      const token = localStorage.getItem("token");
+      const statuses = ["pending", "resolved"];
+      try {
+        const responses = await Promise.all(
+          statuses.map((status) =>
+            axios.get(
+              `http://localhost:5000/api/qa/admin/reports?status=${status}`,
+              { headers: { "x-auth-token": token } }
+            )
+          )
+        );
+        const counts = responses.reduce((acc, res, idx) => {
+          acc[statuses[idx]] = Array.isArray(res.data) ? res.data.length : 0;
+          return acc;
+        }, {});
+        setStatusCounts((prev) => ({ ...prev, ...counts }));
+      } catch (err) {
+        console.error("Failed to fetch report counts", err);
+      }
+    };
+
+    fetchCounts();
+  }, []);
 
   const fetchReports = async () => {
     setLoading(true);
@@ -31,15 +62,34 @@ const AdminReports = () => {
     }
   };
 
-  const handleUpdateStatus = async (reportId, status, adminNote = "") => {
+  const handleUpdateStatus = async (reportId, status, isViolation = false) => {
     try {
       const token = localStorage.getItem("token");
       await axios.patch(
         `http://localhost:5000/api/qa/admin/reports/${reportId}`,
-        { status, adminNote },
+        { status, isViolation },
         { headers: { "x-auth-token": token } }
       );
       fetchReports();
+      // refresh counts after a status change
+      const statuses = ["pending", "resolved"];
+      try {
+        const responses = await Promise.all(
+          statuses.map((state) =>
+            axios.get(
+              `http://localhost:5000/api/qa/admin/reports?status=${state}`,
+              { headers: { "x-auth-token": token } }
+            )
+          )
+        );
+        const counts = responses.reduce((acc, res, idx) => {
+          acc[statuses[idx]] = Array.isArray(res.data) ? res.data.length : 0;
+          return acc;
+        }, {});
+        setStatusCounts((prev) => ({ ...prev, ...counts }));
+      } catch (err) {
+        console.error("Failed to refresh report counts", err);
+      }
     } catch (err) {
       console.error(err);
       alert("Failed to update report");
@@ -60,25 +110,13 @@ const AdminReports = () => {
                 className={statusFilter === "pending" ? "active" : ""}
                 onClick={() => setStatusFilter("pending")}
               >
-                Pending ({reports.length})
-              </button>
-              <button
-                className={statusFilter === "reviewed" ? "active" : ""}
-                onClick={() => setStatusFilter("reviewed")}
-              >
-                Revised
+                {`Pending (${statusCounts.pending || 0})`}
               </button>
               <button
                 className={statusFilter === "resolved" ? "active" : ""}
                 onClick={() => setStatusFilter("resolved")}
               >
-                Resolved
-              </button>
-              <button
-                className={statusFilter === "dismissed" ? "active" : ""}
-                onClick={() => setStatusFilter("dismissed")}
-              >
-                Dismissed
+                {`Resolved (${statusCounts.resolved || 0})`}
               </button>
             </div>
 
@@ -187,49 +225,22 @@ const AdminReports = () => {
                         {report.status === "pending" && (
                           <>
                             <button
-                              onClick={() => {
-                                const note = prompt(
-                                  "Add admin note (optional):"
-                                );
-                                handleUpdateStatus(
-                                  report._id,
-                                  "reviewed",
-                                  note || ""
-                                );
-                              }}
-                              className="btn-review"
-                            >
-                              <Edit3 size={16} />
-                              Mark as Revived
-                            </button>
-                            <button
-                              onClick={() => {
-                                const note = prompt("Add resolution note:");
-                                if (note)
-                                  handleUpdateStatus(
-                                    report._id,
-                                    "resolved",
-                                    note
-                                  );
-                              }}
-                              className="btn-resolve"
-                            >
-                              <CheckCircle size={16} />
-                              Resolve
-                            </button>
-                            <button
-                              onClick={() => {
-                                const note = prompt("Add dismissal reason:");
-                                if (note)
-                                  handleUpdateStatus(
-                                    report._id,
-                                    "dismissed",
-                                    note
-                                  );
-                              }}
+                              onClick={() =>
+                                handleUpdateStatus(report._id, "resolved")
+                              }
                               className="btn-dismiss"
                             >
                               <X size={16} />
+                              Dismiss
+                            </button>
+                            <button
+                              onClick={() =>
+                                handleUpdateStatus(report._id, "resolved", true)
+                              }
+                              className="btn-violation"
+                            >
+                              <CheckCircle size={16} />
+                              Mark as Violation
                             </button>
                           </>
                         )}
@@ -238,6 +249,11 @@ const AdminReports = () => {
                       {report.adminNote && (
                         <div className="admin-note">
                           <strong>Admin Note:</strong> {report.adminNote}
+                        </div>
+                      )}
+                      {report.isViolation && (
+                        <div className="violation-label">
+                          ⚠️ Marked as Violation
                         </div>
                       )}
                     </div>

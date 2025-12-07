@@ -16,6 +16,9 @@ const User = require('./models/User');
 const Message = require('./models/Message');
 const Conversation = require('./models/Conversation');
 
+// Import socket helper
+const { setSocketIO } = require('./utils/socketHelper');
+
 const app = express();
 const server = http.createServer(app); // Tạo server HTTP
 
@@ -25,6 +28,9 @@ const io = new Server(server, {
         methods: ["GET", "POST"]
     }
 });
+
+// Set io instance to socket helper for use in other modules
+setSocketIO(io);
 
 // Kết nối DB
 mongoose.connect(process.env.MONGO_URI)
@@ -54,6 +60,12 @@ io.on('connection', (socket) => {
     socket.on('join_room', (userId) => {
         socket.join(userId);
         console.log(`[Socket.IO] User ${userId} joined room ${userId}`);
+    });
+
+    // Admin joins special admin room for notifications
+    socket.on('join_admin_room', () => {
+        socket.join('admin-room');
+        console.log(`[Socket.IO] Admin joined admin-room`);
     });
 
 socket.on('send_message', async ({ senderId, recipientId, content, petId, conversationId }) => {

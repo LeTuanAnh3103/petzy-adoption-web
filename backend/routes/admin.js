@@ -11,6 +11,8 @@ const adminController = require('../controllers/adminController');
 
 // === Dashboard Stats Route ===
 router.get('/stats', [auth, adminAuth], adminController.getStats);
+router.get('/notification-count', [auth, adminAuth], adminController.getNotificationCount);
+router.get('/notifications', [auth, adminAuth], adminController.getNotifications);
 
 // === Pet Management Routes ===
 router.get('/all-pets', [auth, adminAuth], adminController.getAllPets);
