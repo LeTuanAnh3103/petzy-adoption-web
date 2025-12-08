@@ -1,14 +1,17 @@
-// src/components/DonatePage.jsx
 import React, { useState } from "react";
 import DetailBanner from "./DetailBanner";
 import ScrollAnimation from "./ScrollAnimation";
-import { useTranslation } from "react-i18next"; // Import hook dịch
-// Import assets via Vite so they build correctly
-import paypalImg from "../assets/paypal.png";
-import qrCodeImg from "../assets/qr-code.jpg";
+import { useTranslation } from "react-i18next";
+import { Copy, Check } from "lucide-react"; // Import icon Copy
+
+// Import ảnh
+import paypalImg from "../assets/paypal.png"; // Đảm bảo bạn có ảnh này
+import qrCodeImg from "../assets/qr-code.jpg"; // Đảm bảo bạn có ảnh này
 
 const DonatePage = () => {
   const { t } = useTranslation();
+
+  // State form
   const [formData, setFormData] = useState({
     fullName: "",
     phone: "",
@@ -16,10 +19,12 @@ const DonatePage = () => {
     message: "",
   });
 
-  // === SỬA LỖI 1: Khai báo state cho thông báo ===
+  // State thông báo form
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  // ============================================
+
+  // State cho chức năng Copy
+  const [copiedId, setCopiedId] = useState(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -28,7 +33,6 @@ const DonatePage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    // Dùng đúng tên state đã khai báo
     setSuccessMessage("");
     setErrorMessage("");
 
@@ -39,54 +43,60 @@ const DonatePage = () => {
         body: JSON.stringify(formData),
       });
       const data = await response.json();
-      if (!response.ok)
-        throw new Error(data.msg || "Failed to submit feedback");
+      if (!response.ok) throw new Error(data.msg || "Failed to submit");
 
-      // Dùng đúng tên state đã khai báo
       setSuccessMessage(
         t("donate.feedbackSuccess", {
           defaultValue: "Thank you for your feedback!",
         })
       );
-      setFormData({ fullName: "", phone: "", email: "", message: "" }); // Reset form
+      setFormData({ fullName: "", phone: "", email: "", message: "" });
     } catch (err) {
-      // Dùng đúng tên state đã khai báo
       setErrorMessage(err.message);
     }
   };
 
+  // Hàm copy vào bộ nhớ đệm
+  const handleCopy = (text, id) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000); // Reset sau 2s
+  };
+
   const bannerBreadcrumbs = [
-    { name: t("header.home"), link: "/" },
-    { name: t("header.support") },
+    { name: t("header.home", { defaultValue: "Home" }), link: "/" },
+    { name: t("header.support", { defaultValue: "Support" }) },
   ];
 
   return (
     <>
       <DetailBanner
-        title={t("donate.title", { defaultValue: "Donate" })}
+        title={t("donate.title", { defaultValue: "Donate & Feedback" })}
         breadcrumbs={bannerBreadcrumbs}
       />
 
       <ScrollAnimation>
         <section className="donate-section">
           <div className="donate-container">
+            {/* --- CỘT TRÁI: FORM --- */}
             <div className="feedback-form">
-              <h2>{t("donate.feedbackTitle", { defaultValue: "Feedback" })}</h2>
+              <h2>
+                {t("donate.feedbackTitle", { defaultValue: "Send Feedback" })}
+              </h2>
               <p>
                 {t("donate.feedbackDesc", {
                   defaultValue:
                     "If you have any ideas about the way that we are operating and developing. Please leave your feedback here!",
                 })}
               </p>
+
               <form onSubmit={handleSubmit}>
-                {/* === SỬA LỖI 2: Hiển thị thông báo === */}
                 {successMessage && (
                   <div className="success-message">{successMessage}</div>
                 )}
                 {errorMessage && (
                   <div className="error-message">{errorMessage}</div>
                 )}
-                {/* ===================================== */}
 
                 <div className="form-group">
                   <label htmlFor="fullName">
@@ -99,8 +109,10 @@ const DonatePage = () => {
                     value={formData.fullName}
                     onChange={handleChange}
                     required
+                    placeholder="Your Name"
                   />
                 </div>
+
                 <div className="form-group">
                   <label htmlFor="phone">
                     {t("donate.phone", { defaultValue: "Phone" })}
@@ -109,11 +121,12 @@ const DonatePage = () => {
                     type="tel"
                     id="phone"
                     name="phone"
-                    placeholder="+8401234567"
                     value={formData.phone}
                     onChange={handleChange}
+                    placeholder="+84..."
                   />
                 </div>
+
                 <div className="form-group">
                   <label htmlFor="email">
                     {t("donate.email", { defaultValue: "Email" })}
@@ -122,72 +135,104 @@ const DonatePage = () => {
                     type="email"
                     id="email"
                     name="email"
-                    placeholder="example@gmail.com"
                     value={formData.email}
                     onChange={handleChange}
+                    placeholder="example@gmail.com"
                   />
                 </div>
+
                 <div className="form-group">
                   <label htmlFor="message">
-                    {t("donate.message", { defaultValue: "Message" })}
+                    {t("donate.message", { defaultValue: "Message" })}*
                   </label>
                   <textarea
                     id="message"
                     name="message"
+                    rows="5"
                     value={formData.message}
                     onChange={handleChange}
-                    rows="5"
                     required
+                    placeholder="Write your thoughts here..."
                   ></textarea>
                 </div>
+
                 <button type="submit" className="send-button">
-                  {t("donate.send", { defaultValue: "SEND" })}
+                  {t("donate.send", { defaultValue: "SEND FEEDBACK" })}
                 </button>
               </form>
             </div>
 
+            {/* --- CỘT PHẢI: KÊNH DONATE --- */}
             <div className="donation-channels">
               <h2>
                 {t("donate.channelsTitle", {
-                  defaultValue: "Channels to receive donations",
+                  defaultValue: "Donation Channels",
                 })}
               </h2>
-              {/* <div className="channel-item">
-                <i className="fa-solid fa-building-columns"></i>
-                <div>
-                  <strong>Nguyen Manh Truong Dat</strong>
-                  <p>Techcombank: 4321032004</p>
-                </div>
-              </div> */}
+
+              {/* Kênh 1: PayPal */}
               <div className="channel-item">
-                <img
-                  src={paypalImg}
-                  alt="Da Nang Animal Rescue"
-                  className="qr-code"
-                  style={{ width: "80px", height: "80px" }}
-                />
-                <div>
-                  <strong>
-                    {t("donate.momo", {
-                      defaultValue: "Da Nang Animal Rescue ",
-                    })}
-                  </strong>
-                  <p>Da Nang Animal Rescue</p>
+                <img src={paypalImg} alt="PayPal" className="qr-code" />
+                <div className="channel-info">
+                  <strong>PayPal</strong>
+                  <p>
+                    example@paypal.com
+                    <button
+                      className="copy-btn"
+                      onClick={() => handleCopy("example@paypal.com", "paypal")}
+                    >
+                      {copiedId === "paypal" ? (
+                        <Check size={14} />
+                      ) : (
+                        <Copy size={14} />
+                      )}
+                    </button>
+                  </p>
+                  <p style={{ fontSize: "0.8rem", marginTop: "5px" }}>
+                    Da Nang Animal Rescue
+                  </p>
                 </div>
               </div>
+
+              {/* Kênh 2: MoMo / QR */}
               <div className="channel-item">
-                <img
-                  src={qrCodeImg}
-                  alt="Momo QR Code"
-                  className="qr-code"
-                  style={{ width: "80px", height: "80px" }}
-                />
-                <div>
-                  <strong>
-                    {t("donate.momo", { defaultValue: "QR code " })}
-                  </strong>
-                  <p>Nguyen Manh Truong Dat</p>
+                <img src={qrCodeImg} alt="MoMo QR" className="qr-code" />
+                <div className="channel-info">
+                  <strong>MoMo / Bank QR</strong>
+                  <p>
+                    0123456789
+                    <button
+                      className="copy-btn"
+                      onClick={() => handleCopy("0123456789", "momo")}
+                    >
+                      {copiedId === "momo" ? (
+                        <Check size={14} />
+                      ) : (
+                        <Copy size={14} />
+                      )}
+                    </button>
+                  </p>
+                  <p style={{ fontSize: "0.8rem", marginTop: "5px" }}>
+                    Nguyen Manh Truong Dat
+                  </p>
                 </div>
+              </div>
+
+              {/* Box cảm ơn */}
+              <div
+                style={{
+                  background: "#FFF4E5",
+                  padding: "20px",
+                  borderRadius: "15px",
+                  borderLeft: "5px solid #F6912F",
+                  marginTop: "20px",
+                  color: "#555",
+                }}
+              >
+                <p style={{ margin: 0, fontSize: "0.95rem" }}>
+                  Your support helps us provide food, medical care, and shelter
+                  for rescued pets. Thank you! 🧡
+                </p>
               </div>
             </div>
           </div>

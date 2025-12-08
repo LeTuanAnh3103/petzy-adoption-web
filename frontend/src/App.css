@@ -1,6 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Jua&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=K2D:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@400..800&family=K2D:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@400..800&family=Be Vietnam Pro:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
@@ -1170,7 +1169,7 @@ body.auth-page #root {
 }
 
 .hero__title {
-  font-family: K2D, sans-serif;
+  font-family: "Be VietNam Pro", sans-serif;
   font-style: normal;
   font-size: 5.7rem;
   font-weight: 700;
@@ -1361,8 +1360,8 @@ body.auth-page #root {
   right: 10px; /* Canh vị trí góc 1h */
   width: 28px;
   height: 28px;
-  background-color: var(--secondary);
-  color: var(--white);
+  background-color: var(--white);
+  color: var(--primary);
   font-weight: 700;
   font-size: 14px;
   border-radius: 50%;
@@ -1629,7 +1628,7 @@ body.auth-page #root {
 }
 
 .section-title {
-  font-family: "K2D", sans-serif;
+  font-family: "Be Vietnam Pro", sans-serif;
   font-size: 2.8rem;
   font-weight: 700;
   text-align: center;
@@ -1648,7 +1647,7 @@ body.auth-page #root {
   border: none;
   padding: 12px 30px;
   border-radius: 25px; /* Bo tròn các góc */
-  font-family: "K2D", sans-serif;
+  font-family: "Be Vietnam Pro", sans-serif;
   font-size: 16px;
   min-width: 140px;
   font-weight: 500;
@@ -1700,7 +1699,7 @@ body.auth-page #root {
 }
 
 .pet-card-name {
-  font-family: "K2D", sans-serif;
+  font-family: "Be Vietnam Pro", sans-serif;
   font-size: 18px;
   font-weight: 600;
   color: #333;
@@ -1709,7 +1708,7 @@ body.auth-page #root {
 }
 
 .pet-card-count {
-  font-family: "K2D", sans-serif;
+  font-family: "Be Vietnam Pro", sans-serif;
   font-size: 14px;
   color: #777;
   margin: 5px 0 0 0; /* ✨ Xóa margin mặc định nếu có */
@@ -1728,7 +1727,7 @@ body.auth-page #root {
   transition: transform 0.2s ease-in-out;
 }
 .pet-detail-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-2px);
 }
 .pet-detail-image {
   width: 100%;
@@ -1739,7 +1738,7 @@ body.auth-page #root {
   padding: 15px 20px;
 }
 .pet-detail-name {
-  font-family: "K2D", sans-serif;
+  font-family: "Be Vietnam Pro", sans-serif;
   font-size: 1.5rem;
   font-weight: bold;
   margin: 0;
@@ -2632,193 +2631,206 @@ body.auth-page #root {
 }
 
 /* src/components/DonatePage.css */
-/* src/components/DonatePage.css */
+
+/* Container chính */
 .donate-section {
   padding: 60px 20px;
-  background-color: #f9f9f9;
+  background-color: #f8f9fa; /* Nền xám nhạt sạch sẽ */
+  font-family: "Poppins", sans-serif;
 }
+
 .donate-container {
-  max-width: 1100px;
+  max-width: 1200px;
   margin: 0 auto;
   display: flex;
-  gap: 40px;
+  gap: 50px;
+  align-items: flex-start; /* Căn hàng trên cùng */
 }
+
+/* --- CỘT TRÁI: FORM FEEDBACK --- */
 .feedback-form {
-  flex: 1;
+  flex: 1.2; /* Chiếm phần lớn hơn chút */
   background: #fff;
-  padding: 30px;
-  border-radius: 10px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
 }
+
 .feedback-form h2 {
   margin-top: 0;
+  font-size: 2rem;
+  color: #333;
+  font-weight: 800;
+  margin-bottom: 10px;
 }
+
+.feedback-form p {
+  color: #666;
+  margin-bottom: 30px;
+  line-height: 1.6;
+}
+
+/* Style cho Input/Textarea */
 .form-group {
-  margin-bottom: 20px;
+  margin-bottom: 25px;
 }
+
 .form-group label {
   display: block;
   margin-bottom: 8px;
-  font-weight: bold;
-  color: #555;
+  font-weight: 600;
+  color: #2a9d8f; /* Màu Teal */
+  font-size: 0.95rem;
 }
+
 .form-group input,
 .form-group textarea {
   width: 100%;
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
+  padding: 14px 18px;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
   font-size: 1rem;
+  font-family: inherit;
+  transition: all 0.3s ease;
+  background-color: #fafafa;
 }
+
+/* Hiệu ứng Focus màu Teal */
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #2a9d8f;
+  background-color: #fff;
+  box-shadow: 0 0 0 4px rgba(42, 157, 143, 0.1);
+}
+
+/* Nút Gửi - Gradient Cam */
 .send-button {
-  background-color: #a0ca92;
+  width: 100%;
+
+  /* --- THAY ĐỔI Ở ĐÂY --- */
+  background-color: #2a9d8f; /* Màu Xanh Teal chủ đạo */
+  /* Nếu muốn màu xanh lá cây tươi (Green) thì dùng: #4CAF50 */
+
   color: white;
   border: none;
-  padding: 15px 35px;
-  font-weight: bold;
-  font-size: 1rem;
-  border-radius: 5px;
+  padding: 16px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  border-radius: 50px;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: all 0.3s ease;
+
+  /* Bóng đổ màu xanh cho tệp */
+  box-shadow: 0 4px 15px rgba(42, 157, 143, 0.4);
+
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
+
+/* Hiệu ứng Hover (Đậm màu hơn) */
 .send-button:hover {
-  background-color: #79c65f;
+  transform: translateY(-3px);
+  background-color: #21867a; /* Màu Teal đậm hơn */
+  box-shadow: 0 8px 25px rgba(42, 157, 143, 0.5);
 }
+
+/* --- CỘT PHẢI: KÊNH DONATE --- */
 .donation-channels {
-  flex: 1;
+  flex: 0.8;
 }
+
 .donation-channels h2 {
   margin-top: 0;
+  font-size: 1.8rem;
+  color: #333;
+  margin-bottom: 25px;
 }
+
+/* Thẻ kênh Donate */
 .channel-item {
   display: flex;
   align-items: center;
   gap: 20px;
   background: #fff;
-  padding: 20px;
+  padding: 25px;
+  border-radius: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+  transition: transform 0.3s ease;
+  border: 1px solid transparent;
+}
+
+.channel-item:hover {
+  transform: translateY(-5px);
+  border-color: #2a9d8f; /* Hover hiện viền Teal */
+}
+
+.qr-code {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  border-radius: 10px;
+  border: 1px solid #eee;
+  padding: 5px;
+}
+
+.channel-info strong {
+  display: block;
+  font-size: 1.1rem;
+  color: #333;
+  margin-bottom: 5px;
+}
+
+.channel-info p {
+  margin: 0;
+  color: #666;
+  font-size: 0.95rem;
+}
+
+/* Nút Copy nhỏ */
+.copy-btn {
+  background: none;
+  border: none;
+  color: #2a9d8f;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-left: 10px;
+  text-decoration: underline;
+}
+
+.copy-btn:hover {
+  color: #f6912f;
+}
+
+/* Thông báo */
+.success-message,
+.error-message {
+  padding: 15px;
   border-radius: 10px;
   margin-bottom: 20px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+  font-weight: 600;
 }
-.channel-item i {
-  font-size: 2.5rem;
-  color: #8a7463;
-  width: 50px;
-  text-align: center;
+.success-message {
+  background: #e0f2f1;
+  color: #2a9d8f;
 }
-.channel-item p {
-  margin: 5px 0 0;
-  color: #666;
-}
-.qr-code {
-  width: 50px;
-  height: 50px;
+.error-message {
+  background: #ffebee;
+  color: #c62828;
 }
 
-/* Responsive for donate page */
+/* Responsive */
 @media (max-width: 992px) {
   .donate-container {
-    gap: 30px;
-  }
-
-  .feedback-form,
-  .donation-channels {
-    padding: 25px;
-  }
-}
-
-@media (max-width: 768px) {
-  .donate-section {
-    padding: 40px 15px;
-  }
-
-  .donate-container {
     flex-direction: column;
-    gap: 30px;
   }
-
   .feedback-form,
   .donation-channels {
-    padding: 20px;
-  }
-
-  .feedback-form h2,
-  .donation-channels h2 {
-    font-size: 1.5rem;
-  }
-
-  .channel-item {
-    padding: 15px;
-    gap: 15px;
-  }
-
-  .channel-item i {
-    font-size: 2rem;
-    width: 40px;
-  }
-
-  .qr-code {
-    width: 60px !important;
-    height: 60px !important;
-  }
-}
-
-@media (max-width: 480px) {
-  .donate-section {
-    padding: 30px 10px;
-  }
-
-  .feedback-form,
-  .donation-channels {
-    padding: 15px;
-  }
-
-  .feedback-form h2,
-  .donation-channels h2 {
-    font-size: 1.3rem;
-  }
-
-  .form-group input,
-  .form-group textarea {
-    padding: 10px;
-    font-size: 0.95rem;
-  }
-
-  .send-button {
-    padding: 12px 25px;
-    font-size: 0.95rem;
     width: 100%;
   }
-
-  .channel-item {
-    flex-direction: column;
-    text-align: center;
-    padding: 15px;
-  }
-
-  .channel-item i {
-    font-size: 2.5rem;
-    width: auto;
-  }
-
-  .qr-code {
-    width: 80px !important;
-    height: 80px !important;
-  }
-
-  .channel-item div {
-    width: 100%;
-  }
-
-  .channel-item strong {
-    font-size: 1rem;
-  }
-
-  .channel-item p {
-    font-size: 0.9rem;
-  }
 }
-
 /* src/components/Auth/AuthForm.css */
 /* frontend/src/components/Auth/AuthForm.css */
 .auth-container {
@@ -3006,13 +3018,13 @@ body.auth-page #root {
 }
 
 .step-item.active .step-number {
-  background: #1877f2;
+  background: var(--secondary);
   color: white;
-  box-shadow: 0 4px 12px rgba(24, 119, 242, 0.3);
+  box-shadow: 0 4px 12px rgba(42, 157, 143, 0.3);
 }
 
 .step-item.completed .step-number {
-  background: #10b981;
+  background: var(--secondary);
   color: white;
 }
 
@@ -3025,7 +3037,7 @@ body.auth-page #root {
 }
 
 .step-item.active .step-label {
-  color: #1877f2;
+  color: var(--secondary);
   font-weight: 600;
 }
 
@@ -3061,15 +3073,15 @@ body.auth-page #root {
 }
 
 .btn-next {
-  background: #1877f2;
+  background: var(--secondary);
   color: white;
   flex: 1;
 }
 
 .btn-next:hover {
-  background: #1568d8;
+  background: var(--secondary);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(24, 119, 242, 0.3);
+  box-shadow: 0 4px 12px rgba(42, 157, 143, 0.3);
 }
 
 .btn-next:disabled {
@@ -5703,41 +5715,329 @@ body.auth-page .header {
 /* === Profile Page Styles === */
 /* ========================================= */
 
-/* Tái sử dụng layout 2 cột của Admin */
+/* =========================================
+   1. LAYOUT CHUNG (DASHBOARD STYLE)
+   ========================================= */
+.profile-page-container {
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 0 20px;
+
+  /* Bố cục 2 cột: Sidebar bên trái, Nội dung bên phải */
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 40px;
+  font-family: "Be Vietnam Pro", sans-serif;
+  align-items: start; /* Để sidebar không bị kéo dài nếu content ngắn */
+}
+
+/* =========================================
+   2. SIDEBAR MENU (BÊN TRÁI)
+   ========================================= */
 .profile-sidebar {
-  flex: 0 0 300px !important; /* Cho cột profile rộng hơn 1 chút */
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
-  padding: 20px 30px;
-  height: fit-content;
+  background: white;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  position: sticky; /* Giữ sidebar khi cuộn trang */
+  top: 100px; /* Cách đỉnh màn hình */
 }
 
-.profile-sidebar h2 {
-  font-size: 1.8rem;
-  font-weight: bold;
+.sidebar-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 20px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  color: #666;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+/* Hover vào menu */
+.sidebar-menu-item:hover {
+  background-color: #f8f9fa;
   color: #333;
-  margin-top: 0;
-  margin-bottom: 25px;
+  transform: translateX(5px);
+}
+
+/* Trạng thái Active (Đang chọn) - Màu Teal */
+.sidebar-menu-item.active {
+  background-color: rgba(42, 157, 143, 0.1); /* Nền Teal nhạt */
+  color: #2a9d8f; /* Chữ Teal đậm */
+}
+
+.sidebar-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* =========================================
+   3. KHUNG NỘI DUNG (BÊN PHẢI)
+   ========================================= */
+.profile-content {
+  background: white;
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  min-height: 500px;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 30px;
   border-bottom: 2px solid #f0f0f0;
-  padding-bottom: 10px;
+  padding-bottom: 15px;
 }
 
-.profile-info p {
-  font-size: 1.1rem;
-  color: #333;
-  margin-bottom: 15px;
-  line-height: 1.6;
+/* =========================================
+   4. FORM EDIT PROFILE & PASSWORD
+   ========================================= */
+.profile-form-content {
+  max-width: 600px; /* Giới hạn chiều rộng form cho đẹp */
 }
-.profile-info p strong {
-  color: #8a7463;
-  width: 80px;
+
+/* Avatar Upload */
+.avatar-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.profile-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #fff;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  display: block;
+  font-weight: 600;
+  color: #555;
+  margin-bottom: 8px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: all 0.3s ease;
+  box-sizing: border-box; /* Quan trọng để không bị vỡ layout */
+}
+
+/* Focus vào ô input -> Viền Teal */
+.form-input:focus {
+  border-color: #2a9d8f;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(42, 157, 143, 0.1);
+}
+
+/* Nút Lưu (Gradient Cam) */
+.btn-save {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin-top: 30px;
+
+  background: linear-gradient(90deg, #f6912f, #f45e3d);
+  color: white;
+
+  border: none;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(244, 94, 61, 0.3);
+  transition: all 0.3s ease;
+}
+
+.btn-save:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(244, 94, 61, 0.4);
+}
+
+.btn-save:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Thông báo lỗi/thành công */
+.error-message {
+  background-color: #ffebee;
+  color: #c62828;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+}
+
+.success-message {
+  background-color: #e8f5e9;
+  color: #2e7d32;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+}
+
+/* =========================================
+   5. BẢNG BÀI ĐĂNG (MY POSTS TABLE)
+   ========================================= */
+.posts-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 10px; /* Tạo khoảng cách giữa các hàng */
+}
+
+.posts-table th {
+  text-align: left;
+  padding: 15px;
+  color: #888;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  border-bottom: 1px solid #eee;
+}
+
+.posts-table td {
+  padding: 15px;
+  vertical-align: middle;
+  background: white;
+  border-bottom: 1px solid #f9f9f9;
+}
+
+/* Ảnh trong bảng */
+.table-img {
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #eee;
+}
+
+/* Tên thú cưng */
+.table-pet-name a {
+  font-weight: 700;
+  color: #333;
+  font-size: 1rem;
+  transition: color 0.2s;
+}
+
+.table-pet-name a:hover {
+  color: #f6912f;
+}
+
+/* BADGES TRẠNG THÁI (Status) */
+.status-badge {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  display: inline-block;
+  min-width: 80px; /* Đảm bảo badge có chiều rộng tối thiểu */
+  text-align: center;
+}
+.posts-table .status-badge {
+  position: static !important; /* 'static' để nó nằm yên tại chỗ, không bay nữa */
+  transform: none; /* Bỏ các hiệu ứng dịch chuyển nếu có */
+  margin: 0 auto; /* Căn giữa */
   display: inline-block;
 }
+.status-badge.pending {
+  background-color: #fff4e5;
+  color: #f6912f; /* Màu Cam */
+}
+.status-badge.approved,
+.status-badge.available-for-adoption {
+  background-color: #e0f2f1;
+  color: #2a9d8f; /* Teal */
+}
 
-/* Style cho danh sách pet (dùng lại style của admin table) */
-.my-pets-list {
-  /* Hầu hết style đã có trong .admin-table */
+.status-badge.adopted {
+  background-color: #e8f5e9;
+  color: #2e7d32; /* Xanh lá */
+}
+
+.status-badge.rejected {
+  background-color: #ffebee;
+  color: #c62828; /* Đỏ */
+}
+
+/* Nút Sửa (Edit Action) */
+.btn-action-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 16px;
+
+  background-color: white;
+  border: 1px solid #2a9d8f;
+  color: #2a9d8f;
+
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.btn-action-edit:hover {
+  background-color: #2a9d8f;
+  color: white;
+  box-shadow: 0 4px 10px rgba(42, 157, 143, 0.2);
+}
+
+/* =========================================
+   6. RESPONSIVE (MOBILE)
+   ========================================= */
+@media screen and (max-width: 768px) {
+  .profile-page-container {
+    grid-template-columns: 1fr; /* Xếp chồng lên nhau */
+    gap: 20px;
+  }
+
+  .profile-sidebar {
+    position: static; /* Bỏ sticky trên mobile */
+    display: flex;
+    overflow-x: auto; /* Cho phép cuộn ngang menu */
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .sidebar-menu-item {
+    margin-bottom: 0;
+    white-space: nowrap; /* Không xuống dòng chữ */
+    flex-shrink: 0;
+  }
+
+  .profile-content {
+    padding: 20px;
+  }
+
+  /* Table cuộn ngang trên mobile */
+  .posts-table {
+    display: block;
+    overflow-x: auto;
+  }
 }
 
 /* ========================================= */
@@ -7315,7 +7615,7 @@ body.auth-page .header {
 
 .footer-section h3,
 .footer-section h4 {
-  font-family: "K2D", sans-serif;
+  font-family: "Be Vietnam Pro", sans-serif;
   margin-bottom: 20px;
   color: #a0ca92;
 }
@@ -7667,10 +7967,11 @@ body.auth-page .header {
 /* === Care Guides Styles === */
 /* ========================================= */
 
-/* Care Guides List Page */
+/* Container chính */
 .care-guides-section {
-  padding: 60px 20px;
-  background: #f8f9fa;
+  padding: 40px 20px;
+  background-color: #f8f9fa; /* Nền xám nhạt sạch sẽ */
+  min-height: 80vh;
 }
 
 .care-guides-container {
@@ -7678,13 +7979,19 @@ body.auth-page .header {
   margin: 0 auto;
 }
 
+/* 1. Phần Giới thiệu (Header) */
 .care-guides-intro {
   text-align: center;
-  margin-bottom: 40px;
+  margin-bottom: 50px;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .care-guides-intro h2 {
+  font-family: "Poppins", sans-serif;
   font-size: 2.5rem;
+  font-weight: 800;
   color: #333;
   margin-bottom: 15px;
 }
@@ -7692,152 +7999,213 @@ body.auth-page .header {
 .care-guides-intro p {
   font-size: 1.1rem;
   color: #666;
-  max-width: 700px;
-  margin: 0 auto;
+  line-height: 1.6;
 }
 
+/* 2. Bộ lọc (Filters) */
 .care-guides-filters {
   display: flex;
-  gap: 20px;
   justify-content: center;
+  gap: 30px;
   margin-bottom: 40px;
   flex-wrap: wrap;
 }
 
-.care-guides-filters .filter-group {
+.filter-group {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 }
 
-.care-guides-filters label {
-  font-weight: 600;
-  color: #555;
+.filter-group label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #2a9d8f; /* Màu Teal */
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
-.care-guides-filters select {
-  padding: 10px 15px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
+.filter-select {
+  padding: 12px 20px;
   font-size: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background-color: white;
+  min-width: 200px;
   cursor: pointer;
-  background: white;
+  outline: none;
+  transition: all 0.3s ease;
+  font-family: inherit;
+  color: #333;
+
+  /* Tạo mũi tên custom (tuỳ trình duyệt, có thể bỏ qua nếu muốn đơn giản) */
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%232A9D8F%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7em top 50%;
+  background-size: 0.65em auto;
 }
 
-.no-guides {
-  text-align: center;
-  padding: 60px 20px;
-  color: #999;
-  font-size: 1.1rem;
+.filter-select:focus {
+  border-color: #2a9d8f;
+  box-shadow: 0 0 0 3px rgba(42, 157, 143, 0.1);
 }
 
+/* 3. Lưới bài viết (Grid) */
 .care-guides-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 30px;
 }
 
+/* 4. Thẻ bài viết (Card) */
 .care-guide-card {
   background: white;
-  border-radius: 10px;
+  border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-  transition: transform 0.3s, box-shadow 0.3s;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
   text-decoration: none;
   color: inherit;
+  transition: all 0.3s ease;
   display: flex;
   flex-direction: column;
+  height: 100%;
+  border: 1px solid transparent;
 }
 
 .care-guide-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(42, 157, 143, 0.15);
+  border-color: rgba(42, 157, 143, 0.3);
 }
 
+/* Phần Ảnh */
 .guide-card-image {
   position: relative;
   width: 100%;
-  height: 200px;
+  padding-top: 60%; /* Tỉ lệ 16:9 hoặc 3:2 */
   overflow: hidden;
 }
 
 .guide-card-image img {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.5s ease;
 }
 
+.care-guide-card:hover .guide-card-image img {
+  transform: scale(1.05); /* Phóng to ảnh nhẹ khi hover */
+}
+
+/* Badge Danh mục (Health, Nutrition...) */
 .guide-category-badge {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  background: rgba(255, 255, 255, 0.95);
-  padding: 5px 12px;
-  border-radius: 20px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #ff6b35;
-  text-transform: capitalize;
+  top: 15px;
+  right: 15px;
+  background-color: white;
+  color: #f6912f; /* Chữ Cam */
+  padding: 6px 14px;
+  border-radius: 50px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  z-index: 2;
 }
 
+/* Phần Nội dung */
 .guide-card-content {
-  padding: 20px;
+  padding: 25px;
   display: flex;
   flex-direction: column;
   flex: 1;
 }
 
 .guide-meta {
-  display: flex;
-  align-items: center;
-  gap: 5px;
+  font-size: 0.85rem;
+  color: #888;
   margin-bottom: 10px;
-  font-size: 0.9rem;
-  color: #666;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.5px;
 }
 
 .guide-species {
-  font-weight: 600;
-  color: #ff6b35;
+  color: #2a9d8f; /* Loài (Dog/Cat) màu Teal */
 }
 
-.guide-breed {
-  color: #999;
-}
-
-.guide-card-content h3 {
-  font-size: 1.3rem;
-  margin-bottom: 10px;
+.care-guide-card h3 {
+  font-size: 1.4rem;
+  font-weight: 700;
   color: #333;
+  margin: 0 0 12px 0;
   line-height: 1.4;
+
+  /* Cắt dòng nếu tiêu đề quá dài (2 dòng) */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.guide-card-content p {
+.care-guide-card:hover h3 {
+  color: #f6912f; /* Hover tiêu đề đổi màu Cam */
+}
+
+.care-guide-card p {
+  font-size: 1rem;
   color: #666;
   line-height: 1.6;
-  flex: 1;
-  margin-bottom: 15px;
+  margin-bottom: 20px;
+
+  /* Cắt dòng mô tả (3 dòng) */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
+/* Footer của Card */
 .guide-card-footer {
+  margin-top: auto; /* Đẩy xuống đáy */
   display: flex;
   justify-content: space-between;
   align-items: center;
+  border-top: 1px solid #f0f0f0;
   padding-top: 15px;
-  border-top: 1px solid #eee;
+  font-size: 0.9rem;
 }
 
 .guide-views {
-  font-size: 0.9rem;
-  color: #999;
   display: flex;
   align-items: center;
   gap: 5px;
+  color: #999;
 }
 
 .guide-read-more {
-  font-weight: 600;
-  color: #ff6b35;
+  color: #2a9d8f;
+  font-weight: 700;
+  transition: all 0.3s;
+}
+
+.care-guide-card:hover .guide-read-more {
+  color: #f6912f;
+  transform: translateX(5px); /* Mũi tên dịch chuyển */
+}
+
+/* Thông báo không tìm thấy */
+.no-guides {
+  text-align: center;
+  font-size: 1.2rem;
+  color: #888;
+  padding: 50px;
+  width: 100%;
 }
 
 /* Care Guide Detail Page */
@@ -8183,20 +8551,24 @@ body.auth-page .header {
 }
 
 .btn-ask {
-  background: linear-gradient(135deg, #1877f2 0%, #4c9aff 100%);
+  background: linear-gradient(
+    135deg,
+    var(--secondary) 0%,
+    var(--secondary) 100%
+  );
   color: white;
   padding: 12px 30px;
   border-radius: 30px;
   text-decoration: none;
-  box-shadow: 0 4px 15px rgba(24, 119, 242, 0.4);
+  box-shadow: 0 6px 16px rgba(42, 157, 143, 0.4);
   font-weight: 600;
   transition: transform 0.3s ease;
 }
 
 .btn-ask:hover {
   transform: translateY(-2px);
-  background-color: #166fe5;
-  box-shadow: 0 6px 16px rgba(24, 119, 242, 0.4);
+  background-color: var(--secondary);
+  box-shadow: 0 6px 16px rgba(42, 157, 143, 0.4);
 }
 
 .qa-filters {
@@ -8217,15 +8589,26 @@ body.auth-page .header {
 }
 
 .qa-filters button.active {
-  background: linear-gradient(135deg, #1877f2 0%, #4c9aff 100%);
+  background: linear-gradient(
+    135deg,
+    var(--secondary) 0%,
+    var(--secondary) 100%
+  );
   color: white;
-  border-color: #4c9aff;
+  border-color: var(--secondary);
 }
 
 .qa-filters button:hover {
-  border-color: #4c9aff;
+  border-color: var(--secondary);
   color: white;
-  background: linear-gradient(135deg, #1877f2 0%, #4c9aff 100%);
+  background: linear-gradient(
+    135deg,
+    var(--secondary) 0%,
+    var(--secondary) 100%
+  );
+  transform: translateY(-2px);
+  background-color: var(--secondary);
+  box-shadow: 0 6px 16px rgba(42, 157, 143, 0.4);
 }
 
 .qa-list {
@@ -8375,7 +8758,11 @@ body.auth-page .header {
 }
 
 .btn-answer {
-  background: linear-gradient(135deg, #1877f2 0%, #4c9aff 100%);
+  background: linear-gradient(
+    135deg,
+    var(--secondary) 0%,
+    var(--secondary) 100%
+  );
   color: white;
   border-color: #4c9aff;
   padding: 8px 24px;
@@ -8383,15 +8770,259 @@ body.auth-page .header {
   text-decoration: none;
   font-weight: 600;
   font-size: 0.9rem;
-  transition: background 0.3s ease;
   border: none;
-  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(42, 157, 143, 0.4);
+  transition: transform 0.3s ease;
 }
 
 .btn-answer:hover {
   transform: translateY(-2px);
   background-color: #166fe5;
-  box-shadow: 0 6px 16px rgba(24, 119, 242, 0.4);
+  box-shadow: 0 6px 16px rgba(42, 157, 143, 0.4);
+}
+
+/* =========================================
+   1. CẤU TRÚC TRANG (LAYOUT)
+   ========================================= */
+.ask-page-wrapper {
+  background-color: #f8f9fa; /* Nền xám nhạt hiện đại */
+  min-height: 100vh;
+  padding: 40px 20px;
+  font-family: "Poppins", sans-serif;
+}
+
+.ask-container {
+  max-width: 1000px; /* Giới hạn chiều rộng để dễ đọc */
+  margin: 0 auto;
+}
+
+/* Layout 2 cột: Form bên trái - Tips bên phải */
+.ask-content-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 30px;
+  align-items: start;
+}
+
+/* =========================================
+   2. HEADER & NÚT BACK
+   ========================================= */
+.ask-header {
+  margin-bottom: 20px;
+}
+
+.btn-back-link {
+  background: none;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #666;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: color 0.3s;
+  padding: 0;
+}
+
+.btn-back-link:hover {
+  color: #2a9d8f; /* Hover màu Teal */
+}
+
+/* =========================================
+   3. FORM NHẬP LIỆU (CARD TRẮNG)
+   ========================================= */
+.ask-form-card {
+  background: white;
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); /* Bóng mờ nhẹ */
+}
+
+.ask-title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #333;
+  margin: 0 0 10px 0;
+}
+
+.ask-subtitle {
+  color: #888;
+  margin-bottom: 30px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* Form Group (Bao quanh label & input) */
+.form-group {
+  margin-bottom: 25px;
+}
+
+.form-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 10px;
+  font-size: 0.95rem;
+}
+
+/* Dấu sao bắt buộc */
+.required {
+  color: #f45e3d; /* Màu Cam đỏ */
+}
+
+/* =========================================
+   4. INPUTS & TEXTAREA (STYLE CHUNG)
+   ========================================= */
+.modern-input,
+.modern-textarea {
+  width: 100%;
+  padding: 14px 18px;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: all 0.3s ease;
+  background-color: #fafafa;
+  box-sizing: border-box; /* Quan trọng để không bị vỡ khung */
+}
+
+/* Hiệu ứng Focus: Viền Teal */
+.modern-input:focus,
+.modern-textarea:focus {
+  outline: none;
+  border-color: #2a9d8f;
+  background-color: #fff;
+  box-shadow: 0 0 0 4px rgba(42, 157, 143, 0.1); /* Glow nhẹ màu Teal */
+}
+
+.modern-textarea {
+  resize: vertical; /* Cho phép kéo giãn chiều dọc */
+  min-height: 150px;
+}
+
+/* =========================================
+   5. TAGS SELECTION (CHIPS)
+   ========================================= */
+.tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tag-chip {
+  padding: 8px 16px;
+  border-radius: 50px;
+  border: 1px solid #ddd;
+  background: white;
+  color: #666;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: capitalize;
+  font-size: 0.9rem;
+}
+
+.tag-chip:hover {
+  border-color: #2a9d8f;
+  color: #2a9d8f;
+}
+
+/* Trạng thái đã chọn (Active) - Màu Teal */
+.tag-chip.active {
+  background-color: #2a9d8f;
+  color: white;
+  border-color: #2a9d8f;
+  box-shadow: 0 4px 10px rgba(42, 157, 143, 0.3);
+}
+
+/* =========================================
+   6. NÚT SUBMIT (GRADIENT CAM)
+   ========================================= */
+.btn-submit-question {
+  width: 100%;
+  padding: 16px;
+  margin-top: 10px;
+
+  /* Gradient Cam thương hiệu */
+  background: linear-gradient(90deg, #f6912f, #f45e3d);
+  color: white;
+
+  border: none;
+  border-radius: 50px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+
+  box-shadow: 0 4px 15px rgba(244, 94, 61, 0.3);
+  transition: all 0.3s ease;
+}
+
+.btn-submit-question:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(244, 94, 61, 0.4);
+}
+
+.btn-submit-question:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================
+   7. SIDEBAR TIPS (BÊN PHẢI)
+   ========================================= */
+.ask-sidebar .tips-card {
+  background: #e0f2f1; /* Nền Teal rất nhạt */
+  padding: 25px;
+  border-radius: 20px;
+  border: 1px solid rgba(42, 157, 143, 0.2);
+}
+
+.tips-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 0;
+  color: #2a9d8f; /* Chữ Teal đậm */
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.tips-card ul {
+  padding-left: 20px;
+  margin: 15px 0 0 0;
+  color: #555;
+}
+
+.tips-card li {
+  margin-bottom: 10px;
+  line-height: 1.5;
+  font-size: 0.95rem;
+}
+
+/* =========================================
+   8. RESPONSIVE (MOBILE)
+   ========================================= */
+@media (max-width: 768px) {
+  .ask-content-layout {
+    grid-template-columns: 1fr; /* Chuyển thành 1 cột */
+    gap: 20px;
+  }
+
+  .ask-form-card {
+    padding: 25px; /* Giảm padding trên mobile */
+  }
+
+  .btn-submit-question {
+    font-size: 1rem;
+  }
 }
 
 /* Answer Form Styles */
@@ -8438,7 +9069,7 @@ body.auth-page .header {
 }
 
 .btn-submit-answer {
-  background: #333;
+  background: var(--secondary);
   color: white;
   padding: 10px 28px;
   border-radius: 4px;
@@ -8446,16 +9077,18 @@ body.auth-page .header {
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: background 0.3s ease;
+  transition: transform 0.3s ease;
 }
 
 .btn-submit-answer:hover:not(:disabled) {
-  background: #555;
+  transform: translateY(-2px);
+  background-color: var(--secondary);
+  box-shadow: 0 6px 16px rgba(42, 157, 143, 0.4);
 }
 
 .btn-submit-answer:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  transform: translateY(-2px);
+  background-color: gray;
 }
 
 .qa-stats-sidebar {
@@ -8573,9 +9206,9 @@ body.auth-page .header {
 
 .qa-pagination button {
   padding: 10px 20px;
-  border: 2px solid #667eea;
+  border: 2px solid var(--secondary);
   background: white;
-  color: #667eea;
+  color: var(--secondary);
   border-radius: 8px;
   cursor: pointer;
   font-weight: 600;
@@ -8583,7 +9216,7 @@ body.auth-page .header {
 }
 
 .qa-pagination button:hover:not(:disabled) {
-  background: #667eea;
+  background: var(--secondary);
   color: white;
 }
 
@@ -8790,7 +9423,7 @@ body.auth-page .header {
 }
 
 .btn-answer-question {
-  background: #333;
+  background: var(--secondary);
   color: white;
   border: none;
   padding: 10px 28px;
@@ -8798,7 +9431,7 @@ body.auth-page .header {
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: background 0.3s ease;
+  transition: transform 0.3s ease;
 }
 
 .btn-answer-question:hover {
@@ -8807,7 +9440,7 @@ body.auth-page .header {
 
 .btn-upvote {
   background: transparent;
-  color: #4caf50;
+  color: var(--secondary);
   border: none;
   padding: 10px 15px;
   border-radius: 25px;
@@ -8870,8 +9503,8 @@ body.auth-page .header {
   top: 10px;
   right: 10px;
   background: transparent;
-  color: #4caf50;
-  border: 2px solid #4caf50;
+  color: var(--secondary);
+  border: 2px solid var(--secondary);
   padding: 4px 12px;
   border-radius: 4px;
   font-size: 0.75rem;
@@ -8974,13 +9607,13 @@ body.auth-page .header {
 }
 
 .upvote-btn {
-  color: #4caf50;
-  border-color: #4caf50;
+  color: var(--secondary);
+  border-color: var(--secondary);
 }
 
 .upvote-btn:hover {
   background: #f1f8f4;
-  color: #45a049;
+  color: var(--secondary);
 }
 
 .share-btn:hover {

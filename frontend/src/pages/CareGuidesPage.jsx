@@ -1,7 +1,7 @@
 // frontend/src/pages/CareGuidesPage.jsx
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { useTranslation, Trans } from "react-i18next";
 import DetailBanner from "../components/DetailBanner";
 import ScrollAnimation from "../components/ScrollAnimation";
 import { Eye } from "lucide-react";
@@ -94,10 +94,6 @@ const CareGuidesPage = () => {
     return url.startsWith("http") ? url : `http://localhost:5000${url}`;
   };
 
-  if (loading) {
-    return <div className="loading-container">Loading care guides...</div>;
-  }
-
   return (
     <>
       <DetailBanner
@@ -110,9 +106,10 @@ const CareGuidesPage = () => {
           <div className="care-guides-container">
             <div className="care-guides-intro">
               <h2>
-                {t("careGuides.subtitle", {
-                  defaultValue: "Everything You Need to Know About Pet Care",
-                })}
+                {/* Dùng Trans để hiểu thẻ <br /> */}
+                <Trans i18nKey="careGuides.subtitle">
+                  Everything You Need <br /> to Know About Pet Care
+                </Trans>
               </h2>
               <p>
                 {t("careGuides.description", {

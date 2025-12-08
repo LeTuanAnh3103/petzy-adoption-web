@@ -1,12 +1,13 @@
-// frontend/src/pages/ProfilePage.jsx
 import React, { useState, useEffect, useContext } from "react";
 import { AuthContext } from "../context/AuthContext.jsx";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import DetailBanner from "../components/DetailBanner.jsx";
+import { User, Lock, FileText, Camera, Edit3 } from "lucide-react"; // Import Icon
+
 // Hàm trợ giúp lấy URL ảnh
 const getImageUrl = (url) => {
-  if (!url) return "";
+  if (!url) return "https://via.placeholder.com/150"; // Ảnh mặc định nếu chưa có avatar
   return url.startsWith("http") ? url : `http://localhost:5000${url}`;
 };
 
@@ -24,7 +25,7 @@ const EditProfile = ({ user, onProfileUpdate }) => {
     const file = e.target.files[0];
     if (file) {
       setAvatarFile(file);
-      setPreview(URL.createObjectURL(file)); // Tạo link xem trước ảnh
+      setPreview(URL.createObjectURL(file));
     }
   };
 
@@ -32,13 +33,13 @@ const EditProfile = ({ user, onProfileUpdate }) => {
     e.preventDefault();
     setError("");
     setSuccess("");
-    setLoading(true); // Show loading during upload
+    setLoading(true);
     const token = localStorage.getItem("token");
 
     const formData = new FormData();
     formData.append("name", name);
     if (avatarFile) {
-      formData.append("avatar", avatarFile); // 'avatar' phải khớp với middleware (upload.single('avatar'))
+      formData.append("avatar", avatarFile);
     }
 
     try {
@@ -53,64 +54,92 @@ const EditProfile = ({ user, onProfileUpdate }) => {
       setSuccess(
         t("profile.updateSuccess", { defaultValue: "Cập nhật thành công!" })
       );
-      onProfileUpdate(data); // Cập nhật lại user trong AuthContext
-      setAvatarFile(null); // Xóa file đã chọn
-      setPreview(null); // Xóa preview
+      onProfileUpdate(data);
+      setAvatarFile(null);
+      setPreview(null);
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoading(false); // Stop loading
+      setLoading(false);
     }
   };
-  const bannerBreadcrumbs = [
-    { name: "Home", link: "/" },
-    { name: "My Profile", link: "/profile" },
-  ];
+
   return (
-    <form onSubmit={handleSubmit} className="profile-form">
-      {/* Loading overlay */}
-      {loading && (
-        <div className="loading-overlay">
-          <div className="loading-spinner">
-            <div className="spinner"></div>
-            <p>⏳ Đang update avatar...</p>
-          </div>
-        </div>
-      )}
-      <h3>{t("profile.editProfile", { defaultValue: "Sửa Hồ sơ" })}</h3>
+    <form onSubmit={handleSubmit} className="profile-form-content">
+      <h3 className="section-title">
+        {t("profile.editProfile", { defaultValue: "Sửa Hồ sơ" })}
+      </h3>
+
       {error && <div className="error-message">{error}</div>}
       {success && <div className="success-message">{success}</div>}
 
-      <div className="form-group avatar-group">
-        <label>{t("profile.avatar", { defaultValue: "Ảnh đại diện" })}</label>
-        <img
-          src={preview || getImageUrl(user.avatarUrl)}
-          alt="Avatar"
-          className="profile-avatar-preview"
+      {/* Avatar Section */}
+      <div className="avatar-section">
+        <div style={{ position: "relative" }}>
+          <img
+            src={preview || getImageUrl(user.avatarUrl)}
+            alt="Avatar"
+            className="profile-avatar"
+          />
+          <label
+            htmlFor="avatar-upload"
+            style={{
+              position: "absolute",
+              bottom: "0",
+              right: "0",
+              background: "#2A9D8F",
+              color: "white",
+              padding: "8px",
+              borderRadius: "50%",
+              cursor: "pointer",
+              border: "3px solid white",
+            }}
+          >
+            <Camera size={18} />
+          </label>
+        </div>
+        <input
+          type="file"
+          id="avatar-upload"
+          accept="image/*"
+          onChange={handleAvatarChange}
+          style={{ display: "none" }}
         />
-        <input type="file" accept="image/*" onChange={handleAvatarChange} />
+        <p style={{ marginTop: "10px", color: "#888", fontSize: "0.9rem" }}>
+          {t("profile.changeAvatar", {
+            defaultValue: "Click icon to change avatar",
+          })}
+        </p>
       </div>
 
       <div className="form-group">
-        <label htmlFor="name">
-          {t("profile.name", { defaultValue: "Tên" })}
+        <label className="form-label">
+          {t("profile.name", { defaultValue: "Tên hiển thị" })}
         </label>
         <input
           type="text"
-          id="name"
+          className="form-input"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
       </div>
+
       <div className="form-group">
-        <label htmlFor="email">
+        <label className="form-label">
           {t("profile.email", { defaultValue: "Email" })}
         </label>
-        <input type="email" id="email" value={user.email} disabled />
+        <input
+          type="email"
+          className="form-input"
+          value={user.email}
+          disabled
+          style={{ background: "#f9f9f9", cursor: "not-allowed" }}
+        />
       </div>
-      <button type="submit" className="submit-button" disabled={loading}>
+
+      <button type="submit" className="btn-save" disabled={loading}>
         {loading
-          ? "⏳ Đang upload..."
+          ? "Wait a moment..."
           : t("profile.save", { defaultValue: "Lưu thay đổi" })}
       </button>
     </form>
@@ -178,17 +207,20 @@ const ChangePassword = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="profile-form">
-      <h3>{t("profile.changePassTitle", { defaultValue: "Đổi Mật khẩu" })}</h3>
+    <form onSubmit={handleSubmit}>
+      <h3 className="section-title">
+        {t("profile.changePassTitle", { defaultValue: "Đổi Mật khẩu" })}
+      </h3>
       {error && <div className="error-message">{error}</div>}
       {success && <div className="success-message">{success}</div>}
+
       <div className="form-group">
-        <label htmlFor="oldPassword">
+        <label className="form-label">
           {t("profile.oldPass", { defaultValue: "Mật khẩu cũ" })}
         </label>
         <input
           type="password"
-          id="oldPassword"
+          className="form-input"
           name="oldPassword"
           value={passwords.oldPassword}
           onChange={handleChange}
@@ -196,12 +228,12 @@ const ChangePassword = () => {
         />
       </div>
       <div className="form-group">
-        <label htmlFor="newPassword">
+        <label className="form-label">
           {t("profile.newPass", { defaultValue: "Mật khẩu mới" })}
         </label>
         <input
           type="password"
-          id="newPassword"
+          className="form-input"
           name="newPassword"
           value={passwords.newPassword}
           onChange={handleChange}
@@ -209,19 +241,20 @@ const ChangePassword = () => {
         />
       </div>
       <div className="form-group">
-        <label htmlFor="confirmPassword">
+        <label className="form-label">
           {t("profile.confirmPass", { defaultValue: "Xác nhận mật khẩu mới" })}
         </label>
         <input
           type="password"
-          id="confirmPassword"
+          className="form-input"
           name="confirmPassword"
           value={passwords.confirmPassword}
           onChange={handleChange}
           required
         />
       </div>
-      <button type="submit" className="submit-button">
+
+      <button type="submit" className="btn-save">
         {t("profile.updatePass", { defaultValue: "Cập nhật Mật khẩu" })}
       </button>
     </form>
@@ -262,7 +295,10 @@ const MyPosts = ({ userId }) => {
 
   return (
     <div>
-      <h3>{t("profile.myPosts", { defaultValue: "My Pet Posts" })}</h3>
+      <h3 className="section-title">
+        {t("profile.myPosts", { defaultValue: "My Pet Posts" })}
+      </h3>
+
       {!myPets.length ? (
         <p>
           {t("profile.noPosts", {
@@ -270,7 +306,7 @@ const MyPosts = ({ userId }) => {
           })}
         </p>
       ) : (
-        <table className="admin-table">
+        <table className="posts-table">
           <thead>
             <tr>
               <th>{t("profile.image", { defaultValue: "Image" })}</th>
@@ -286,24 +322,31 @@ const MyPosts = ({ userId }) => {
                   <img
                     src={getImageUrl(pet.image_url)}
                     alt={pet.name}
-                    width="100"
+                    className="table-img"
                   />
                 </td>
-                <td>
-                  <Link to={`/pet/${pet._id}`} target="_blank">
+                <td className="table-pet-name">
+                  <Link
+                    to={`/pet/${pet._id}`}
+                    target="_blank"
+                    style={{ color: "inherit", textDecoration: "none" }}
+                  >
                     {pet.name}
                   </Link>
                 </td>
                 <td>
                   <span
-                    className={`status-badge status-${pet.status?.toLowerCase()}`}
+                    className={`status-badge ${pet.status
+                      ?.toLowerCase()
+                      .replace(/\s/g, "-")}`}
                   >
-                    {pet.status}
+                    {pet.status || "Unknown"}
                   </span>
                 </td>
                 <td>
-                  <Link to={`/edit-pet/${pet._id}`} className="btn-edit">
-                    {t("profile.edit", { defaultValue: "Edit" })}
+                  <Link to={`/edit-pet/${pet._id}`} className="btn-action-edit">
+                    {t("profile.edit", { defaultValue: "Edit" })}{" "}
+                    <Edit3 size={12} style={{ marginLeft: 4 }} />
                   </Link>
                 </td>
               </tr>
@@ -315,47 +358,72 @@ const MyPosts = ({ userId }) => {
   );
 };
 
-// === COMPONENT CHA ===
+// === COMPONENT CHA: PROFILE PAGE ===
 const ProfilePage = () => {
   const { t } = useTranslation();
   const { user, updateUserData } = useContext(AuthContext);
   const [activeTab, setActiveTab] = useState("profile");
 
   if (!user) {
-    return <p>Loading user data...</p>;
+    return (
+      <div style={{ textAlign: "center", padding: "50px" }}>
+        Loading user data...
+      </div>
+    );
   }
 
   return (
-    <div className="profile-page-container">
-      <div className="profile-nav">
-        <button
-          onClick={() => setActiveTab("profile")}
-          className={activeTab === "profile" ? "active" : ""}
-        >
-          {t("profile.editProfile", { defaultValue: "Sửa Hồ sơ" })}
-        </button>
-        <button
-          onClick={() => setActiveTab("posts")}
-          className={activeTab === "posts" ? "active" : ""}
-        >
-          {t("profile.myPosts", { defaultValue: "Bài đăng" })}
-        </button>
-        <button
-          onClick={() => setActiveTab("settings")}
-          className={activeTab === "settings" ? "active" : ""}
-        >
-          {t("profile.settings", { defaultValue: "Đổi mật khẩu" })}
-        </button>
-      </div>
+    <>
+      <div className="profile-page-container">
+        {/* --- SIDEBAR MENU --- */}
+        <div className="profile-sidebar">
+          <div
+            className={`sidebar-menu-item ${
+              activeTab === "profile" ? "active" : ""
+            }`}
+            onClick={() => setActiveTab("profile")}
+          >
+            <User className="sidebar-icon" />
+            <span>
+              {t("profile.editProfile", { defaultValue: "Sửa Hồ sơ" })}
+            </span>
+          </div>
 
-      <div className="profile-content">
-        {activeTab === "profile" && (
-          <EditProfile user={user} onProfileUpdate={updateUserData} />
-        )}
-        {activeTab === "posts" && <MyPosts userId={user._id} />}
-        {activeTab === "settings" && <ChangePassword />}
+          <div
+            className={`sidebar-menu-item ${
+              activeTab === "posts" ? "active" : ""
+            }`}
+            onClick={() => setActiveTab("posts")}
+          >
+            <FileText className="sidebar-icon" />
+            <span>
+              {t("profile.myPosts", { defaultValue: "Bài đăng của tôi" })}
+            </span>
+          </div>
+
+          <div
+            className={`sidebar-menu-item ${
+              activeTab === "settings" ? "active" : ""
+            }`}
+            onClick={() => setActiveTab("settings")}
+          >
+            <Lock className="sidebar-icon" />
+            <span>
+              {t("profile.settings", { defaultValue: "Đổi mật khẩu" })}
+            </span>
+          </div>
+        </div>
+
+        {/* --- CONTENT AREA --- */}
+        <div className="profile-content">
+          {activeTab === "profile" && (
+            <EditProfile user={user} onProfileUpdate={updateUserData} />
+          )}
+          {activeTab === "posts" && <MyPosts userId={user._id} />}
+          {activeTab === "settings" && <ChangePassword />}
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 
