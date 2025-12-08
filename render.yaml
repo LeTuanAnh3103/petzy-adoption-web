@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: petzy-backend
+    env: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "5000"
+      - key: MONGO_URI
+        value: "<set-your-mongodb-uri>"
+      - key: JWT_SECRET
+        value: "<set-strong-secret>"
+      - key: CLOUDINARY_URL
+        value: "<cloudinary-connection-string-if-used>"
+      - key: EMAIL_USER
+        value: "<smtp-username>"
+      - key: EMAIL_PASS
+        value: "<smtp-password>"
+      - key: FRONTEND_URL
+        value: "https://<your-frontend-service>.onrender.com"
+
+  - type: web
+    name: petzy-frontend
+    env: docker
+    plan: free
+    dockerfilePath: ./frontend/Dockerfile
+    autoDeploy: true
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: "https://<your-backend-service>.onrender.com"
