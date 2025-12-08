@@ -3,7 +3,7 @@ services:
     name: petzy-backend
     env: docker
     plan: free
-    dockerfilePath: ./Dockerfile
+    dockerfilePath: ./backend/Dockerfile
     autoDeploy: true
     envVars:
       - key: NODE_ENV
