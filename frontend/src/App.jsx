@@ -46,8 +46,6 @@ import AdminReports from "./pages/AdminReports";
 import AdminProfile from "./pages/AdminProfile";
 import "./App.css";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
-
 function App() {
   const [pets, setPets] = useState([]);
   const [loadingPets, setLoadingPets] = useState(true);
@@ -62,7 +60,7 @@ function App() {
     const fetchPets = async () => {
       try {
         await new Promise((resolve) => setTimeout(resolve, 500));
-        const response = await fetch(`${API_BASE}/api/pets`);
+        const response = await fetch("http://localhost:5000/api/pets");
         const data = await response.json();
         setPets(data);
       } catch (error) {
@@ -93,7 +91,8 @@ function App() {
     ) {
       const token = localStorage.getItem("token");
       try {
-        const response = await fetch(`${API_BASE}/api/admin/pets/${petId}`,
+        const response = await fetch(
+          `http://localhost:5000/api/admin/pets/${petId}`,
           {
             method: "DELETE",
             headers: { "x-auth-token": token },
