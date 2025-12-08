@@ -44,6 +44,14 @@ app.use(passport.initialize());
 require('./config/passport')(passport);
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+// Healthcheck for Render/containers
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'ok' });
+});
+app.head('/health', (req, res) => {
+    res.status(200).end();
+});
+
 // Routes API
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/pets', require('./routes/pets'));
