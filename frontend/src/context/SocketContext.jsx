@@ -3,6 +3,8 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import io from "socket.io-client";
 import { AuthContext } from "./AuthContext.jsx";
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+
 // 1. Tạo và export Context
 export const SocketContext = createContext();
 
@@ -13,7 +15,7 @@ export const SocketProvider = ({ children }) => {
 
   useEffect(() => {
     if (user && user._id) {
-      const newSocket = io("http://localhost:5000");
+      const newSocket = io(API_BASE);
       setSocket(newSocket);
       newSocket.emit("join_room", user._id);
 

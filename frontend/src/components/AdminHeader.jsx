@@ -12,6 +12,8 @@ import {
 import { AuthContext } from "../context/AuthContext";
 import { io } from "socket.io-client";
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+
 const AdminHeader = ({ onToggleSidebar }) => {
   const { user, logout } = useContext(AuthContext);
   const [open, setOpen] = useState(false);
@@ -30,7 +32,7 @@ const AdminHeader = ({ onToggleSidebar }) => {
   // Setup Socket.IO for real-time notifications
   useEffect(() => {
     if (user?.role === "admin") {
-      socketRef.current = io("http://localhost:5000");
+      socketRef.current = io(API_BASE);
 
       socketRef.current.on("connect", () => {
         console.log("[Socket.IO] Connected to server");
@@ -57,7 +59,7 @@ const AdminHeader = ({ onToggleSidebar }) => {
     const lastViewed = localStorage.getItem("notificationLastViewed");
     try {
       const response = await fetch(
-        "http://localhost:5000/api/admin/notification-count" +
+        `${API_BASE}/api/admin/notification-count` +
           (lastViewed ? `?since=${lastViewed}` : ""),
         {
           headers: { "x-auth-token": token },
