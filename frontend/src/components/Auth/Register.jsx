@@ -3,9 +3,9 @@ import React, { useState, useContext, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import { Eye, EyeOff } from "lucide-react";
-// Import file CSS đã tạo ở bước trước để dùng chung style
-import "./Login.css";
-
+import heroBg from "../../assets/BG.png";
+import corgi from "../../assets/corgi.jpg";
+import golden from "../../assets/golden-retriever.jpg";
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
 const Register = () => {
@@ -21,12 +21,7 @@ const Register = () => {
 
   // Background Slider logic (Giữ nguyên logic cũ nhưng đổi cấu trúc hiển thị)
   const [currentSlide, setCurrentSlide] = useState(0);
-  const heroImages = [
-    "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1517423440428-a5a00ad493e8?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1508672019048-805c876b67e2?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1400&q=80",
-  ];
+  const heroImages = [heroBg, corgi, golden];
 
   useEffect(() => {
     const timer = setInterval(() => {

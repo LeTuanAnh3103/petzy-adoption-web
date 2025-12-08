@@ -1,11 +1,15 @@
 // src/components/Hero.jsx
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 // 1. IMPORT HÌNH NỀN TẠI ĐÂY
 import heroBg from "../assets/BG.png";
-import { HeartPulse } from "lucide-react";
+import corgi from "../assets/corgi.jpg";
+import corgi2 from "../assets/corgi2.jpg";
+import golden from "../assets/golden-retriever.jpg";
+import { HeartPulse, ChevronLeft, ChevronRight } from "lucide-react";
+
 const Hero = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -14,6 +18,33 @@ const Hero = () => {
     breed: "",
     location: "",
   });
+
+  // State cho album background
+  const backgrounds = [heroBg, corgi2, golden];
+  const [currentBgIndex, setCurrentBgIndex] = useState(0);
+
+  // Auto-slide sau 3s
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentBgIndex((prev) =>
+        prev === backgrounds.length - 1 ? 0 : prev + 1
+      );
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [backgrounds.length]);
+
+  const handlePrevBg = () => {
+    setCurrentBgIndex((prev) =>
+      prev === 0 ? backgrounds.length - 1 : prev - 1
+    );
+  };
+
+  const handleNextBg = () => {
+    setCurrentBgIndex((prev) =>
+      prev === backgrounds.length - 1 ? 0 : prev + 1
+    );
+  };
 
   const heroRef = useRef(null);
 
@@ -32,12 +63,31 @@ const Hero = () => {
       ref={heroRef}
       // 2. THÊM STYLE ĐỂ HIỂN THỊ BACKGROUND
       style={{
-        backgroundImage: `url(${heroBg})`,
+        backgroundImage: `url(${backgrounds[currentBgIndex]})`,
         backgroundSize: "cover", // Đảm bảo ảnh phủ kín khung hình
         backgroundPosition: "center", // Căn giữa ảnh
         backgroundRepeat: "no-repeat", // Không lặp lại ảnh
+        transition: "background-image 0.5s ease-in-out",
       }}
     >
+      {/* Nút điều hướng album */}
+      <button className="bg-nav-btn bg-nav-prev" onClick={handlePrevBg}>
+        <ChevronLeft size={24} />
+      </button>
+      <button className="bg-nav-btn bg-nav-next" onClick={handleNextBg}>
+        <ChevronRight size={24} />
+      </button>
+
+      {/* Indicator dots */}
+      <div className="bg-indicators">
+        {backgrounds.map((_, index) => (
+          <button
+            key={index}
+            className={`bg-dot ${index === currentBgIndex ? "active" : ""}`}
+            onClick={() => setCurrentBgIndex(index)}
+          />
+        ))}
+      </div>
       {/* --- CỘT TRÁI: NỘI DUNG TEXT --- */}
       <div className="hero-content">
         <h1 className="hero-title">
