@@ -54,15 +54,17 @@ const PetCard = ({ pet, species, breed }) => {
           <hr className="divider" />
           <div className="pet-attributes">
             <p>
-              <Sparkles size={16} /> {t("petCard.sex", { defaultValue: "Sex" })}
-              : <span>{pet.sex}</span>
+              <Sparkles size={16} color="#2A9D8F" />{" "}
+              {t("petCard.sex", { defaultValue: "Sex" })}:{" "}
+              <span>{pet.sex}</span>
             </p>
             <p>
-              <Cake size={16} /> {t("petCard.age", { defaultValue: "Age" })}:{" "}
+              <Cake size={16} color="#2A9D8F" />{" "}
+              {t("petCard.age", { defaultValue: "Age" })}:{" "}
               <span>{pet.age}</span>
             </p>
             <p>
-              <Syringe size={16} />{" "}
+              <Syringe size={16} color="#2A9D8F" />{" "}
               {t("petCard.neuter", { defaultValue: "Neuter" })}:{" "}
               <span>
                 {pet.neuter
@@ -74,7 +76,7 @@ const PetCard = ({ pet, species, breed }) => {
             {/* 5. ÁP DỤNG LOGIC MỚI: Hiển thị nếu isWaiting VÀ hasWaitingDays */}
             {isWaiting && hasWaitingDays && (
               <p className="home-waiting-days">
-                <Hourglass size={16} />{" "}
+                <Hourglass size={16} color="#2A9D8F" />{" "}
                 {t("petCard.waiting", { defaultValue: "Waiting" })}:{" "}
                 <span>
                   {pet.waiting_days}{" "}

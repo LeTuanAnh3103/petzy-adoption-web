@@ -115,6 +115,18 @@ const Header = () => {
               viewBox="0 0 280 80"
               className="petzy-logo-svg"
             >
+              <defs>
+                <linearGradient
+                  id="heroGradient"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="0%"
+                >
+                  <stop offset="16%" stopColor="#F6912F" />
+                  <stop offset="100%" stopColor="#F45E3D" />
+                </linearGradient>
+              </defs>
               <title>PETZY Logo</title>
               <path d="M90.8,39.4c0,13.1-9.5,22.8-23.6,24.5V80H42.6V4.2h25.1C80.3,4.2,90.8,14.8,90.8,39.4z M67.2,33 c-1.7-2.9-5.6-3.8-8.7-2s-3.8,5.6-2,8.7c1.7,2.9,5.6,3.8,8.7,2C68.3,39.8,69,36,67.2,33z M54.4,30c-1.3-2.3-4.3-3-6.7-1.6 c-2.3,1.3-3,4.3-1.6,6.7c1.3,2.3,4.3,3,6.7,1.6C55.2,35.4,55.8,32.4,54.4,30z M76.4,38.2c-1.3-2.3-4.3-3-6.7-1.6 c-2.3,1.3-3,4.3-1.6,6.7c1.3,2.3,4.3,3,6.7,1.6C77.2,43.6,77.9,40.5,76.4,38.2z M65.4,46c-2.7,0-5.1,1.3-6.5,3.4 c-2,2.9-1.7,7.3,1.4,10.1c2.7,2.4,7.6,2.4,10.3,0c3.1-2.7,3.4-7.2,1.4-10.1C70.5,47.3,68.1,46,65.4,46z" />
               <path d="M140.7,61.2v18.8h-43V4.2h41.8v18.8h-17.2v8.7h15.6v17.8h-15.6v11.8H140.7z" />
@@ -157,10 +169,6 @@ const Header = () => {
         <LanguageSwitcher />
         {user ? (
           <div className="user-menu">
-            <span className="welcome-message">
-              {/* SỬA 4: Dùng hàm getLastName */}
-              {t("header.welcome", { name: getLastName(user.name) })}
-            </span>
             <NavLink to="/inbox" className="inbox-link">
               <Bell size={20} />
               {unreadCount > 0 && (

@@ -1,57 +1,62 @@
+// src/components/RelatedPets.js
+
 import React from "react";
 import { Link } from "react-router-dom";
+import { Mars, Venus, Zap, PawPrint } from "lucide-react";
 
 const RelatedPets = ({ pets }) => {
-  if (!pets || pets.length === 0) {
-    return null;
-  }
+  if (!pets || pets.length === 0) return null;
 
   return (
     <div className="related-pets-container">
-      <h3 className="related-title">Có thể bạn cũng thích 🐾</h3>
+      {/* Header Section */}
+      <div className="related-header">
+        <h2 className="related-title">
+          Có thể bạn cũng thích <PawPrint size={28} color="#F6912F" />
+        </h2>
+        <div className="related-title-underline"></div>
+      </div>
 
+      {/* Grid Layout */}
       <div className="related-grid">
         {pets.map((pet) => (
-          <Link
-            to={`/pet/${pet._id}`}
-            key={pet._id}
-            className="pet-card"
-            onClick={() => {
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
-          >
-            <div className="card-image-wrapper">
-              <img
-                src={
-                  pet.image_url?.startsWith("http")
-                    ? pet.image_url
-                    : `http://localhost:5000${pet.image_url}`
-                }
-                alt={pet.name}
-                className="card-image"
-                onError={(e) => {
-                  e.target.src = "https://via.placeholder.com/300?text=Pet";
-                }}
-              />
-
-              {pet.status === "Adopted" && (
-                <span className="status-badge">Adopted</span>
-              )}
+          <div key={pet._id} className="related-card">
+            {/* Ảnh Vuông */}
+            <div className="related-img-wrapper">
+              <img src={pet.image_url} alt={pet.name} className="related-img" />
             </div>
 
-            <div className="card-info">
-              <div className="card-header">
-                <h4 className="pet-name">{pet.name}</h4>
-                <span className="pet-breed">{pet.breed}</span>
+            {/* Nội dung */}
+            <div className="related-card-body">
+              <h3 className="related-pet-name">{pet.name}</h3>
+
+              {/* --- DÒNG 1: Giống loài (Cam) --- */}
+              <div className="badge-group-breed">
+                <span className="pet-badge orange">{pet.breed}</span>
               </div>
 
-              <div className="pet-details">
-                <span>{pet.age}</span>
-                <span className="dot-separator"></span>
-                <span>{pet.sex === "Male" ? "Đực ♂" : "Cái ♀"}</span>
+              {/* --- DÒNG 2: Giới tính & Tuổi (Teal) --- */}
+              <div className="badge-group-info">
+                <span className="pet-badge teal">
+                  {pet.sex === "Male" ? (
+                    <Mars size={14} />
+                  ) : (
+                    <Venus size={14} />
+                  )}
+                  {pet.sex}
+                </span>
+
+                <span className="pet-badge teal">
+                  <Zap size={14} /> {pet.age}
+                </span>
               </div>
+
+              {/* Nút Xem chi tiết */}
+              <Link to={`/pet/${pet._id}`} className="related-btn-view">
+                View Details
+              </Link>
             </div>
-          </Link>
+          </div>
         ))}
       </div>
     </div>

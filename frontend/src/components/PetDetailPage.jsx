@@ -3,7 +3,17 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AuthContext } from "../context/AuthContext";
 import DetailBanner from "./DetailBanner";
-import RelatedPets from "./RelatedPets"; // Đảm bảo bạn đã có file này trong cùng thư mục hoặc chỉnh đường dẫn đúng
+import RelatedPets from "./RelatedPets";
+import {
+  Mars,
+  Venus,
+  Calendar,
+  Scissors,
+  Syringe,
+  Clock,
+  Heart,
+  MessageCircle,
+} from "lucide-react";
 
 const PetDetailPage = ({ allPets }) => {
   const { t } = useTranslation();
@@ -11,38 +21,40 @@ const PetDetailPage = ({ allPets }) => {
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  // State
+  // --- 1. KHAI BÁO STATE TRƯỚC ---
   const [pet, setPet] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [petOwner, setPetOwner] = useState(null);
-  const [recommendation, setRecommendation] = useState([]); // State lưu danh sách gợi ý từ AI
+  const [recommendation, setRecommendation] = useState([]);
+  const [isExpanded, setIsExpanded] = useState(false);
 
-  // 1. Fetch dữ liệu Pet + Recommendation
+  // --- 2. TÍNH TOÁN BIẾN (Dựa trên State) ---
+  // Phải để sau khi khai báo state 'pet'
+  const maxLength = 200;
+  const descriptionText = pet?.description || "";
+  const isTooLong = descriptionText.length > maxLength;
+
+  // --- 3. FETCH DỮ LIỆU ---
   useEffect(() => {
     const fetchPetData = async () => {
       setLoading(true);
       setError("");
 
       try {
-        // LUÔN GỌI API để lấy dữ liệu mới nhất và danh sách gợi ý (recommendations)
-        // Backend trả về: { ...petInfo, recommendations: [...] }
         const response = await fetch(`http://localhost:5000/api/pets/${petId}`);
         const data = await response.json();
-        console.log("Fetched pet data:", data);
-        console.log("Fetched pet recommendations:", data.recommendations);
+
         if (!response.ok) {
           throw new Error(data.msg || "Pet not found");
         }
 
-        // Tách danh sách gợi ý ra khỏi thông tin pet
         const { recommendations: related, ...petInfo } = data;
 
         setPet(petInfo);
-        setRecommendation(related || []); // Lưu gợi ý vào state
+        setRecommendation(related || []);
       } catch (err) {
         console.error("Error fetching pet:", err);
-        // Fallback: Nếu API lỗi nhưng có data trong allPets thì dùng tạm (nhưng sẽ không có gợi ý)
         const petFromList = allPets.find((p) => p._id === petId);
         if (petFromList) {
           setPet(petFromList);
@@ -57,15 +69,13 @@ const PetDetailPage = ({ allPets }) => {
     fetchPetData();
   }, [petId, allPets]);
 
-  // 2. Fetch thông tin chủ sở hữu (Pet Owner)
+  // Fetch Owner
   useEffect(() => {
     const fetchPetOwner = async () => {
       if (pet && pet.postedBy) {
         if (typeof pet.postedBy === "string") {
-          // Nếu chỉ có ID, tạm thời set giả hoặc cần gọi API user
           setPetOwner({ _id: pet.postedBy, name: "Người Đăng Tin" });
         } else if (typeof pet.postedBy === "object") {
-          // Nếu đã populate
           setPetOwner(pet.postedBy);
         }
       } else {
@@ -76,6 +86,7 @@ const PetDetailPage = ({ allPets }) => {
     fetchPetOwner();
   }, [pet]);
 
+  // --- 4. RENDER UI ---
   if (loading) {
     return (
       <div style={{ textAlign: "center", padding: "50px" }}>
@@ -111,13 +122,12 @@ const PetDetailPage = ({ allPets }) => {
     ? pet.image_url
     : `http://localhost:5000${pet.image_url}`;
 
-  // Logic hiển thị ngày chờ
+  // Logic hiển thị
   const isWaiting =
     pet.status === "Available for adoption" || pet.status === "Approved";
   const hasWaitingDays =
     typeof pet.waiting_days === "number" && pet.waiting_days >= 0;
 
-  // Dịch Yes/No
   const neuterText = pet.neuter
     ? t("common.yes", { defaultValue: "Yes" })
     : t("common.no", { defaultValue: "No" });
@@ -128,62 +138,104 @@ const PetDetailPage = ({ allPets }) => {
   return (
     <>
       <DetailBanner pet={pet} />
+
       <section className="pet-detail-page">
         <div className="detail-container">
+          {/* --- CỘT TRÁI: ẢNH --- */}
           <div className="detail-images">
             <img src={imageUrl} alt={pet.name} className="main-image" />
           </div>
+
+          {/* --- CỘT PHẢI: THÔNG TIN --- */}
           <div className="detail-info-content">
-            <h1>{pet.name}</h1>
-            <div className="info-grid">
-              <p>
-                <strong>{t("petDetail.sex", { defaultValue: "Sex" })}:</strong>{" "}
-                {pet.sex}
-              </p>
-              <p>
-                <strong>{t("petDetail.age", { defaultValue: "Age" })}:</strong>{" "}
-                {pet.age}
-              </p>
-              <p>
-                <strong>
-                  {t("petDetail.neuter", { defaultValue: "Neuter" })}:
-                </strong>{" "}
-                {neuterText}
-              </p>
-              <p>
-                <strong>
-                  {t("petDetail.vaccine", { defaultValue: "Vaccine" })}:
-                </strong>{" "}
-                {vaccineText}
-              </p>
+            <h1 className="pet-detail-name" style={{ fontSize: "3rem" }}>
+              {pet.name}
+            </h1>
+            <span className="pet-code">
+              ID: {pet.code || `#${pet._id.slice(-6).toUpperCase()}`}
+            </span>
+
+            {/* Badges */}
+            <div className="pet-stats-grid">
+              <div className="stat-badge teal">
+                {pet.sex === "Male" ? <Mars size={18} /> : <Venus size={18} />}
+                <span>
+                  {t("petDetail.sex", { defaultValue: "Sex" })}: {pet.sex}
+                </span>
+              </div>
+
+              <div className="stat-badge teal">
+                <Calendar size={18} />
+                <span>
+                  {t("petDetail.age", { defaultValue: "Age" })}: {pet.age}
+                </span>
+              </div>
+
+              <div className="stat-badge teal">
+                <Scissors size={18} />
+                <span>
+                  {t("petDetail.neuter", { defaultValue: "Neuter" })}:{" "}
+                  {neuterText}
+                </span>
+              </div>
+
+              <div className="stat-badge teal">
+                <Syringe size={18} />
+                <span>
+                  {t("petDetail.vaccine", { defaultValue: "Vaccine" })}:{" "}
+                  {vaccineText}
+                </span>
+              </div>
             </div>
 
+            {/* Waiting Alert */}
             {isWaiting && hasWaitingDays && (
-              <p className="waiting-days">
+              <div className="waiting-alert">
+                <Clock size={20} style={{ marginRight: "10px" }} />
                 {t("petDetail.waiting", {
                   defaultValue: "I've been waiting: ",
                 })}
-                <strong>
+                <span>
                   {pet.waiting_days}{" "}
                   {t("petDetail.days", { defaultValue: "days" })}
-                </strong>
-              </p>
+                </span>
+              </div>
             )}
 
-            <div className="description">
-              <p style={{ whiteSpace: "pre-line" }}>{pet.description}</p>
+            {/* Description với logic Xem thêm */}
+            <div className="description pet-story">
+              <p style={{ whiteSpace: "pre-line", display: "inline" }}>
+                {isExpanded || !isTooLong
+                  ? descriptionText
+                  : `${descriptionText.slice(0, maxLength)}... `}
+              </p>
+
+              {isTooLong && (
+                <button
+                  onClick={() => setIsExpanded(!isExpanded)}
+                  className="see-more-btn"
+                >
+                  {isExpanded ? "Thu gọn" : "Xem thêm"}
+                </button>
+              )}
             </div>
 
-            {user && petOwner && user._id !== petOwner._id && (
-              <button onClick={handleStartChat} className="chat-button">
-                {t("chat.chatWith", { defaultValue: "Adoption" })}
-              </button>
-            )}
+            {/* Action Buttons */}
+            <div className="action-buttons">
+              <button className="btn-adopt">ADOPTION CONTACT</button>
+
+              {user && petOwner && user._id !== petOwner._id && (
+                <button onClick={handleStartChat} className="chat-button">
+                  <MessageCircle size={20} />
+                  {t("chat.chatWith", { defaultValue: "Chat with Owner" })}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* --- PHẦN GỢI Ý THÚ CƯNG (AI RECOMMENDATION) --- */}
+      {/* Recommendation */}
       <div
         className="recommendation-section"
         style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 20px 40px" }}

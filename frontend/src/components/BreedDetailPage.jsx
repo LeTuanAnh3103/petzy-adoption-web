@@ -154,6 +154,7 @@ const BreedDetailPage = ({ allPets }) => {
                         display: "inline",
                         marginRight: "8px",
                         verticalAlign: "middle",
+                        color: "var(--secondary)",
                       }}
                     />
                     Breed: {pet.breed}
@@ -165,6 +166,7 @@ const BreedDetailPage = ({ allPets }) => {
                         display: "inline",
                         marginRight: "8px",
                         verticalAlign: "middle",
+                        color: "var(--secondary)",
                       }}
                     />
                     Location: {pet.province}
@@ -176,6 +178,7 @@ const BreedDetailPage = ({ allPets }) => {
                         display: "inline",
                         marginRight: "8px",
                         verticalAlign: "middle",
+                        color: "var(--secondary)",
                       }}
                     />
                     Sex: {pet.sex}
@@ -187,6 +190,7 @@ const BreedDetailPage = ({ allPets }) => {
                         display: "inline",
                         marginRight: "8px",
                         verticalAlign: "middle",
+                        color: "var(--secondary)",
                       }}
                     />
                     Age: {pet.age}
@@ -198,6 +202,7 @@ const BreedDetailPage = ({ allPets }) => {
                         display: "inline",
                         marginRight: "8px",
                         verticalAlign: "middle",
+                        color: "var(--secondary)",
                       }}
                     />
                     Neutered: {pet.neutered ? "Yes" : "No"}
@@ -209,6 +214,7 @@ const BreedDetailPage = ({ allPets }) => {
                         display: "inline",
                         marginRight: "8px",
                         verticalAlign: "middle",
+                        color: "var(--secondary)",
                       }}
                     />
                     Vaccinated: {pet.vaccinated ? "Yes" : "No"}

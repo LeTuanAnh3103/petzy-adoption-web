@@ -1,7 +1,6 @@
 // frontend/src/components/Auth/ForgotPassword.jsx
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import "./Login.css";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
@@ -9,11 +8,7 @@ const ForgotPassword = () => {
   const [error, setError] = useState("");
   const [currentSlide, setCurrentSlide] = useState(0);
 
-  const heroImages = [
-    "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1517423440428-a5a00ad493e8?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1508672019048-805c876b67e2?auto=format&fit=crop&w=1400&q=80",
-  ];
+  const heroImages = ["/BG.png", "/BG.png", "/BG.png"];
 
   useEffect(() => {
     const timer = setInterval(() => {

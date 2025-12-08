@@ -56,7 +56,7 @@ const LanguageSwitcher = () => {
         />
         <ChevronDown
           size={16}
-          className={`dropdown-arrow ${isOpen ? "open" : ""}`}
+          className={`dropdown-arrow ${isOpen ? "open" : ""} `}
         />
       </button>
 
