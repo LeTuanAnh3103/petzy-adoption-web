@@ -1,6 +1,6 @@
 // src/components/BreedDetailPage.js
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -10,19 +10,33 @@ import {
   Cake,
   Scissors,
   CheckCircle,
+  Filter,
+  X, // Icon đóng modal
 } from "lucide-react";
 import DetailBanner from "./DetailBanner";
 
 const BreedDetailPage = ({ allPets }) => {
-  // 1. Lấy tên giống từ URL
   const { breedName } = useParams();
   const decodedBreedName = decodeURIComponent(breedName);
 
-  // State cho bộ lọc
-  const [selectedProvince, setSelectedProvince] = useState("");
-  const [selectedAge, setSelectedAge] = useState("");
+  // --- STATE CHÍNH (Áp dụng lên danh sách) ---
+  const [filters, setFilters] = useState({
+    province: "",
+    age: "",
+    neutered: "",
+  });
 
-  // Danh sách 34 tỉnh thành
+  // --- STATE TẠM (Dùng trong Modal) ---
+  const [tempFilters, setTempFilters] = useState({
+    province: "",
+    age: "",
+    neutered: "",
+  });
+
+  // State điều khiển Modal
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Danh sách tỉnh thành
   const provinces = [
     "Tỉnh Tuyên Quang",
     "Tỉnh Lào Cai",
@@ -60,21 +74,70 @@ const BreedDetailPage = ({ allPets }) => {
     "Tỉnh Cao Bằng",
   ];
 
-  // 2. Lọc ra danh sách pet chỉ thuộc giống này và áp dụng bộ lọc
-  const petsOfBreed = useMemo(() => {
-    const filtered = allPets.filter((pet) => {
-      const breedMatch = pet.breed === decodedBreedName;
-      const provinceMatch =
-        !selectedProvince || pet.province === selectedProvince;
-      const ageMatch = !selectedAge || pet.age === selectedAge;
+  // --- LOGIC: Mở Modal & Đồng bộ State ---
+  const openModal = () => {
+    setTempFilters({ ...filters }); // Reset state tạm về giống state hiện tại
+    setIsModalOpen(true);
+    // Khóa cuộn trang web khi mở modal
+    document.body.style.overflow = "hidden";
+  };
 
-      return breedMatch && provinceMatch && ageMatch;
+  const closeModal = () => {
+    setIsModalOpen(false);
+    document.body.style.overflow = "unset";
+  };
+
+  const applyFilters = () => {
+    setFilters({ ...tempFilters }); // Lưu state tạm vào state chính
+    closeModal();
+  };
+
+  const resetTempFilters = () => {
+    setTempFilters({
+      province: "",
+      age: "",
+      neutered: "",
     });
-    console.log("Breed Name:", decodedBreedName);
-    console.log("All Pets:", allPets);
-    console.log("Filtered Pets:", filtered);
-    return filtered;
-  }, [allPets, decodedBreedName, selectedProvince, selectedAge]);
+  };
+
+  // Helper chọn toggle dạng chip trong modal
+  const handleTempChipClick = (field, value) => {
+    setTempFilters((prev) => ({
+      ...prev,
+      [field]: prev[field] === value ? "" : value, // Nếu chọn rồi thì bỏ chọn
+    }));
+  };
+
+  // --- LOGIC LỌC DỮ LIỆU (Dựa trên State CHÍNH 'filters') ---
+  const petsOfBreed = useMemo(() => {
+    if (!allPets) return [];
+
+    return allPets.filter((pet) => {
+      // 1. Status
+      const statusMatch =
+        pet.status === "Approved" || pet.status === "Available for adoption";
+
+      // 2. Breed
+      const breedMatch = pet.breed === decodedBreedName;
+
+      // 3. Các bộ lọc động
+      const provinceMatch =
+        !filters.province || pet.province === filters.province;
+      const ageMatch = !filters.age || pet.age === filters.age;
+      // Lưu ý: pet.neuter trong DB là boolean, cần ép kiểu
+      const neuteredMatch =
+        filters.neutered === "" || String(pet.neuter) === filters.neutered;
+
+      return (
+        statusMatch && breedMatch && provinceMatch && ageMatch && neuteredMatch
+      );
+    });
+  }, [allPets, decodedBreedName, filters]);
+
+  // Đếm số lượng kết quả dự kiến (để hiển thị trong nút Áp dụng nếu muốn)
+  // (Ở đây mình giữ đơn giản là nút Áp dụng)
+
+  const isFiltering = filters.province || filters.age || filters.neutered;
 
   const bannerBreadcrumbs = [
     { name: "Home", link: "/" },
@@ -89,156 +152,173 @@ const BreedDetailPage = ({ allPets }) => {
         breadcrumbs={bannerBreadcrumbs}
       />
       <section className="breed-detail-section">
-        {/* Bộ lọc + Back Button */}
+        {/* THANH CÔNG CỤ TRÊN CÙNG */}
         <div className="breed-detail-header">
           <Link to="/adopt" className="breed-detail-back-btn">
             <ArrowLeft size={20} />
             <span>Back</span>
           </Link>
 
-          <div className="additional-filters">
-            <select
-              value={selectedProvince}
-              onChange={(e) => setSelectedProvince(e.target.value)}
-              className="filter-select"
-            >
-              <option value="">Tất cả tỉnh thành</option>
-              {provinces.map((province) => (
-                <option key={province} value={province}>
-                  {province}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={selectedAge}
-              onChange={(e) => setSelectedAge(e.target.value)}
-              className="filter-select"
-            >
-              <option value="">Tất cả độ tuổi</option>
-              <option value="Young">Young (Trẻ)</option>
-              <option value="Mature">Mature (Trưởng thành)</option>
-              <option value="Senior">Senior (Già)</option>
-            </select>
-
-            {(selectedProvince || selectedAge) && (
-              <button
-                onClick={() => {
-                  setSelectedProvince("");
-                  setSelectedAge("");
-                }}
-                className="clear-filters-btn"
-              >
-                Xóa bộ lọc
-              </button>
-            )}
-          </div>
+          {/* Nút Mở Bộ Lọc Modal */}
+          <button className="open-filter-btn" onClick={openModal}>
+            <Filter size={18} />
+            Bộ lọc tìm kiếm
+            {isFiltering && <span className="filter-badge-dot"></span>}
+          </button>
         </div>
 
+        {/* --- DANH SÁCH THÚ CƯNG --- */}
         {petsOfBreed.length > 0 ? (
           <div className="pet-grid">
-            {/* 3. Hiển thị từng thú cưng */}
             {petsOfBreed.map((pet) => (
               <div key={pet._id} className="pet-card">
-                <img
-                  src={pet.image_url}
-                  alt={pet.name}
-                  className="pet-card-image"
-                />
+                <div className="pet-card-image-wrapper">
+                  <img
+                    src={pet.image_url}
+                    alt={pet.name}
+                    className="pet-card-image"
+                  />
+                  {pet.neuter && (
+                    <span className="status-badge-neutered">Đã triệt sản</span>
+                  )}
+                </div>
+
                 <div style={{ padding: "15px" }}>
                   <h3 className="pet-card-name">{pet.name}</h3>
                   <p className="pet-card-info">
-                    <Home
-                      size={18}
-                      style={{
-                        display: "inline",
-                        marginRight: "8px",
-                        verticalAlign: "middle",
-                        color: "var(--secondary)",
-                      }}
-                    />
-                    Breed: {pet.breed}
+                    <Home size={18} className="info-icon" /> Breed: {pet.breed}
                   </p>
                   <p className="pet-card-info">
-                    <MapPin
-                      size={18}
-                      style={{
-                        display: "inline",
-                        marginRight: "8px",
-                        verticalAlign: "middle",
-                        color: "var(--secondary)",
-                      }}
-                    />
-                    Location: {pet.province}
+                    <MapPin size={18} className="info-icon" /> {pet.province}
                   </p>
                   <p className="pet-card-info">
-                    <User
-                      size={18}
-                      style={{
-                        display: "inline",
-                        marginRight: "8px",
-                        verticalAlign: "middle",
-                        color: "var(--secondary)",
-                      }}
-                    />
-                    Sex: {pet.sex}
+                    <User size={18} className="info-icon" /> Sex: {pet.sex}
                   </p>
                   <p className="pet-card-info">
-                    <Cake
-                      size={18}
-                      style={{
-                        display: "inline",
-                        marginRight: "8px",
-                        verticalAlign: "middle",
-                        color: "var(--secondary)",
-                      }}
-                    />
-                    Age: {pet.age}
+                    <Cake size={18} className="info-icon" /> Age: {pet.age}
                   </p>
                   <p className="pet-card-info">
-                    <Scissors
-                      size={18}
-                      style={{
-                        display: "inline",
-                        marginRight: "8px",
-                        verticalAlign: "middle",
-                        color: "var(--secondary)",
-                      }}
-                    />
-                    Neutered: {pet.neutered ? "Yes" : "No"}
+                    <Scissors size={18} className="info-icon" /> Neutered:{" "}
+                    {pet.neuter ? "Yes" : "No"}
                   </p>
                   <p className="pet-card-info">
-                    <CheckCircle
-                      size={18}
-                      style={{
-                        display: "inline",
-                        marginRight: "8px",
-                        verticalAlign: "middle",
-                        color: "var(--secondary)",
-                      }}
-                    />
-                    Vaccinated: {pet.vaccinated ? "Yes" : "No"}
+                    <CheckCircle size={18} className="info-icon" /> Vaccinated:{" "}
+                    {pet.vaccine ? "Yes" : "No"}
                   </p>
-                  <a href={`/pet/${pet._id}`} className="pet-card-view-details">
+
+                  <Link
+                    to={`/pet/${pet._id}`}
+                    className="pet-card-view-details"
+                  >
                     View Details
-                  </a>
+                  </Link>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <p
-            style={{
-              textAlign: "center",
-              padding: "40px 20px",
-              fontSize: "1.1rem",
-              color: "#888",
-            }}
-          >
-            Không tìm thấy thú cưng nào phù hợp với bộ lọc.
-          </p>
+          <div className="no-result-container">
+            <Filter size={48} style={{ marginBottom: "15px", opacity: 0.5 }} />
+            <p>Không tìm thấy thú cưng nào phù hợp.</p>
+            <button
+              onClick={() =>
+                setFilters({ province: "", age: "", neutered: "" })
+              }
+              className="reset-btn"
+            >
+              Xóa bộ lọc
+            </button>
+          </div>
         )}
       </section>
+
+      {/* --- MODAL BỘ LỌC --- */}
+      {isModalOpen && (
+        <div className="modal-overlay" onClick={closeModal}>
+          <div className="modal-container" onClick={(e) => e.stopPropagation()}>
+            {/* Header Modal */}
+            <div className="modal-header">
+              <h3>Tất cả bộ lọc</h3>
+              <button className="modal-close-btn" onClick={closeModal}>
+                <X size={24} />
+              </button>
+            </div>
+
+            {/* Body Modal: Các nhóm lọc */}
+            <div className="modal-body">
+              {/* Nhóm 2: Độ tuổi */}
+              <div className="filter-section">
+                <div className="filter-label">Độ tuổi</div>
+                <div className="filter-chips-wrapper">
+                  {["Young", "Mature", "Senior"].map((item) => (
+                    <button
+                      key={item}
+                      className={`modal-chip ${
+                        tempFilters.age === item ? "active" : ""
+                      }`}
+                      onClick={() => handleTempChipClick("age", item)}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Nhóm 3: Triệt sản */}
+              <div className="filter-section">
+                <div className="filter-label">Tình trạng sức khỏe</div>
+                <div className="filter-chips-wrapper">
+                  <button
+                    className={`modal-chip ${
+                      tempFilters.neutered === "true" ? "active" : ""
+                    }`}
+                    onClick={() => handleTempChipClick("neutered", "true")}
+                  >
+                    Đã triệt sản
+                  </button>
+                  <button
+                    className={`modal-chip ${
+                      tempFilters.neutered === "false" ? "active" : ""
+                    }`}
+                    onClick={() => handleTempChipClick("neutered", "false")}
+                  >
+                    Chưa triệt sản
+                  </button>
+                </div>
+              </div>
+
+              {/* Nhóm 4: Địa điểm (Dropdown cho gọn) */}
+              <div className="filter-section">
+                <div className="filter-label">Khu vực / Tỉnh thành</div>
+                <select
+                  className="modal-select"
+                  value={tempFilters.province}
+                  onChange={(e) =>
+                    setTempFilters({ ...tempFilters, province: e.target.value })
+                  }
+                >
+                  <option value="">Tất cả tỉnh thành</option>
+                  {provinces.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Footer Modal: Nút hành động */}
+            <div className="modal-footer">
+              <button className="modal-reset-btn" onClick={resetTempFilters}>
+                Thiết lập lại
+              </button>
+              <button className="modal-apply-btn" onClick={applyFilters}>
+                Xem kết quả
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };

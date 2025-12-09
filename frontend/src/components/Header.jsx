@@ -28,6 +28,7 @@ const Header = () => {
         location.pathname.startsWith("/register") ||
         location.pathname.startsWith("/forgot-password") ||
         location.pathname.startsWith("/qa") ||
+        location.pathname.startsWith("/services") ||
         location.pathname.startsWith("/admin");
       if (forceScrolled) {
         setIsScrolled(true);
@@ -160,6 +161,11 @@ const Header = () => {
           >
             {t("header.postPet")}
           </NavLink>
+
+          <NavLink to="/services" onClick={() => setIsMobileMenuOpen(false)}>
+            {t("header.services")}
+          </NavLink>
+
           {/* SỬA 3: Xóa "Post Pet" ở đây vì nó chỉ dành cho user đã đăng nhập */}
           {/* <NavLink to="/create-post" ... /> */}
         </nav>

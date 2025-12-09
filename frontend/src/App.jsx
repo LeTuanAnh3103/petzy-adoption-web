@@ -44,8 +44,8 @@ import AskQuestionPage from "./pages/AskQuestionPage";
 import AdminQAModeration from "./pages/AdminQAModeration";
 import AdminReports from "./pages/AdminReports";
 import AdminProfile from "./pages/AdminProfile";
+import PetServicesPage from "./components/PetServicesPage";
 import "./App.css";
-
 function App() {
   const [pets, setPets] = useState([]);
   const [loadingPets, setLoadingPets] = useState(true);
@@ -333,6 +333,7 @@ function AppContent({ pets, isSplashScreenVisible, isFadingOut }) {
                   </ProtectedRoute>
                 }
               />
+              <Route path="/services" element={<PetServicesPage />} />
             </Routes>
           </main>
         </div>

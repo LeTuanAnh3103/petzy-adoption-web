@@ -79,7 +79,7 @@ const Hero = () => {
       </button>
 
       {/* Indicator dots */}
-      <div className="bg-indicators">
+      {/*<div className="bg-indicators">
         {backgrounds.map((_, index) => (
           <button
             key={index}
@@ -87,7 +87,7 @@ const Hero = () => {
             onClick={() => setCurrentBgIndex(index)}
           />
         ))}
-      </div>
+      </div>*/}
       {/* --- CỘT TRÁI: NỘI DUNG TEXT --- */}
       <div className="hero-content">
         <h1 className="hero-title">
