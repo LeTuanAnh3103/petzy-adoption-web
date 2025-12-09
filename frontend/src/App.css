@@ -9083,7 +9083,7 @@ body.auth-page .header {
 .ask-question-page,
 .admin-qa-moderation {
   max-width: 1200px;
-  margin: 100px auto 40px;
+  margin: 50px auto 40px;
   padding: 20px;
 }
 
@@ -11354,7 +11354,7 @@ body.auth-page .header {
 /* Pet Services Page */
 .services-container {
   max-width: 1200px;
-  margin: 100px auto 40px;
+  margin: 50px auto 40px;
   padding: 20px;
 }
 .page-title {

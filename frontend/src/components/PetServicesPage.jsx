@@ -98,7 +98,7 @@ const PetServicesPage = () => {
 
       // LOGIC QUERY THÔNG MINH:
       if (!term.trim()) {
-        const radius = 20000; // 20km
+        const radius = 15000; // 15km
         // TRƯỜNG HỢP 1: AUTO LOAD (Không có từ khóa)
         // -> Chỉ tìm chính xác các Shop thú cưng, Thú y để tránh rác (tránh load tiệm tạp hóa, cafe...)
         query = `
@@ -112,7 +112,7 @@ const PetServicesPage = () => {
       } else {
         // TRƯỜNG HỢP 2: TÌM KIẾM THEO TÊN (Có từ khóa)
         // -> Tìm rộng hơn trong shop/amenity nhưng lọc theo tên
-        const radius = 15000; // 10km
+        const radius = 10000; // 10km
         query = `
           [out:json][timeout:25];
           (
