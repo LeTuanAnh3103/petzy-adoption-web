@@ -536,7 +536,7 @@ body.auth-page #root {
   border-radius: 50px; /* Bo tròn hoàn toàn */
 
   /* 2. Font chữ */
-  font-family: "Poppins", sans-serif;
+  font-family: "Be Vietnam Pro", sans-serif;
   font-weight: 600;
   font-size: 18px;
   color: white;
@@ -570,7 +570,7 @@ body.auth-page #root {
   border-radius: 50px;
 
   /* Font chữ */
-  font-family: "Poppins", sans-serif;
+  font-family: "Be Vietnam Pro", sans-serif;
   font-weight: 550;
   font-size: 17px;
   color: white;
@@ -599,7 +599,7 @@ body.auth-page #root {
 }
 .hero-title {
   /* --- Cập nhật Font & Size --- */
-  font-family: "Poppins", sans-serif;
+  font-family: "Be Vietnam Pro", sans-serif;
   font-weight: 800; /* 800 tương ứng với Extra Bold */
   font-size: 80px;
   line-height: 1.1; /* Chữ to nên giảm line-height để khít hơn */
@@ -626,7 +626,7 @@ body.auth-page #root {
   display: inline-block; /* Quan trọng: để gạch chân chỉ dài bằng chữ, không dài hết màn hình */
 
   /* --- 2. Font chữ --- */
-  font-family: "Poppins", sans-serif; /* Đã sửa lỗi ont-family */
+  font-family: "Be Vietnam Pro", sans-serif; /* Đã sửa lỗi ont-family */
   font-weight: 800;
   font-size: 80px;
   line-height: 1.1;
@@ -1759,9 +1759,7 @@ body.auth-page #root {
 }
 
 .header__nav a.active {
-  color: #f45e3d; /* Đổi màu khi hover, ví dụ màu xanh */
-}
-.header__nav a[href="#home"] {
+  color: #f45e3d;
 }
 
 .header-right {
@@ -2261,7 +2259,7 @@ body.auth-page #root {
   max-width: 1200px; /* Độ rộng chuẩn của web */
   margin: 0 auto;
   padding: 40px 20px;
-  font-family: "Poppins", sans-serif; /* Đảm bảo font chữ đẹp */
+  font-family: "Be Vietnam Pro", sans-serif; /* Đảm bảo font chữ đẹp */
 }
 
 .detail-container {
@@ -2403,7 +2401,7 @@ body.auth-page #root {
   /* 1. Các thuộc tính từ mẫu bạn đưa */
   padding: 14px 40px;
   border-radius: 50px;
-  font-family: "Poppins", sans-serif;
+  font-family: "Be Vietnam Pro", sans-serif;
   font-weight: 600;
   font-size: 18px;
   color: white;
@@ -5965,8 +5963,6 @@ body.auth-page .header {
   width: 10%;
   text-align: center;
 } /* Views */
-.admin-guides .admin-table th:nth-child(5) {
-}
 
 /* Sắp xếp nút Edit/Delete theo chiều dọc trong Care Guides */
 .admin-guides .admin-table td:nth-child(5) .actions {
@@ -7576,6 +7572,7 @@ body.auth-page .header {
   text-transform: uppercase;
   letter-spacing: 1px;
   margin: 0;
+  font-family: "Be Vietnam Pro", sans-serif;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -8697,6 +8694,7 @@ body.auth-page .header {
 
   /* Cắt dòng nếu tiêu đề quá dài (2 dòng) */
   display: -webkit-box;
+  line-clamp: 2;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
@@ -8714,6 +8712,7 @@ body.auth-page .header {
 
   /* Cắt dòng mô tả (3 dòng) */
   display: -webkit-box;
+  line-clamp: 3;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
@@ -9261,6 +9260,7 @@ body.auth-page .header {
   font-weight: 600;
   line-height: 1.4;
   display: -webkit-box;
+  line-clamp: 1;
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
@@ -9276,6 +9276,7 @@ body.auth-page .header {
   line-height: 1.6;
   margin: 0;
   display: -webkit-box !important;
+  line-clamp: 3 !important;
   -webkit-line-clamp: 3 !important;
   -webkit-box-orient: vertical !important;
   overflow: hidden !important;

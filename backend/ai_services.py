@@ -26,7 +26,11 @@ app = Flask(__name__)
 # Lấy đường dẫn thư mục chứa file code này
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-MONGO_URI = os.getenv("MONGO_URI", "mongodb+srv://datnmt21it_db_user:V6rK8bHzh1vPYnnS@petadoption.ffesqyl.mongodb.net/")
+# Load MongoDB credentials from environment variables only
+MONGO_URI = os.getenv("MONGO_URI")
+if not MONGO_URI:
+    raise ValueError("ERROR: MONGO_URI environment variable is not set. Please configure it in .env file.")
+
 DB_NAME = "pet_adoption_db"
 COLLECTION_NAME = "pets"
 

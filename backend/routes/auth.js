@@ -3,6 +3,7 @@ const router = express.Router();
 const auth = require('../middleware/auth');
 const passport = require('passport');
 const { uploadAvatar } = require('../middleware/upload');
+const { loginLimiter, registerLimiter } = require('../middleware/rateLimiter');
 
 // Import controller
 const authController = require('../controllers/authController');
@@ -25,10 +26,10 @@ router.get('/google/callback', (req, res, next) => {
 }, authController.googleCallback);
 
 // --- ĐĂNG KÝ BẰNG EMAIL ---
-router.post('/register', authController.register);
+router.post('/register', registerLimiter, authController.register);
 
 // --- ĐĂNG NHẬP BẰNG EMAIL ---
-router.post('/login', authController.login);
+router.post('/login', loginLimiter, authController.login);
 
 // --- QUÊN MẬT KHẨU ---
 router.post('/forgot-password', authController.forgotPassword);

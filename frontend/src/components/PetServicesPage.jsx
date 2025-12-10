@@ -38,7 +38,7 @@ const SERVICE_TYPES = [
   { id: "all", label: "Tất cả", Icon: PawPrint },
   { id: "store", label: "Cửa hàng", Icon: Store },
   { id: "vet", label: "Thú y", Icon: Stethoscope },
-  { id: "grooming", label: "Spa", Icon: Scissors },
+  { id: "pet_grooming", label: "Spa", Icon: Scissors },
 ];
 
 const MapUpdater = ({ center }) => {
@@ -85,126 +85,164 @@ const PetServicesPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentLocation]);
 
-  // 3. HÀM TÌM KIẾM API (Đã nâng cấp)
-  // Nhận tham số (loc, term) để có thể gọi chủ động từ useEffect hoặc nút bấm
+  // 3. HÀM TÌM KIẾM API
+  // 3. HÀM TÌM KIẾM API (Đã sửa lỗi: Tìm Shop + Tự động tìm Địa điểm nếu không thấy Shop)
   const handleSearchAPI = async (loc = currentLocation, term = searchTerm) => {
     if (!loc) return;
-
     setLoading(true);
 
-    try {
-      const [lat, lon] = loc;
+    // Helper: Hàm gọi Overpass để tìm Shop/Dịch vụ
+    const fetchOverpass = async (centerLat, centerLon, queryTerm) => {
       let query = "";
+      const t = queryTerm.trim();
 
-      // LOGIC QUERY THÔNG MINH:
-      if (!term.trim()) {
-        const radius = 15000; // 15km
-        // TRƯỜNG HỢP 1: AUTO LOAD (Không có từ khóa)
-        // -> Chỉ tìm chính xác các Shop thú cưng, Thú y để tránh rác (tránh load tiệm tạp hóa, cafe...)
+      // 1. AUTO LOAD (Không từ khóa) -> Quét tất cả
+      if (!t) {
+        const radius = 20000;
         query = `
-          [out:json][timeout:25];
-          (
-            nwr(around:${radius},${lat},${lon})["shop"="pet"];
-            nwr(around:${radius},${lat},${lon})["amenity"="veterinary"]; 
-          );
-          out center;
-        `;
-      } else {
-        // TRƯỜNG HỢP 2: TÌM KIẾM THEO TÊN (Có từ khóa)
-        // -> Tìm rộng hơn trong shop/amenity nhưng lọc theo tên
-        const radius = 10000; // 10km
+            [out:json][timeout:25];
+            (
+              nwr(around:${radius},${centerLat},${centerLon})["shop"="pet"];
+              nwr(around:${radius},${centerLat},${centerLon})["amenity"="veterinary"]; 
+              nwr(around:${radius},${centerLat},${centerLon})["shop"="pet_grooming"];
+              nwr(around:${radius},${centerLat},${centerLon})["craft"="pet_grooming"];
+              nwr(around:${radius},${centerLat},${centerLon})["grooming"="yes"];
+            );
+            out center;
+          `;
+      }
+      // 2. TÌM THEO TÊN SHOP (Có từ khóa)
+      else {
+        const radius = 20000;
+        // Cú pháp chuẩn: [tag][name~"từ khóa", i]
         query = `
-          [out:json][timeout:25];
-          (
-            nwr(around:${radius},${lat},${lon})["shop"]["name"~"${term}", i];
-            nwr(around:${radius},${lat},${lon})["amenity"]["name"~"${term}", i];
-            nwr(around:${radius},${lat},${lon})["tourism"]["name"~"${term}", i]; 
-          );
-          out center;
-        `;
+            [out:json][timeout:25];
+            (
+              nwr(around:${radius},${centerLat},${centerLon})["shop"][name~"${t}", i];
+              nwr(around:${radius},${centerLat},${centerLon})["amenity"][name~"${t}", i];
+              nwr(around:${radius},${centerLat},${centerLon})["craft"][name~"${t}", i];
+              nwr(around:${radius},${centerLat},${centerLon})["tourism"][name~"${t}", i];
+            );
+            out center;
+          `;
       }
 
-      const response = await fetch(
+      return fetch(
         `https://overpass-api.de/api/interpreter?data=${encodeURIComponent(
           query
         )}`
-      );
+      ).then((res) => {
+        if (!res.ok) throw new Error("Overpass Error");
+        return res.json();
+      });
+    };
 
-      if (!response.ok) {
-        console.warn("Server chính quá tải, thử server backup...");
-        // Bạn có thể implement logic retry ở đây nếu muốn,
-        // nhưng thường giảm bán kính là đã fix được rồi.
-        throw new Error(`Server quá tải (${response.status})`);
+    // Helper: Xử lý dữ liệu trả về (Map & Filter)
+    const processData = (data) => {
+      if (!data.elements) return [];
+      return data.elements
+        .map((item) => {
+          const pLat = item.lat || item.center?.lat;
+          const pLon = item.lon || item.center?.lon;
+
+          if (!pLat || !pLon) return null;
+          // Lọc bỏ không tên
+          if (!item.tags || !item.tags.name || item.tags.name.trim() === "")
+            return null;
+
+          const t = item.tags;
+          let types = [];
+
+          // Logic 1: Store
+          if (t.shop === "pet" || t.name?.toLowerCase().includes("shop"))
+            types.push("store");
+
+          // Logic 2: Vet
+          if (t.amenity === "veterinary") types.push("vet");
+
+          // Logic 3: Spa (Logic bạn yêu cầu)
+          if (
+            t.shop === "pet_grooming" ||
+            t.craft === "pet_grooming" ||
+            t.service === "pet_grooming" ||
+            t.grooming === "yes"
+          ) {
+            types.push("pet_grooming");
+          }
+
+          // Fallback
+          if (types.length === 0) types.push("store");
+
+          // Xử lý phone/web
+          const rawTags = t;
+          let finalWebsite =
+            rawTags.website ||
+            rawTags["contact:website"] ||
+            rawTags.facebook ||
+            null;
+          if (!finalWebsite && rawTags.name?.includes("Marriott"))
+            finalWebsite = "https://www.marriott.com";
+
+          return {
+            id: item.id,
+            name: t.name,
+            lat: pLat,
+            lon: pLon,
+            address: t["addr:street"]
+              ? `${t["addr:housenumber"] || ""} ${t["addr:street"]}`
+              : "Xem trên bản đồ",
+            phone: t.phone || t["contact:phone"] || "---",
+            website: finalWebsite,
+            tags: rawTags,
+            types: types,
+            type: types[0],
+            isManual: false,
+            link: rawTags.link || null,
+          };
+        })
+        .filter((p) => p !== null);
+    };
+
+    try {
+      const [lat, lon] = loc;
+
+      // --- BƯỚC 1: TÌM SHOP/DỊCH VỤ TRƯỚC ---
+      // Ví dụ: Tìm "Pet Mart" xung quanh đây
+      const shopData = await fetchOverpass(lat, lon, term);
+      let results = processData(shopData);
+
+      // --- BƯỚC 2: NẾU KHÔNG THẤY SHOP -> TÌM ĐỊA ĐIỂM (GEOCODING) ---
+      // Ví dụ: Tìm "Đà Nẵng" hoặc "Hà Nội"
+      if (results.length === 0 && term.trim() !== "") {
+        console.log("Không thấy shop, thử tìm địa điểm:", term);
+
+        // Gọi API Nominatim để lấy tọa độ địa điểm
+        const nominatimUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
+          term
+        )}&countrycodes=vn&limit=1`;
+
+        const locRes = await fetch(nominatimUrl);
+        const locData = await locRes.json();
+
+        if (locData && locData.length > 0) {
+          const newLat = parseFloat(locData[0].lat);
+          const newLon = parseFloat(locData[0].lon);
+
+          console.log("Tìm thấy địa điểm mới:", locData[0].display_name);
+
+          // 1. Di chuyển bản đồ đến đó
+          setCurrentLocation([newLat, newLon]);
+
+          // 2. Tự động load tất cả shop ở địa điểm mới (Query rỗng)
+          const newShopData = await fetchOverpass(newLat, newLon, "");
+          results = processData(newShopData);
+        }
       }
 
-      const data = await response.json();
-
-      let apiResults = [];
-      if (data.elements) {
-        apiResults = data.elements
-          .map((item) => {
-            const pLat = item.lat || item.center?.lat;
-            const pLon = item.lon || item.center?.lon;
-
-            if (!pLat || !pLon) return null;
-            if (!item.tags || !item.tags.name || item.tags.name.trim() === "") {
-              return null;
-            }
-            // Phân loại
-            let type = "store";
-            if (item.tags.amenity === "veterinary") type = "vet";
-            if (item.tags.shop === "pet_grooming") type = "grooming";
-
-            // Xử lý thông tin liên hệ
-            const rawTags = item.tags || {};
-            const link = rawTags.link;
-            const possiblePhone =
-              rawTags.phone ||
-              rawTags["contact:phone"] ||
-              rawTags["contact:mobile"] ||
-              rawTags["mobile"] ||
-              rawTags["telephone"] ||
-              "---";
-
-            const websiteUrl =
-              rawTags.website ||
-              rawTags["contact:website"] ||
-              rawTags.url ||
-              rawTags["facebook"] ||
-              null;
-
-            // Fake nhẹ Website nếu là Marriott
-            let finalWebsite = websiteUrl;
-            if (!finalWebsite && rawTags.name?.includes("Marriott")) {
-              finalWebsite = "https://www.marriott.com";
-            }
-
-            return {
-              id: item.id,
-              name: item.tags.name || "Địa điểm chưa có tên",
-              lat: pLat,
-              lon: pLon,
-              address: item.tags["addr:street"]
-                ? `${item.tags["addr:housenumber"] || ""} ${
-                    item.tags["addr:street"]
-                  }`
-                : "Địa chỉ trên bản đồ",
-              phone: possiblePhone,
-              website: finalWebsite,
-              tags: rawTags,
-              type: type,
-              isManual: false,
-              link: link ? link : null,
-            };
-          })
-          .filter((p) => p !== null);
-      }
-
-      console.log("Tìm thấy:", apiResults.length, "kết quả");
-      setPlaces(apiResults);
+      console.log(`Kết quả cuối cùng: ${results.length}`);
+      setPlaces(results);
     } catch (error) {
       console.error("Lỗi tìm kiếm:", error);
-      // Không xóa list cũ nếu lỗi, để trải nghiệm tốt hơn
     } finally {
       setLoading(false);
     }
@@ -220,11 +258,17 @@ const PetServicesPage = () => {
     handleSearchAPI(currentLocation, searchTerm);
   };
 
-  // Lọc hiển thị theo Tabs
+  // --- SỬA LẠI ĐOẠN LỌC HIỂN THỊ Ở ĐÂY ---
   const displayedPlaces = places.filter((p) => {
     if (selectedType === "all") return true;
-    return p.type === selectedType;
+
+    // Lỗi cũ: return p.type === selectedType;
+    // Lỗi này khiến nó chỉ so sánh với loại đầu tiên trong danh sách.
+
+    // Fix mới: Kiểm tra xem loại đang chọn có nằm trong mảng types không
+    return p.types && p.types.includes(selectedType);
   });
+  // ---------------------------------------
 
   return (
     <div className="services-container">
@@ -246,7 +290,6 @@ const PetServicesPage = () => {
               className="clear-search-btn"
               onClick={() => {
                 setSearchTerm("");
-                // Khi xóa tìm kiếm -> Load lại danh sách mặc định (Auto load)
                 handleSearchAPI(currentLocation, "");
               }}
             >
@@ -264,7 +307,6 @@ const PetServicesPage = () => {
         {SERVICE_TYPES.map((type) => (
           <button
             key={type.id}
-            // Vẫn giữ className để tiện debug hoặc dùng cho hover (vì inline không hỗ trợ hover tốt)
             className="filter-btn"
             style={{
               padding: "10px 25px",
@@ -273,13 +315,9 @@ const PetServicesPage = () => {
               fontWeight: 600,
               border: "1px solid transparent",
               borderRadius: "50px",
-              cursor: loading ? "wait" : "pointer", // Nếu đang loading thì đổi chuột
+              cursor: loading ? "wait" : "pointer",
               transition: "all 0.3s ease",
               whiteSpace: "nowrap",
-
-              // --- LOGIC MÀU SẮC (Active vs Normal) ---
-              // Nếu nút này đang được chọn -> Màu xanh, chữ trắng
-              // Nếu không -> Màu xám nhạt, chữ xám đậm
               backgroundColor: selectedType === type.id ? "#2a9d8f" : "#f3f4f6",
               color: selectedType === type.id ? "#fff" : "#666",
               borderColor: selectedType === type.id ? "#2a9d8f" : "transparent",
@@ -328,7 +366,6 @@ const PetServicesPage = () => {
                   <MapPin size={14} className="icon" /> {place.address}
                 </div>
 
-                {/* HIỂN THỊ PHONE HOẶC WEB */}
                 <div className="place-info">
                   <Phone size={14} className="icon" /> {place.phone}
                 </div>

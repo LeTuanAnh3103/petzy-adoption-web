@@ -3,8 +3,8 @@ const cloudinary = require('cloudinary').v2;
 const dotenv = require('dotenv');
 const fs = require('fs');
 const path = require('path');
-// 1. Thay đổi: Import Model User
-const User = require('./models/User'); // Đảm bảo đường dẫn đúng tới Model User
+// Import Model User
+const User = require('../models/User'); // ✅ FIXED: Correct path to User model
 
 // 1. Load biến môi trường
 dotenv.config();

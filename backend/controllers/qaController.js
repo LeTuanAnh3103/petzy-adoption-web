@@ -67,9 +67,35 @@ exports.createQuestion = async (req, res) => {
     console.log('Body:', req.body);
     console.log('User:', req.user);
     const { title, content, tags } = req.body;
+    
+    // ✅ VALIDATION: Check required fields
+    if (!title || !title.trim()) {
+      return res.status(400).json({ msg: 'Title is required' });
+    }
+    if (!content || !content.trim()) {
+      return res.status(400).json({ msg: 'Content is required' });
+    }
+    if (!tags || !Array.isArray(tags) || tags.length === 0) {
+      return res.status(400).json({ msg: 'At least one tag is required' });
+    }
+    
+    // ✅ VALIDATION: Check length limits
+    if (title.length < 5) {
+      return res.status(400).json({ msg: 'Title must be at least 5 characters' });
+    }
+    if (title.length > 200) {
+      return res.status(400).json({ msg: 'Title cannot exceed 200 characters' });
+    }
+    if (content.length < 10) {
+      return res.status(400).json({ msg: 'Content must be at least 10 characters' });
+    }
+    if (content.length > 5000) {
+      return res.status(400).json({ msg: 'Content cannot exceed 5000 characters' });
+    }
+    
     const question = new Question({
-      title,
-      content,
+      title: title.trim(),
+      content: content.trim(),
       tags,
       author: req.user.id,
       isApproved: false // moderation required
@@ -96,10 +122,24 @@ exports.answerQuestion = async (req, res) => {
     console.log('User:', req.user);
     console.log('Question ID:', req.params.id);
     const { content, subscribeEmail } = req.body;
+    
+    // ✅ VALIDATION: Check required fields
+    if (!content || !content.trim()) {
+      return res.status(400).json({ msg: 'Answer content is required' });
+    }
+    
+    // ✅ VALIDATION: Check length limits
+    if (content.length < 10) {
+      return res.status(400).json({ msg: 'Answer must be at least 10 characters' });
+    }
+    if (content.length > 3000) {
+      return res.status(400).json({ msg: 'Answer cannot exceed 3000 characters' });
+    }
+    
     const question = await Question.findById(req.params.id);
     if (!question || !question.isApproved) return res.status(404).json({ msg: 'Not found' });
     const answer = {
-      content,
+      content: content.trim(),
       author: req.user.id,
       isApproved: true // auto-approved
     };

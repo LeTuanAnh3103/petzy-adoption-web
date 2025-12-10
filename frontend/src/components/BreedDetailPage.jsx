@@ -113,12 +113,21 @@ const BreedDetailPage = ({ allPets }) => {
     if (!allPets) return [];
 
     return allPets.filter((pet) => {
-      // 1. Status
-      const statusMatch =
-        pet.status === "Approved" || pet.status === "Available for adoption";
+      // 1. Status - Include all non-adopted pets
+      const statusMatch = pet.status !== "Adopted" && pet.status !== "Rejected";
 
-      // 2. Breed
-      const breedMatch = pet.breed === decodedBreedName;
+      // 2. Breed - Handle "Unknown Breed" and case-insensitive
+      const petBreed = (pet.breed || "").trim().toLowerCase();
+      const targetBreed = decodedBreedName.trim().toLowerCase();
+
+      // If target is "unknown breed", match empty, null, or "unknown breed"
+      let breedMatch;
+      if (targetBreed === "unknown breed" || targetBreed === "unknown") {
+        breedMatch =
+          !petBreed || petBreed === "unknown breed" || petBreed === "unknown";
+      } else {
+        breedMatch = petBreed === targetBreed;
+      }
 
       // 3. Các bộ lọc động
       const provinceMatch =

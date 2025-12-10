@@ -19,6 +19,21 @@ const Conversation = require('./models/Conversation');
 // Import socket helper
 const { setSocketIO } = require('./utils/socketHelper');
 
+// Import rate limiters
+const { 
+  apiLimiter,
+  loginLimiter,
+  registerLimiter,
+  createPetLimiter,
+  chatLimiter,
+  postQuestionLimiter,
+  postAnswerLimiter,
+  upvoteLimiter,
+  replyLimiter,
+  reportLimiter,
+  feedbackLimiter
+} = require('./middleware/rateLimiter');
+
 const app = express();
 const server = http.createServer(app); // Tạo server HTTP
 
@@ -34,8 +49,11 @@ setSocketIO(io);
 
 // Kết nối DB
 mongoose.connect(process.env.MONGO_URI)
-    .then(() => console.log('MongoDB Connected'))
-    .catch(err => console.log(err));
+    .then(() => console.log('✅ MongoDB Connected'))
+    .catch(err => {
+        console.error('❌ MongoDB Connection Failed:', err.message);
+        process.exit(1);
+    });
 
 // Middlewares
 app.use(cors());
@@ -44,20 +62,23 @@ app.use(passport.initialize());
 require('./config/passport')(passport);
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+// Apply general API rate limiter to all routes
+app.use('/api/', apiLimiter);
+
 // Healthcheck for Render/containers
 app.get('/health', (req, res) => {
     res.status(200).json({ status: 'ok' });
 });
+
 app.head('/health', (req, res) => {
     res.status(200).end();
 });
-
-// Routes API
+// Routes API with specific rate limiters
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/pets', require('./routes/pets'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/feedback', require('./routes/feedback'));
-app.use('/api/chat', require('./routes/chat'));
+app.use('/api/chat', chatLimiter, require('./routes/chat'));
 app.use('/api/care-guides', require('./routes/careGuides'));
 app.use('/api/qa', require('./routes/qa'));
 
