@@ -1,0 +1,45 @@
+"""
+Model Info / Metadata
+"""
+
+model_info = {
+    "name": "Petzy Content Moderation Model",
+    "version": "1.0",
+    "type": "Binary Classification (SVM)",
+    "date_trained": "2025-12-11",
+    "training_data_size": 29336,
+    "test_data_size": 4818,
+    "accuracy": 0.89,
+    "precision": {
+        "safe": 0.92,
+        "unsafe": 0.73
+    },
+    "recall": {
+        "safe": 0.95,
+        "unsafe": 0.61
+    },
+    "f1_score": {
+        "safe": 0.94,
+        "unsafe": 0.66
+    },
+    "features": {
+        "vectorizer": "TF-IDF",
+        "ngram_range": [1, 2],
+        "max_features": 100000
+    },
+    "classifier": "LinearSVC",
+    "class_weight": "balanced",
+    "labels": {
+        "0": "Safe (DUYỆT)",
+        "1": "Unsafe (CHẶN)"
+    },
+    "test_cases_accuracy": "100% (6/6)",
+    "unsafe_categories_detected": [
+        "Bán/ăn thịt chó mèo",
+        "Lừa đảo/bán hàng fake",
+        "Ngôn ngữ tục tĩu",
+        "Bạo hành động vật",
+        "Cầu dục/tục tĩu"
+    ],
+    "deployment_ready": True
+}
