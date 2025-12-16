@@ -3,8 +3,15 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
 module.exports = async function(req, res, next) {
-    // Lấy token từ header
-    const token = req.header('x-auth-token');
+    // Lấy token từ header - hỗ trợ cả x-auth-token và Authorization: Bearer
+    let token = req.header('x-auth-token');
+    
+    if (!token) {
+        const authHeader = req.header('Authorization');
+        if (authHeader && authHeader.startsWith('Bearer ')) {
+            token = authHeader.slice(7); // Lấy phần sau "Bearer "
+        }
+    }
 
     // Kiểm tra nếu không có token
     if (!token) {

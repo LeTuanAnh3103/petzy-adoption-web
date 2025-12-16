@@ -2,18 +2,20 @@
 import React, { useState, useEffect, useContext } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
+import { useSocket } from "../hooks/useSocket.js";
 import { useTranslation } from "react-i18next";
 
 // Hàm trợ giúp sửa lỗi link ảnh (Tương tự ChatPage)
 const getImageUrl = (url) => {
   if (!url) return "/path/to/your/default-avatar.png"; // Cần ảnh mặc định
   if (url.startsWith("http")) return url;
-  return `http://localhost:5000${url}`;
+  return `http://localhost:3000${url}`;
 };
 
 const InboxPage = () => {
   const { t } = useTranslation();
   const { user } = useContext(AuthContext);
+  const { socket } = useSocket();
   const [conversations, setConversations] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
@@ -24,7 +26,7 @@ const InboxPage = () => {
       const token = localStorage.getItem("token");
       try {
         const response = await fetch(
-          "http://localhost:5000/api/chat/conversations",
+          "http://localhost:3000/api/chat/conversations",
           {
             headers: { "x-auth-token": token },
           }
@@ -42,19 +44,7 @@ const InboxPage = () => {
 
         setConversations(sortedConversations);
 
-        // Tự động chuyển vào conversation đầu tiên (gần nhất)
-        if (sortedConversations.length > 0) {
-          const firstConvo = sortedConversations[0];
-          const otherUser = firstConvo.participants.find(
-            (p) => p._id !== user._id
-          );
-          if (otherUser) {
-            navigate("/chat", {
-              state: { recipient: otherUser, conversationId: firstConvo._id },
-              replace: true,
-            });
-          }
-        }
+        // Không auto-redirect nữa, để user click vào conversation muốn chat
       } catch (err) {
         console.error(err.message);
       } finally {
@@ -65,6 +55,37 @@ const InboxPage = () => {
       fetchConversations();
     }
   }, [user, navigate]);
+
+  // Listen to new messages to refresh conversations
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleNewMessage = () => {
+      // Refresh conversations when new message arrives
+      const token = localStorage.getItem("token");
+      fetch("http://localhost:3000/api/chat/conversations", {
+        headers: { "x-auth-token": token },
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          const sorted = data.sort((a, b) => {
+            const dateA = new Date(a.lastMessageDate || a.createdAt);
+            const dateB = new Date(b.lastMessageDate || b.createdAt);
+            return dateB - dateA;
+          });
+          setConversations(sorted);
+        })
+        .catch((err) => console.error("Failed to refresh conversations:", err));
+    };
+
+    socket.on("message_received", handleNewMessage);
+    socket.on("new_notification", handleNewMessage);
+
+    return () => {
+      socket.off("message_received", handleNewMessage);
+      socket.off("new_notification", handleNewMessage);
+    };
+  }, [socket]);
 
   // Lấy ra người đối diện trong cuộc hội thoại
   const getOtherUser = (participants) => {

@@ -11,11 +11,16 @@ module.exports = function (passport) {
         return; // Do not register the strategy to avoid crashing
     }
 
+    // Determine callback URL based on environment
+    const callbackURL = process.env.NODE_ENV === 'production'
+        ? 'https://petzy-production.onrender.com/api/auth/google/callback'
+        : 'http://localhost:3000/api/auth/google/callback';
+
     passport.use(new GoogleStrategy(
         {
             clientID,
             clientSecret,
-            callbackURL: '/api/auth/google/callback',
+            callbackURL,
         },
         async (accessToken, refreshToken, profile, done) => {
             const newUser = {

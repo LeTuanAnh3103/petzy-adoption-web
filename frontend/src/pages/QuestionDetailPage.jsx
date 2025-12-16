@@ -2,6 +2,8 @@ import { useState, useEffect, useRef, useContext, Fragment } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AuthContext } from "../context/AuthContext";
+import ReportModal from "../components/ReportModal";
+import ViolationContent from "../components/ViolationContent";
 import {
   User,
   Calendar,
@@ -28,8 +30,16 @@ const QuestionDetailPage = () => {
   const [answersPerPage] = useState(5);
   const [currentPage, setCurrentPage] = useState(1);
   const [editingAnswerId, setEditingAnswerId] = useState(null);
+  const [editingReplyId, setEditingReplyId] = useState(null);
+  const [openReplyMenuId, setOpenReplyMenuId] = useState(null);
+  const [reportModal, setReportModal] = useState({
+    isOpen: false,
+    answerId: null,
+    loading: false,
+  });
   const [editContent, setEditContent] = useState("");
   const [replyingToAnswerId, setReplyingToAnswerId] = useState(null);
+  const [replyingToReplyId, setReplyingToReplyId] = useState(null);
   const [replyContent, setReplyContent] = useState("");
   const hasFetched = useRef(false);
 
@@ -42,7 +52,7 @@ const QuestionDetailPage = () => {
   const fetchQuestion = async () => {
     setLoading(true);
     try {
-      const res = await axios.get(`http://localhost:5000/api/qa/${id}`);
+      const res = await axios.get(`http://localhost:3000/api/qa/${id}`);
       setQuestion(res.data);
     } catch (err) {
       console.error(err);
@@ -60,7 +70,7 @@ const QuestionDetailPage = () => {
       const scrollPos = window.scrollY;
       const token = localStorage.getItem("token");
       await axios.post(
-        `http://localhost:5000/api/qa/${id}/answers/${answerId}/upvote`,
+        `http://localhost:3000/api/qa/${id}/answers/${answerId}/upvote`,
         {},
         { headers: { "x-auth-token": token } }
       );
@@ -82,7 +92,7 @@ const QuestionDetailPage = () => {
       const scrollPos = window.scrollY;
       const token = localStorage.getItem("token");
       await axios.post(
-        `http://localhost:5000/api/qa/${id}/answer`,
+        `http://localhost:3000/api/qa/${id}/answer`,
         { content: answerContent, subscribeEmail },
         { headers: { "x-auth-token": token } }
       );
@@ -106,7 +116,7 @@ const QuestionDetailPage = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.put(
-        `http://localhost:5000/api/qa/${id}/answers/${answerId}`,
+        `http://localhost:3000/api/qa/${id}/answers/${answerId}`,
         { content: editContent },
         { headers: { "x-auth-token": token } }
       );
@@ -124,7 +134,7 @@ const QuestionDetailPage = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.delete(
-        `http://localhost:5000/api/qa/${id}/answers/${answerId}`,
+        `http://localhost:3000/api/qa/${id}/answers/${answerId}`,
         { headers: { "x-auth-token": token } }
       );
       await fetchQuestion();
@@ -134,26 +144,90 @@ const QuestionDetailPage = () => {
     }
   };
 
-  const handleReportAnswer = async (answerId) => {
-    const reason = prompt("Please provide a reason for reporting:");
-    if (!reason) return;
+  const handleReportAnswer = (answerId) => {
+    setReportModal({
+      isOpen: true,
+      answerId,
+      loading: false,
+    });
+  };
+
+  const handleSubmitReport = async (reason) => {
+    setReportModal((prev) => ({ ...prev, loading: true }));
     try {
       const token = localStorage.getItem("token");
       await axios.post(
-        `http://localhost:5000/api/qa/${id}/answers/${answerId}/report`,
+        `http://localhost:3000/api/qa/${id}/answers/${reportModal.answerId}/report`,
         { reason },
         { headers: { "x-auth-token": token } }
       );
+      setReportModal({ isOpen: false, answerId: null, loading: false });
+      // Show success message
       alert("Report submitted successfully");
+    } catch (err) {
+      console.error(err);
+      alert(t("common.error"));
+      setReportModal((prev) => ({ ...prev, loading: false }));
+    }
+  };
+
+  const handleReportReply = (replyId) => {
+    setReportModal({
+      isOpen: true,
+      answerId: replyId,
+      isReply: true,
+      loading: false,
+    });
+  };
+
+  const handleReplyToAnswer = (answerId) => {
+    setReplyingToAnswerId(answerId);
+    setReplyingToReplyId(null);
+    setReplyContent("");
+  };
+
+  const handleReplyToReply = (answerId, replyId) => {
+    setReplyingToAnswerId(answerId);
+    setReplyingToReplyId(replyId);
+    setReplyContent("");
+  };
+
+  const handleEditReply = (replyId, replyContent) => {
+    setEditingReplyId(replyId);
+    setEditContent(replyContent);
+  };
+
+  const handleDeleteReply = async (answerId, replyId) => {
+    if (!window.confirm("Delete this reply?")) return;
+    try {
+      const token = localStorage.getItem("token");
+      await axios.delete(
+        `http://localhost:3000/api/qa/${id}/answers/${answerId}/replies/${replyId}`,
+        { headers: { "x-auth-token": token } }
+      );
+      await fetchQuestion();
     } catch (err) {
       console.error(err);
       alert(t("common.error"));
     }
   };
 
-  const handleReplyToAnswer = (answerId) => {
-    setReplyingToAnswerId(answerId);
-    setReplyContent("");
+  const handleUpdateReply = async (answerId, replyId) => {
+    if (!editContent.trim()) return;
+    try {
+      const token = localStorage.getItem("token");
+      await axios.put(
+        `http://localhost:3000/api/qa/${id}/answers/${answerId}/replies/${replyId}`,
+        { content: editContent },
+        { headers: { "x-auth-token": token } }
+      );
+      setEditingReplyId(null);
+      setEditContent("");
+      await fetchQuestion();
+    } catch (err) {
+      console.error(err);
+      alert(t("common.error"));
+    }
   };
 
   const handleSubmitReply = async (answerId) => {
@@ -165,7 +239,7 @@ const QuestionDetailPage = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.post(
-        `http://localhost:5000/api/qa/${id}/answers/${answerId}/reply`,
+        `http://localhost:3000/api/qa/${id}/answers/${answerId}/reply`,
         { content: replyContent },
         { headers: { "x-auth-token": token } }
       );
@@ -192,6 +266,14 @@ const QuestionDetailPage = () => {
 
   return (
     <div className="question-detail-page">
+      <ReportModal
+        isOpen={reportModal.isOpen}
+        onClose={() =>
+          setReportModal({ isOpen: false, answerId: null, loading: false })
+        }
+        onSubmit={handleSubmitReport}
+        loading={reportModal.loading}
+      />
       <button onClick={() => navigate("/qa")} className="btn-back">
         <ArrowLeft size={18} /> {t("qa.backToQuestions")}
       </button>
@@ -401,79 +483,80 @@ const QuestionDetailPage = () => {
                               </div>
                             ) : (
                               <div>
-                                <div className="answer-text">
-                                  {answer.content}
-                                </div>
-                                {answer.isViolation && (
-                                  <div className="violation-label">
-                                    ⚠️ Marked as Violation
+                                {answer.isViolation ? (
+                                  <ViolationContent content={answer.content} />
+                                ) : (
+                                  <div className="answer-text">
+                                    {answer.content}
                                   </div>
                                 )}
                               </div>
                             )}
 
-                            <div className="answer-actions">
-                              <button
-                                onClick={() => handleUpvoteAnswer(answer._id)}
-                                className="action-btn upvote-btn"
-                              >
-                                <ThumbsUp size={16} />
-                                <span>
-                                  Upvote ({answer.upvotes?.length || 0})
-                                </span>
-                              </button>
-
-                              {user && (
+                            {!answer.isViolation && (
+                              <div className="answer-actions">
                                 <button
-                                  onClick={() =>
-                                    handleReplyToAnswer(answer._id)
-                                  }
-                                  className="action-btn reply-btn"
+                                  onClick={() => handleUpvoteAnswer(answer._id)}
+                                  className="action-btn upvote-btn"
                                 >
-                                  <MessageCircle size={16} />
-                                  <span>Reply</span>
+                                  <ThumbsUp size={16} />
+                                  <span>
+                                    Upvote ({answer.upvotes?.length || 0})
+                                  </span>
                                 </button>
-                              )}
 
-                              {user && user._id === answer.author?._id ? (
-                                <>
+                                {user && (
                                   <button
                                     onClick={() =>
-                                      handleEditAnswer(
-                                        answer._id,
-                                        answer.content
-                                      )
+                                      handleReplyToAnswer(answer._id)
                                     }
-                                    className="action-btn edit-btn"
+                                    className="action-btn reply-btn"
                                   >
-                                    <Edit2 size={16} />
-                                    <span>Edit</span>
+                                    <MessageCircle size={16} />
+                                    <span>Reply</span>
                                   </button>
-                                  <button
-                                    onClick={() =>
-                                      handleDeleteAnswer(answer._id)
-                                    }
-                                    className="action-btn delete-btn"
-                                  >
-                                    <Trash2 size={16} />
-                                    <span>Delete</span>
-                                  </button>
-                                </>
-                              ) : (
-                                user &&
-                                user._id !== question.author?._id && (
-                                  <button
-                                    onClick={() =>
-                                      handleReportAnswer(answer._id)
-                                    }
-                                    className="action-btn report-btn"
-                                  >
-                                    <AlertCircle size={16} />
-                                    <span>Report</span>
-                                  </button>
-                                )
-                              )}
-                            </div>
+                                )}
+
+                                {user && user._id === answer.author?._id ? (
+                                  <>
+                                    <button
+                                      onClick={() =>
+                                        handleEditAnswer(
+                                          answer._id,
+                                          answer.content
+                                        )
+                                      }
+                                      className="action-btn edit-btn"
+                                    >
+                                      <Edit2 size={16} />
+                                      <span>Edit</span>
+                                    </button>
+                                    <button
+                                      onClick={() =>
+                                        handleDeleteAnswer(answer._id)
+                                      }
+                                      className="action-btn delete-btn"
+                                    >
+                                      <Trash2 size={16} />
+                                      <span>Delete</span>
+                                    </button>
+                                  </>
+                                ) : (
+                                  user &&
+                                  user._id !== question.author?._id && (
+                                    <button
+                                      onClick={() =>
+                                        handleReportAnswer(answer._id)
+                                      }
+                                      className="action-btn report-btn"
+                                    >
+                                      <AlertCircle size={16} />
+                                      <span>Report</span>
+                                    </button>
+                                  )
+                                )}
+                              </div>
+                            )}
 
                             {/* Replies Section */}
                             {answer.replies && answer.replies.length > 0 && (
@@ -499,9 +582,151 @@ const QuestionDetailPage = () => {
                                           ).toLocaleDateString()}
                                         </span>
                                       </div>
-                                      <div className="reply-text">
-                                        {reply.content}
-                                      </div>
+                                      {editingReplyId === reply._id ? (
+                                        <div className="reply-edit-form">
+                                          <textarea
+                                            value={editContent}
+                                            onChange={(e) =>
+                                              setEditContent(e.target.value)
+                                            }
+                                            className="reply-edit-textarea"
+                                            rows="3"
+                                          />
+                                          <div className="reply-edit-actions">
+                                            <button
+                                              onClick={() =>
+                                                handleUpdateReply(
+                                                  answer._id,
+                                                  reply._id
+                                                )
+                                              }
+                                              className="btn-save-reply"
+                                            >
+                                              Save
+                                            </button>
+                                            <button
+                                              onClick={() => {
+                                                setEditingReplyId(null);
+                                                setEditContent("");
+                                              }}
+                                              className="btn-cancel-edit-reply"
+                                            >
+                                              Cancel
+                                            </button>
+                                          </div>
+                                        </div>
+                                      ) : (
+                                        <>
+                                          {reply.isViolation ? (
+                                            <ViolationContent
+                                              content={reply.content}
+                                            />
+                                          ) : (
+                                            <div className="reply-text">
+                                              {reply.content}
+                                            </div>
+                                          )}
+                                        </>
+                                      )}
+
+                                      {!reply.isViolation && (
+                                        <div className="reply-actions">
+                                          <div className="reply-menu-wrapper">
+                                            <button
+                                              onClick={() =>
+                                                setOpenReplyMenuId(
+                                                  openReplyMenuId === reply._id
+                                                    ? null
+                                                    : reply._id
+                                                )
+                                              }
+                                              className="reply-menu-btn"
+                                            >
+                                              ⋯
+                                            </button>
+                                            {openReplyMenuId === reply._id && (
+                                              <div className="reply-dropdown-menu">
+                                                {user &&
+                                                user._id ===
+                                                  reply.author?._id ? (
+                                                  <>
+                                                    <button
+                                                      onClick={() => {
+                                                        handleEditReply(
+                                                          reply._id,
+                                                          reply.content
+                                                        );
+                                                        setOpenReplyMenuId(
+                                                          null
+                                                        );
+                                                      }}
+                                                      className="menu-item edit-item"
+                                                    >
+                                                      <Edit2 size={16} />
+                                                      Sửa bình luận
+                                                    </button>
+                                                    <button
+                                                      onClick={() => {
+                                                        handleDeleteReply(
+                                                          answer._id,
+                                                          reply._id
+                                                        );
+                                                        setOpenReplyMenuId(
+                                                          null
+                                                        );
+                                                      }}
+                                                      className="menu-item delete-item"
+                                                    >
+                                                      <Trash2 size={16} />
+                                                      Xóa bình luận
+                                                    </button>
+                                                  </>
+                                                ) : (
+                                                  <>
+                                                    {user && (
+                                                      <button
+                                                        onClick={() => {
+                                                          handleReplyToReply(
+                                                            answer._id,
+                                                            reply._id
+                                                          );
+                                                          setOpenReplyMenuId(
+                                                            null
+                                                          );
+                                                        }}
+                                                        className="menu-item reply-item"
+                                                      >
+                                                        <MessageCircle
+                                                          size={16}
+                                                        />
+                                                        Ấn bình luận
+                                                      </button>
+                                                    )}
+                                                    {user && (
+                                                      <button
+                                                        onClick={() => {
+                                                          handleReportReply(
+                                                            reply._id
+                                                          );
+                                                          setOpenReplyMenuId(
+                                                            null
+                                                          );
+                                                        }}
+                                                        className="menu-item report-item"
+                                                      >
+                                                        <AlertCircle
+                                                          size={16}
+                                                        />
+                                                        Báo cáo bình luận
+                                                      </button>
+                                                    )}
+                                                  </>
+                                                )}
+                                              </div>
+                                            )}
+                                          </div>
+                                        </div>
+                                      )}
                                     </div>
                                   </div>
                                 ))}
@@ -511,6 +736,11 @@ const QuestionDetailPage = () => {
                             {/* Reply Form */}
                             {replyingToAnswerId === answer._id && (
                               <div className="reply-form">
+                                {replyingToReplyId && (
+                                  <div className="reply-to-reply-label">
+                                    Replying to a comment...
+                                  </div>
+                                )}
                                 <textarea
                                   value={replyContent}
                                   onChange={(e) =>
@@ -530,7 +760,10 @@ const QuestionDetailPage = () => {
                                     Submit Reply
                                   </button>
                                   <button
-                                    onClick={() => setReplyingToAnswerId(null)}
+                                    onClick={() => {
+                                      setReplyingToAnswerId(null);
+                                      setReplyingToReplyId(null);
+                                    }}
                                     className="btn-cancel-reply"
                                   >
                                     Cancel

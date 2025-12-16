@@ -1,22 +1,23 @@
-// frontend/src/components/Auth/Register.jsx
 import React, { useState, useContext, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
+import API_BASE_URL from "../../config/api";
 import { Eye, EyeOff } from "lucide-react";
 import heroBg from "../../assets/BG.png";
 import corgi from "../../assets/corgi.jpg";
 import golden from "../../assets/golden-retriever.jpg";
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
 const Register = () => {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
+    confirmPassword: "",
   });
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
-  const { login } = useContext(AuthContext);
+  const [successMsg, setSuccessMsg] = useState("");
   const navigate = useNavigate();
 
   // Background Slider logic (Giữ nguyên logic cũ nhưng đổi cấu trúc hiển thị)
@@ -37,7 +38,7 @@ const Register = () => {
     };
   }, []);
 
-  const { name, email, password } = formData;
+  const { name, email, password, confirmPassword } = formData;
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -46,6 +47,13 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setSuccessMsg("");
+
+    // Validate passwords match
+    if (password !== confirmPassword) {
+      setError("Passwords do not match");
+      return;
+    }
 
     if (password.length < 6) {
       setError("Password must be at least 6 characters long.");
@@ -53,12 +61,16 @@ const Register = () => {
     }
 
     try {
-      const response = await fetch(`${API_BASE}/api/auth/register`, {
+      const response = await fetch(`${API_BASE_URL}/auth/register`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          name,
+          email,
+          password,
+        }),
       });
 
       const data = await response.json();
@@ -67,8 +79,15 @@ const Register = () => {
         throw new Error(data.msg || "Failed to register");
       }
 
-      login(data.token);
-      navigate("/");
+      setSuccessMsg(
+        "Registration successful! Please check your email to verify your account."
+      );
+      setFormData({ name: "", email: "", password: "", confirmPassword: "" });
+
+      // Redirect to verification page after 3 seconds
+      setTimeout(() => {
+        navigate(`/verify-email?email=${encodeURIComponent(email)}`);
+      }, 3000);
     } catch (err) {
       setError(err.message);
     }
@@ -101,6 +120,7 @@ const Register = () => {
         </div>
 
         {error && <div className="error-alert">{error}</div>}
+        {successMsg && <div className="success-alert">{successMsg}</div>}
 
         <form onSubmit={handleSubmit} className="auth-form">
           {/* Full Name Input */}
@@ -146,6 +166,25 @@ const Register = () => {
             </button>
           </div>
 
+          {/* Confirm Password Input */}
+          <div className="input-group">
+            <input
+              type={showConfirmPassword ? "text" : "password"}
+              name="confirmPassword"
+              placeholder="Confirm Password"
+              value={confirmPassword}
+              onChange={handleChange}
+              required
+            />
+            <button
+              type="button"
+              className="eye-icon"
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+            >
+              {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+
           <button
             type="submit"
             className="submit-btn"
@@ -158,7 +197,7 @@ const Register = () => {
         {/* Social Icons Footer (Để đảm bảo giao diện cân đối giống ảnh) */}
         <div className="social-footer">
           <a
-            href="http://localhost:5000/api/auth/google"
+            href={`${API_BASE_URL.replace("/api", "")}/api/auth/google`}
             className="social-link google"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -166,7 +205,7 @@ const Register = () => {
             </svg>
           </a>
           <a
-            href="http://localhost:5000/api/auth/facebook"
+            href={`${API_BASE_URL.replace("/api", "")}/api/auth/facebook`}
             className="social-link facebook"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">

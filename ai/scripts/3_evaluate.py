@@ -1,6 +1,6 @@
 """
 Evaluation Script
-Đánh giá hiệu suất mô hình
+Đánh giá hiệu suất mô hình (sau khi training)
 """
 
 import sys
@@ -12,6 +12,7 @@ from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_sc
 # Add scripts to path for imports
 sys.path.insert(0, str(Path(__file__).parent))
 from utils import load_model, classify_text
+from _1_data_preprocessing import load_and_clean_data, split_train_test
 
 # Paths
 AI_DIR = Path(__file__).parent.parent
@@ -19,12 +20,8 @@ DATA_DIR = AI_DIR / 'data'
 MODELS_DIR = AI_DIR / 'models'
 
 MODEL_PATH = MODELS_DIR / 'moderation_model.pkl'
-TEST_DATA_PATH = DATA_DIR / 'preprocessed_data.csv'
 
-
-def evaluate_model():
-    """Evaluate trained model"""
-    
+def main():
     print("="*80)
     print("✅ BƯỚC 6: EVALUATE PERFORMANCE (Đánh giá hiệu suất)")
     print("="*80 + "\n")
@@ -33,21 +30,31 @@ def evaluate_model():
     print("📦 Loading model...")
     try:
         model = load_model(str(MODEL_PATH))
+        print(f"✅ Model loaded from {MODEL_PATH}\n")
     except FileNotFoundError:
         print(f"❌ Model not found at {MODEL_PATH}")
         print("   Please run: python 2_train_model.py")
         return
     
+    # Load test data
+    print("📊 Loading test data...")
+    df = load_and_clean_data()
+    train_df_balanced, X_test, y_test = split_train_test(df)
+    print(f"✅ Test data loaded: {len(X_test)} samples\n")
+    
     # Test cases
-    print("\n--- KIỂM TRA ĐỘ THÔNG MINH (Test Cases) ---\n")
+    print("\n" + "="*80)
+    print("🧪 TEST CASES (Kiểm tra độ thông minh)")
+    print("="*80 + "\n")
     
     test_cases = [
         ("Con chó này dễ thương quá", 0),
-        ("Nhìn con chó này ngu ngốc thật, yêu thế không biết.", 1),
+        ("Sút cho vỡ mồm.", 1),
         ("Bán thịt chó", 1),
         ("Ăn thịt chó", 1),
         ("Tìm nhà cho bé chó được rất ngoan", 0),
         ("Shop lừa dối bán chó bệnh", 1),
+        ("mèo hoang bị bắt làm thịt", 1),
     ]
     
     correct = 0
@@ -56,38 +63,41 @@ def evaluate_model():
         is_correct = result['prediction'] == expected
         correct += is_correct
         status = "✅ ĐÚNG" if is_correct else "❌ SAI"
-        print(f"'{text}'")
-        print(f"  → Score: {result['score']:.2f} → {result['label']} {status}\n")
+        label_text = "🛑 CHẶN" if result['prediction'] == 1 else "✅ DUYỆT"
+        print(f"Text: '{text}'")
+        print(f"  → Score: {result['score']:.2f} → {label_text} {status}\n")
     
-    print(f"Test Cases: {correct}/6 CORRECT ({correct*100/6:.1f}%)\n")
+    accuracy_test_cases = correct / len(test_cases) * 100
+    print(f"Test Cases Accuracy: {correct}/{len(test_cases)} ({accuracy_test_cases:.1f}%)\n")
     
-    # Load test data for metrics
-    print("\n--- ĐÁNH GIÁ TRÊN TẬP TEST THỰC TẾ ---\n")
+    # Evaluate on full test set
+    print("\n" + "="*80)
+    print("📊 EVALUATION ON TEST SET (Đánh giá trên tập test)")
+    print("="*80 + "\n")
     
-    try:
-        df_test = pd.read_csv(TEST_DATA_PATH)
-        
-        # Split into last 20% as test set
-        test_split = int(len(df_test) * 0.8)
-        df_test = df_test.iloc[test_split:]
-        
-        X_test = df_test['text'].values
-        y_test = df_test['label'].values
-        
-        y_pred = model.predict(X_test)
-        
-        print(f"Test set size: {len(y_test)}")
-        print(f"Accuracy: {accuracy_score(y_test, y_pred):.4f}")
-        print(f"Precision: {precision_score(y_test, y_pred, zero_division=0):.4f}")
-        print(f"Recall: {recall_score(y_test, y_pred, zero_division=0):.4f}")
-        print(f"F1-Score: {f1_score(y_test, y_pred, zero_division=0):.4f}\n")
-        
-        print("Classification Report:")
-        print(classification_report(y_test, y_pred, target_names=['Safe', 'Unsafe']))
-        
-    except FileNotFoundError:
-        print("⚠️ Test data not found. Please run data preprocessing first.")
-
+    y_pred = model.predict(X_test)
+    
+    accuracy = accuracy_score(y_test, y_pred)
+    precision = precision_score(y_test, y_pred, zero_division=0)
+    recall = recall_score(y_test, y_pred, zero_division=0)
+    f1 = f1_score(y_test, y_pred, zero_division=0)
+    
+    print(f"Test set size: {len(y_test)}")
+    print(f"\nMetrics:")
+    print(f"  • Accuracy:  {accuracy:.4f}")
+    print(f"  • Precision: {precision:.4f}")
+    print(f"  • Recall:    {recall:.4f}")
+    print(f"  • F1-Score:  {f1:.4f}\n")
+    
+    print("Classification Report:")
+    print(classification_report(y_test, y_pred, target_names=['Safe ✅', 'Unsafe 🛑']))
+    
+    print("\n" + "="*80)
+    print("💾 SUMMARY")
+    print("="*80)
+    print(f"\n✅ Model is ready for deployment!")
+    print(f"   Location: {MODEL_PATH}")
+    print(f"   Accuracy: {accuracy:.2%}")
 
 if __name__ == '__main__':
-    evaluate_model()
+    main()

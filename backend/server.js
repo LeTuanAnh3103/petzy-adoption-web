@@ -11,6 +11,9 @@ const {spawn} = require('child_process');
 const http = require('http');
 const { Server } = require("socket.io");
 
+// Import Swagger
+const { specs, swaggerUi } = require('./swagger');
+
 // Import Models
 const User = require('./models/User');
 const Message = require('./models/Message');
@@ -19,20 +22,20 @@ const Conversation = require('./models/Conversation');
 // Import socket helper
 const { setSocketIO } = require('./utils/socketHelper');
 
-// Import rate limiters
-const { 
-  apiLimiter,
-  loginLimiter,
-  registerLimiter,
-  createPetLimiter,
-  chatLimiter,
-  postQuestionLimiter,
-  postAnswerLimiter,
-  upvoteLimiter,
-  replyLimiter,
-  reportLimiter,
-  feedbackLimiter
-} = require('./middleware/rateLimiter');
+// Import rate limiters - TEMPORARILY DISABLED
+// const { 
+//   apiLimiter,
+//   loginLimiter,
+//   registerLimiter,
+//   createPetLimiter,
+//   chatLimiter,
+//   postQuestionLimiter,
+//   postAnswerLimiter,
+//   upvoteLimiter,
+//   replyLimiter,
+//   reportLimiter,
+//   feedbackLimiter
+// } = require('./middleware/rateLimiter');
 
 const app = express();
 const server = http.createServer(app); // Tạo server HTTP
@@ -56,14 +59,37 @@ mongoose.connect(process.env.MONGO_URI)
     });
 
 // Middlewares
-app.use(cors());
+app.use(cors({
+    origin: ['http://localhost:5173', 'http://localhost:3000', 'http://127.0.0.1:5173', 'http://localhost'],
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-auth-token']
+}));
 app.use(express.json());
 app.use(passport.initialize());
 require('./config/passport')(passport);
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+// =====================================================
+// SWAGGER UI DOCUMENTATION
+// =====================================================
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs, {
+    swaggerOptions: {
+        url: '/api-docs.json'
+    }
+}));
+
+// Serve Swagger JSON
+app.get('/api-docs.json', (req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.send(specs);
+});
+
+console.log('📚 API Documentation available at: http://localhost:3000/api-docs');
+
 // Apply general API rate limiter to all routes
-app.use('/api/', apiLimiter);
+// TEMPORARILY DISABLED FOR DEVELOPMENT
+// app.use('/api/', apiLimiter);
 
 // Healthcheck for Render/containers
 app.get('/health', (req, res) => {
@@ -78,74 +104,93 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/pets', require('./routes/pets'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/feedback', require('./routes/feedback'));
-app.use('/api/chat', chatLimiter, require('./routes/chat'));
+// TEMPORARILY DISABLED: app.use('/api/chat', chatLimiter, require('./routes/chat'));
+app.use('/api/chat', require('./routes/chat'));
 app.use('/api/care-guides', require('./routes/careGuides'));
 app.use('/api/qa', require('./routes/qa'));
+app.use('/api/adoption-requests', require('./routes/adoptionRequests'));
+app.use('/api/notifications', require('./routes/notifications'));
 
 // --- LOGIC SOCKET.IO ---
 io.on('connection', (socket) => {
     console.log(`[Socket.IO] User Connected: ${socket.id}`);
 
-    socket.on('join_room', (userId) => {
+    // 1. Join Room (ĐÚNG - Đây là chìa khóa để real-time hoạt động)
+socket.on('join_room', (userId) => {
+        // 2. Log khi nhận lệnh join
+        console.log(`📥 [DEBUG] Received 'join_room' request from Socket ${socket.id}`);
+        console.log(`   👉 Requesting to join ID: ${userId} (Type: ${typeof userId})`);
+
+        if (!userId) {
+            console.log("   ❌ ERROR: UserId is missing or null!");
+            return;
+        }
+
+        // Thực hiện Join
         socket.join(userId);
-        console.log(`[Socket.IO] User ${userId} joined room ${userId}`);
+
+        // 3. KIỂM TRA LẠI xem đã vào chưa (Quan trọng nhất)
+        // Lấy danh sách các phòng mà socket này đang tham gia
+        const rooms = Array.from(socket.rooms);
+        console.log(`   ✅ [DEBUG] Socket ${socket.id} is now in rooms:`, rooms);
+
+        // Kiểm tra xem phòng userId có tồn tại trong hệ thống không
+        const roomSize = io.sockets.adapter.rooms.get(userId)?.size || 0;
+        console.log(`   📊 [DEBUG] Room '${userId}' has ${roomSize} active sockets.`);
     });
 
-    // Admin joins special admin room for notifications
     socket.on('join_admin_room', () => {
         socket.join('admin-room');
         console.log(`[Socket.IO] Admin joined admin-room`);
     });
 
-socket.on('send_message', async ({ senderId, recipientId, content, petId, conversationId }) => {
-        console.log(`[Socket.IO] Msg: "${content}" | Pet: ${petId} | ConvoID: ${conversationId}`);
-        
+    // 2. Xử lý gửi tin nhắn
+    socket.on('send_message', async ({ senderId, recipientId, content, petId, conversationId }) => {
+        console.log(`[Socket.IO] Msg from ${senderId} to ${recipientId}`);
+
         try {
-            // 1. Ép kiểu String sang ObjectId để tìm kiếm chính xác
+            // --- VALIDATION: Tránh crash server ---
+            if (!mongoose.Types.ObjectId.isValid(senderId) || !mongoose.Types.ObjectId.isValid(recipientId)) {
+                console.error("❌ Invalid ID provided");
+                return;
+            }
+
             const senderObjectId = new mongoose.Types.ObjectId(senderId);
             const recipientObjectId = new mongoose.Types.ObjectId(recipientId);
-            
+
             let conversation;
-            
-            // 2. Nếu có conversationId, dùng nó trước (từ Inbox)
-            if (conversationId) {
+
+            // A. Tìm hoặc Tạo Conversation
+            if (conversationId && mongoose.Types.ObjectId.isValid(conversationId)) {
                 conversation = await Conversation.findById(conversationId);
             }
-            
-            // 3. Nếu không có conversationId, tìm theo participants và petId
-            if (!conversation) {
-                let query = {
-                    participants: { $all: [senderObjectId, recipientObjectId] }
-                };
 
-                if (petId) {
+            if (!conversation) {
+                let query = { participants: { $all: [senderObjectId, recipientObjectId] } };
+                if (petId && mongoose.Types.ObjectId.isValid(petId)) {
                     query.pet = new mongoose.Types.ObjectId(petId);
                 }
-
                 conversation = await Conversation.findOne(query);
             }
 
-            // 4. Nếu chưa có -> TẠO MỚI
             if (!conversation) {
-                console.log(`[Socket.IO] Creating NEW conversation...`);
                 const newConvoData = {
                     participants: [senderObjectId, recipientObjectId],
                     lastMessage: content,
                     lastMessageDate: Date.now()
                 };
-                if (petId) newConvoData.pet = new mongoose.Types.ObjectId(petId);
-
+                if (petId && mongoose.Types.ObjectId.isValid(petId)) {
+                    newConvoData.pet = new mongoose.Types.ObjectId(petId);
+                }
                 conversation = new Conversation(newConvoData);
                 await conversation.save();
             } else {
-                // 5. Nếu đã có -> CẬP NHẬT
-                console.log(`[Socket.IO] Using EXISTING conversation: ${conversation._id}`);
                 conversation.lastMessage = content;
                 conversation.lastMessageDate = Date.now();
                 await conversation.save();
             }
 
-            // 6. Lưu tin nhắn
+            // B. Lưu Message
             const newMessage = new Message({
                 conversationId: conversation._id,
                 sender: senderObjectId,
@@ -155,9 +200,56 @@ socket.on('send_message', async ({ senderId, recipientId, content, petId, conver
             });
             await newMessage.save();
 
-            // 7. Gửi socket
-            io.to(recipientId).emit('receive_message', newMessage);
-            socket.emit('receive_message', newMessage);
+            // C. Populate thông tin Sender để hiển thị đẹp ở Frontend
+            // (Frontend cần avatar, name của người gửi ngay lập tức)
+            const populatedMessage = await newMessage.populate('sender', 'name avatarUrl');
+
+            // D. Socket: Gửi tin nhắn
+            // Gửi cho người nhận
+            io.to(recipientId).emit('receive_message', populatedMessage);
+            // Gửi lại cho người gửi (để xác nhận đã lưu thành công và cập nhật UI chính xác)
+            socket.emit('receive_message', populatedMessage);
+
+            // E. Xử lý Notification (Chạy song song không cần await để tin nhắn đi nhanh hơn)
+            (async () => {
+                const senderInfo = await User.findById(senderObjectId).select('name');
+                const notification = new Notification({
+                    recipientId: recipientObjectId,
+                    senderId: senderObjectId,
+                    type: 'message_received',
+                    title: `Tin nhắn mới từ ${senderInfo?.name || 'Người dùng'}`,
+                    message: content.substring(0, 50) + (content.length > 50 ? '...' : ''),
+                    relatedResource: { resourceType: 'Conversation', resourceId: conversation._id },
+                    actionUrl: `/chat`, // Frontend sẽ dùng cái này để redirect
+                    isRead: false
+                });
+                await notification.save();
+
+                const unreadNotifCount = await Notification.countDocuments({
+                    recipientId: recipientObjectId, isRead: false
+                });
+
+                // Bắn thông báo real-time
+                io.to(recipientId).emit('new_notification', {
+                    notification: notification,
+                    unreadCount: unreadNotifCount
+                });
+
+                // Cập nhật list chat bên trái
+                io.to(recipientId).emit('conversation_updated', {
+                    conversationId: conversation._id,
+                    lastMessage: content,
+                    lastMessageDate: conversation.lastMessageDate,
+                    senderId: senderObjectId // Để biết ai vừa nhắn mà bold lên
+                });
+                
+                // Cập nhật list chat cho chính mình (để nó nhảy lên đầu)
+                socket.emit('conversation_updated', {
+                    conversationId: conversation._id,
+                    lastMessage: content,
+                    lastMessageDate: conversation.lastMessageDate
+                });
+            })().catch(err => console.error("Notification Error:", err));
 
         } catch (err) {
             console.error('!!! [Socket.IO] ERROR:', err);
@@ -166,13 +258,27 @@ socket.on('send_message', async ({ senderId, recipientId, content, petId, conver
 
     // Đánh dấu đã đọc
     socket.on('mark_as_read', async ({ senderId, recipientId }) => {
-        try {
-            await Message.updateMany(
-                { sender: senderId, recipient: recipientId, isRead: false },
-                { $set: { isRead: true } }
-            );
-            io.to(senderId).emit('messages_read', { byUser: recipientId });
-        } catch (err) { console.error(err); }
+        console.log(`\n3️⃣ [DEBUG SERVER] Nhận lệnh 'mark_as_read'`);
+    console.log(`   👉 Người đọc (Recipient): ${recipientId}`);
+    console.log(`   👉 Người cần báo tin (Sender): ${senderId}`);
+       try {
+        const Message = require('./models/Message'); // Import model
+
+        // 1. Cập nhật DB: Tìm tất cả tin nhắn từ Sender gửi cho Recipient mà chưa đọc -> set đã đọc
+        await Message.updateMany(
+            { sender: senderId, recipient: recipientId, isRead: false },
+            { $set: { isRead: true } }
+        );
+
+        console.log(`[Socket] User ${recipientId} marked messages from ${senderId} as read`);
+
+        // 2. Báo ngược lại cho người Gửi (Sender) biết là tin nhắn đã được đọc
+        // gửi kèm 'byUser' là ID của người vừa đọc
+        io.to(senderId).emit('messages_read', { byUser: recipientId });
+
+    } catch (err) {
+        console.error("Error marking as read:", err);
+    }
     });
 
     socket.on('disconnect', () => {
@@ -234,6 +340,11 @@ process.on('SIGINT', cleanup);
 process.on('SIGTERM', cleanup);
 
 // ======================================================
+
+// 404 handler - Must come before error handler
+app.use((req, res) => {
+  res.status(404).json({ msg: 'Route not found' });
+});
 
 // Centralized JSON error handler (keeps frontend from parsing HTML)
 const errorHandler = require('./middleware/errorHandler');

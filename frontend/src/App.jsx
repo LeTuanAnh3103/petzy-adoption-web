@@ -17,6 +17,7 @@ import DonatePage from "./components/DonatePage";
 import Login from "./components/Auth/Login";
 import AdminLogin from "./components/Auth/AdminLogin";
 import Register from "./components/Auth/Register";
+import VerifyEmail from "./components/Auth/VerifyEmail";
 import PublicRoute from "./components/PublicRoute";
 import AuthCallback from "./components/Auth/AuthCallback";
 import ForgotPassword from "./components/Auth/ForgotPassword";
@@ -34,7 +35,6 @@ import CreatePetPost from "./components/CreatePetPost";
 import AdminFeedback from "./pages/AdminFeedback";
 import ProfilePage from "./pages/ProfilePage";
 import ChatPage from "./pages/ChatPage";
-import InboxPage from "./pages/InboxPage";
 import CareGuidesPage from "./pages/CareGuidesPage";
 import CareGuideDetailPage from "./pages/CareGuideDetailPage";
 import AdminCareGuides from "./pages/AdminCareGuides";
@@ -60,7 +60,7 @@ function App() {
     const fetchPets = async () => {
       try {
         await new Promise((resolve) => setTimeout(resolve, 500));
-        const response = await fetch("http://localhost:5000/api/pets");
+        const response = await fetch("http://localhost:3000/api/pets");
         const data = await response.json();
         setPets(data);
       } catch (error) {
@@ -92,7 +92,7 @@ function App() {
       const token = localStorage.getItem("token");
       try {
         const response = await fetch(
-          `http://localhost:5000/api/admin/pets/${petId}`,
+          `http://localhost:3000/api/admin/pets/${petId}`,
           {
             method: "DELETE",
             headers: { "x-auth-token": token },
@@ -193,6 +193,14 @@ function AppContent({ pets, isSplashScreenVisible, isFadingOut }) {
                 element={
                   <PublicRoute>
                     <Register />
+                  </PublicRoute>
+                }
+              />
+              <Route
+                path="/verify-email"
+                element={
+                  <PublicRoute>
+                    <VerifyEmail />
                   </PublicRoute>
                 }
               />
@@ -322,14 +330,6 @@ function AppContent({ pets, isSplashScreenVisible, isFadingOut }) {
                 element={
                   <ProtectedRoute>
                     <ChatPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/inbox"
-                element={
-                  <ProtectedRoute>
-                    <InboxPage />
                   </ProtectedRoute>
                 }
               />

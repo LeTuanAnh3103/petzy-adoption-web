@@ -40,7 +40,7 @@ const AskQuestionPage = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.post(
-        "http://localhost:5000/api/qa",
+        "http://localhost:3000/api/qa",
         { title, content, tags: selectedTags },
         { headers: { "x-auth-token": token } }
       );

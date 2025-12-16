@@ -30,7 +30,7 @@ const AdminHeader = ({ onToggleSidebar }) => {
   // Setup Socket.IO for real-time notifications
   useEffect(() => {
     if (user?.role === "admin") {
-      socketRef.current = io("http://localhost:5000");
+      socketRef.current = io("http://localhost:3000");
 
       socketRef.current.on("connect", () => {
         console.log("[Socket.IO] Connected to server");
@@ -57,7 +57,7 @@ const AdminHeader = ({ onToggleSidebar }) => {
     const lastViewed = localStorage.getItem("notificationLastViewed");
     try {
       const response = await fetch(
-        "http://localhost:5000/api/admin/notification-count" +
+        "http://localhost:3000/api/admin/notification-count" +
           (lastViewed ? `?since=${lastViewed}` : ""),
         {
           headers: { "x-auth-token": token },
@@ -97,7 +97,7 @@ const AdminHeader = ({ onToggleSidebar }) => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        "http://localhost:5000/api/admin/notifications",
+        "http://localhost:3000/api/admin/notifications",
         {
           headers: { "x-auth-token": token },
         }

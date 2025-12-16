@@ -33,7 +33,7 @@ const CommunityQAPage = () => {
     try {
       const params = { page, limit: 10 };
       if (selectedTag) params.tag = selectedTag;
-      const res = await axios.get("http://localhost:5000/api/qa", { params });
+      const res = await axios.get("http://localhost:3000/api/qa", { params });
       setQuestions(res.data);
     } catch (err) {
       console.error(err);
@@ -83,7 +83,7 @@ const CommunityQAPage = () => {
                 if (!url) return null;
                 return url.startsWith("http")
                   ? url
-                  : `http://localhost:5000${url}`;
+                  : `http://localhost:3000${url}`;
               };
 
               const avatarUrl = getAvatarUrl();
@@ -173,7 +173,7 @@ const CommunityQAPage = () => {
                               try {
                                 const token = localStorage.getItem("token");
                                 await axios.post(
-                                  `http://localhost:5000/api/qa/${q._id}/answer`,
+                                  `http://localhost:3000/api/qa/${q._id}/answer`,
                                   { content: answerText },
                                   { headers: { "x-auth-token": token } }
                                 );

@@ -14,7 +14,7 @@ const AdminFeedback = () => {
   const fetchFeedback = async () => {
     const token = localStorage.getItem("token");
     try {
-      const response = await fetch("http://localhost:5000/api/admin/feedback", {
+      const response = await fetch("http://localhost:3000/api/admin/feedback", {
         headers: { "x-auth-token": token },
       });
       const data = await response.json();
@@ -34,7 +34,7 @@ const AdminFeedback = () => {
   const handleMarkAsRead = async (id) => {
     const token = localStorage.getItem("token");
     try {
-      await fetch(`http://localhost:5000/api/admin/feedback/${id}/read`, {
+      await fetch(`http://localhost:3000/api/admin/feedback/${id}/read`, {
         method: "PUT",
         headers: { "x-auth-token": token },
       });

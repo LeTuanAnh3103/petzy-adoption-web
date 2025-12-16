@@ -9,6 +9,13 @@ const UserSchema = new mongoose.Schema({
   facebookId: { type: String },
   resetPasswordToken: { type: String },
   resetPasswordExpires: { type: Date },
+  // Email verification fields
+  isEmailVerified: {
+    type: Boolean,
+    default: false
+  },
+  verificationCode: { type: String },
+  verificationCodeExpires: { type: Date },
   avatarUrl: { 
     type: String, 
     default: '/uploads/default-avatar.png' // << Bạn cần tự thêm ảnh này vào /uploads

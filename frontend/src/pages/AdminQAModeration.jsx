@@ -22,7 +22,7 @@ const AdminQAModeration = () => {
     try {
       const token = localStorage.getItem("token");
       const res = await axios.get(
-        "http://localhost:5000/api/qa/admin/pending",
+        "http://localhost:3000/api/qa/admin/pending",
         {
           headers: { "x-auth-token": token },
         }
@@ -39,7 +39,7 @@ const AdminQAModeration = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.post(
-        `http://localhost:5000/api/qa/${id}/approve`,
+        `http://localhost:3000/api/qa/${id}/approve`,
         {},
         { headers: { "x-auth-token": token } }
       );

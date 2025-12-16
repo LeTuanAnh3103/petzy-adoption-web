@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import AdminNav from "../components/AdminNav";
 import AdminHeader from "../components/AdminHeader";
 
-const API = "http://localhost:5000";
+const API = "http://localhost:3000";
 
 function AdminCareGuides() {
   const [guides, setGuides] = useState([]);

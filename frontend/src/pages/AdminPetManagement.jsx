@@ -31,7 +31,7 @@ const AdminPetManagement = () => {
       const token = localStorage.getItem("token");
       try {
         const response = await fetch(
-          "http://localhost:5000/api/admin/all-pets",
+          "http://localhost:3000/api/admin/all-pets",
           {
             headers: { "x-auth-token": token },
           }
@@ -104,7 +104,7 @@ const AdminPetManagement = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        `http://localhost:5000/api/admin/pets/${petToDelete}`,
+        `http://localhost:3000/api/admin/pets/${petToDelete}`,
         {
           method: "DELETE",
           headers: { "x-auth-token": token },
@@ -132,7 +132,7 @@ const AdminPetManagement = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        `http://localhost:5000/api/admin/pets/${petId}`,
+        `http://localhost:3000/api/admin/pets/${petId}`,
         {
           method: "PATCH",
           headers: {
@@ -161,7 +161,7 @@ const AdminPetManagement = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        `http://localhost:5000/api/admin/pets/${petId}`,
+        `http://localhost:3000/api/admin/pets/${petId}`,
         {
           method: "PATCH",
           headers: {

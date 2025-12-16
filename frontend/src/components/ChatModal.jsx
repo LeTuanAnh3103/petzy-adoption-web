@@ -1,13 +1,13 @@
 // frontend/src/components/ChatModal.jsx
 import React, { useState, useEffect, useContext, useRef } from "react";
 import { AuthContext } from "../context/AuthContext";
-import { useSocket } from "../context/SocketContext";
+import { useSocket } from "../hooks/useSocket.js";
 import { useTranslation } from "react-i18next";
 
 const ChatModal = ({ recipient, onClose }) => {
   const { t } = useTranslation();
   const { user } = useContext(AuthContext);
-  const socket = useSocket();
+  const { socket } = useSocket();
 
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState("");
@@ -18,7 +18,7 @@ const ChatModal = ({ recipient, onClose }) => {
     const fetchMessages = async () => {
       const token = localStorage.getItem("token");
       const response = await fetch(
-        `http://localhost:5000/api/chat/messages/${recipient._id}`,
+        `http://localhost:3000/api/chat/messages/${recipient._id}`,
         {
           headers: { "x-auth-token": token },
         }

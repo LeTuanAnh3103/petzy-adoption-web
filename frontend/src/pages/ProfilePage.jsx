@@ -8,7 +8,7 @@ import { User, Lock, FileText, Camera, Edit3 } from "lucide-react"; // Import Ic
 // Hàm trợ giúp lấy URL ảnh
 const getImageUrl = (url) => {
   if (!url) return "https://via.placeholder.com/150"; // Ảnh mặc định nếu chưa có avatar
-  return url.startsWith("http") ? url : `http://localhost:5000${url}`;
+  return url.startsWith("http") ? url : `http://localhost:3000${url}`;
 };
 
 // === COMPONENT CON: SỬA HỒ SƠ ===
@@ -43,7 +43,7 @@ const EditProfile = ({ user, onProfileUpdate }) => {
     }
 
     try {
-      const response = await fetch("http://localhost:5000/api/auth/me", {
+      const response = await fetch("http://localhost:3000/api/auth/me", {
         method: "PUT",
         headers: { "x-auth-token": token },
         body: formData,
@@ -182,7 +182,7 @@ const ChangePassword = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/change-password",
+        "http://localhost:3000/api/auth/change-password",
         {
           method: "PUT",
           headers: {
@@ -269,13 +269,13 @@ const MyPosts = ({ userId }) => {
   const [error, setError] = useState("");
 
   const getImageUrl = (url) =>
-    url.startsWith("http") ? url : `http://localhost:5000${url}`;
+    url.startsWith("http") ? url : `http://localhost:3000${url}`;
 
   useEffect(() => {
     const fetchMyPets = async () => {
       const token = localStorage.getItem("token");
       try {
-        const response = await fetch("http://localhost:5000/api/pets/myposts", {
+        const response = await fetch("http://localhost:3000/api/pets/myposts", {
           headers: { "x-auth-token": token },
         });
         const data = await response.json();

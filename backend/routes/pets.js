@@ -4,7 +4,7 @@ const router = express.Router();
 const { uploadPet } = require('../middleware/upload');
 // Import Middleware
 const auth = require('../middleware/auth');
-const { createPetLimiter } = require('../middleware/rateLimiter');
+// const { createPetLimiter } = require('../middleware/rateLimiter');
 
 // Import Controller
 const petController = require('../controllers/petController');
@@ -12,7 +12,7 @@ const petController = require('../controllers/petController');
 // @route   POST api/pets
 // @desc    Đăng tin thú cưng mới
 // @access  Private
-router.post('/', [auth, createPetLimiter, uploadPet.single('image')], petController.createPet);
+router.post('/', [auth, uploadPet.single('image')], petController.createPet);
 
 // @route   GET api/pets
 // @desc    Lấy tất cả thú cưng (CHO TRANG HOME VÀ ADOPT)

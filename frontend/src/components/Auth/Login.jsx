@@ -3,11 +3,11 @@ import React, { useState, useContext, useEffect } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AuthContext } from "../../context/AuthContext";
+import API_BASE_URL from "../../config/api";
 import { Eye, EyeOff } from "lucide-react";
 import heroBg from "../../assets/BG.png";
 import corgi from "../../assets/corgi.jpg";
 import golden from "../../assets/golden-retriever.jpg";
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
 const Login = () => {
   const [formData, setFormData] = useState({ email: "", password: "" });
@@ -53,13 +53,22 @@ const Login = () => {
     e.preventDefault();
     setError("");
     try {
-      const response = await fetch(`${API_BASE}/api/auth/login`, {
+      const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.msg || "Failed to login");
+
+      // Store token with remember me flag
+      const tokenData = {
+        token: data.token,
+        rememberMe: rememberMe,
+        loginTime: new Date().getTime(),
+      };
+      localStorage.setItem("authToken", JSON.stringify(tokenData));
+
       login(data.token);
       navigate("/");
     } catch (err) {
@@ -147,7 +156,7 @@ const Login = () => {
         {/* Social Icons Footer */}
         <div className="social-footer">
           <a
-            href="http://localhost:5000/api/auth/google"
+            href={`${API_BASE_URL.replace("/api", "")}/api/auth/google`}
             className="social-link google"
           >
             {/* Icon Google đơn giản hóa màu xám để giống ảnh footer */}
@@ -156,7 +165,7 @@ const Login = () => {
             </svg>
           </a>
           <a
-            href="http://localhost:5000/api/auth/facebook"
+            href={`${API_BASE_URL.replace("/api", "")}/api/auth/facebook`}
             className="social-link facebook"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">

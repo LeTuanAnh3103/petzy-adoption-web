@@ -34,9 +34,15 @@ if not MONGO_URI:
 DB_NAME = "pet_adoption_db"
 COLLECTION_NAME = "pets"
 
+# ==========================================
+# TẠO ĐƯỜNG DẪN TỚI FOLDER AI/MODELS
+# ==========================================
+# AI_MODELS_DIR = backend/../ai/models = pet-adoption-project/ai/models
+AI_MODELS_DIR = os.path.join(BASE_DIR, "..", "ai", "models")
+
 # Tạo đường dẫn tuyệt đối tới các file model
-RECOMMENDER_MODEL_PATH = os.path.join(BASE_DIR, "pet_recommender_model.pkl")
-MODERATION_MODEL_PATH = os.path.join(BASE_DIR, "moderation_model.pkl")
+RECOMMENDER_MODEL_PATH = os.path.join(AI_MODELS_DIR, "pet_recommender_model.pkl")
+MODERATION_MODEL_PATH = os.path.join(AI_MODELS_DIR, "moderation_model.pkl")
 
 # Kết nối MongoDB
 try:

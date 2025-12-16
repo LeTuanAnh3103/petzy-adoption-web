@@ -17,7 +17,6 @@ print("   - pet_specific.csv: 70+ mẫu pet-specific (tự thu thập)")
 print("   - Augmented examples: 5 mẫu bổ sung\n")
 
 # 1. COLLECT DATA - Thu thập dữ liệu từ nhiều nguồn
-print("⏳ Đang đọc dữ liệu...")
 try:
     df_big = pd.read_csv('general_toxic.csv') # Dữ liệu xã hội (Clean/Hate)
     if 'free_text' in df_big.columns: df_big.rename(columns={'free_text': 'text'}, inplace=True)

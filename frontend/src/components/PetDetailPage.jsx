@@ -42,7 +42,7 @@ const PetDetailPage = ({ allPets }) => {
       setError("");
 
       try {
-        const response = await fetch(`http://localhost:5000/api/pets/${petId}`);
+        const response = await fetch(`http://localhost:3000/api/pets/${petId}`);
         const data = await response.json();
 
         if (!response.ok) {
@@ -120,7 +120,7 @@ const PetDetailPage = ({ allPets }) => {
   // Xử lý URL ảnh
   const imageUrl = pet.image_url?.startsWith("http")
     ? pet.image_url
-    : `http://localhost:5000${pet.image_url}`;
+    : `http://localhost:3000${pet.image_url}`;
 
   // Logic hiển thị
   const isWaiting =

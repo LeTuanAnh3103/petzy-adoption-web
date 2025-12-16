@@ -29,7 +29,7 @@ const AdminProfile = () => {
       const formData = new FormData();
       formData.append("name", name);
       const res = await axios.put(
-        "http://localhost:5000/api/auth/me",
+        "http://localhost:3000/api/auth/me",
         formData,
         {
           headers: { "x-auth-token": token },
@@ -52,7 +52,7 @@ const AdminProfile = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.post(
-        "http://localhost:5000/api/auth/change-password",
+        "http://localhost:3000/api/auth/change-password",
         { currentPassword, newPassword },
         { headers: { "x-auth-token": token } }
       );

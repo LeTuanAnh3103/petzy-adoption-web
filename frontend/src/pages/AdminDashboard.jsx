@@ -37,7 +37,7 @@ const AdminDashboard = () => {
     const fetchStats = async () => {
       const token = localStorage.getItem("token");
       try {
-        const response = await fetch("http://localhost:5000/api/admin/stats", {
+        const response = await fetch("http://localhost:3000/api/admin/stats", {
           headers: { "x-auth-token": token },
         });
         const result = await response.json();

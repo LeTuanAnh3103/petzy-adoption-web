@@ -28,7 +28,7 @@ const AdminReports = () => {
         const responses = await Promise.all(
           statuses.map((status) =>
             axios.get(
-              `http://localhost:5000/api/qa/admin/reports?status=${status}`,
+              `http://localhost:3000/api/qa/admin/reports?status=${status}`,
               { headers: { "x-auth-token": token } }
             )
           )
@@ -51,7 +51,7 @@ const AdminReports = () => {
     try {
       const token = localStorage.getItem("token");
       const res = await axios.get(
-        `http://localhost:5000/api/qa/admin/reports?status=${statusFilter}`,
+        `http://localhost:3000/api/qa/admin/reports?status=${statusFilter}`,
         { headers: { "x-auth-token": token } }
       );
       setReports(res.data);
@@ -66,7 +66,7 @@ const AdminReports = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.patch(
-        `http://localhost:5000/api/qa/admin/reports/${reportId}`,
+        `http://localhost:3000/api/qa/admin/reports/${reportId}`,
         { status, isViolation },
         { headers: { "x-auth-token": token } }
       );
@@ -77,7 +77,7 @@ const AdminReports = () => {
         const responses = await Promise.all(
           statuses.map((state) =>
             axios.get(
-              `http://localhost:5000/api/qa/admin/reports?status=${state}`,
+              `http://localhost:3000/api/qa/admin/reports?status=${state}`,
               { headers: { "x-auth-token": token } }
             )
           )

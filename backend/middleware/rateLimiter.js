@@ -1,13 +1,35 @@
 const rateLimit = require('express-rate-limit');
 
+// Helper function to get safe IPv6 key
+const getSafeKey = (req) => {
+  // Use X-Forwarded-For header if behind proxy (like Docker/nginx)
+  const forwarded = req.headers['x-forwarded-for'];
+  if (forwarded) {
+    return forwarded.split(',')[0].trim();
+  }
+  return req.socket.remoteAddress || req.connection.remoteAddress || req.ip || 'unknown';
+};
+
 // === GENERAL API RATE LIMITER ===
-// Limit: 100 requests per 15 minutes per IP
+// Limit: 500 requests per 15 minutes per IP (increased for development)
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100,
+  max: 500, // Increased from 100 for development
   message: 'Too many requests from this IP, please try again after 15 minutes',
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: (req) => {
+    // In development, use user ID if authenticated, otherwise use IP
+    if (req.user && req.user.id) {
+      return req.user.id;
+    }
+    // Fallback to IP
+    const forwarded = req.headers['x-forwarded-for'];
+    if (forwarded) {
+      return forwarded.split(',')[0].trim();
+    }
+    return req.socket.remoteAddress || req.connection.remoteAddress || req.ip || 'unknown';
+  },
   skip: (req) => {
     // Skip rate limiting for health check
     if (req.path === '/health') return true;
@@ -24,6 +46,7 @@ const loginLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   skipSuccessfulRequests: true, // Don't count successful logins
+  keyGenerator: getSafeKey,
 });
 
 // === REGISTER RATE LIMITER ===
@@ -34,6 +57,7 @@ const registerLimiter = rateLimit({
   message: 'Too many registration attempts, please try again after 1 hour',
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: getSafeKey,
 });
 
 // === CREATE PET POST RATE LIMITER ===
@@ -45,7 +69,7 @@ const createPetLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => {
-    return req.user ? req.user._id : req.ip;
+    return req.user ? req.user._id : getSafeKey(req);
   }
 });
 
@@ -58,7 +82,7 @@ const chatLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => {
-    return req.user ? req.user._id : req.ip;
+    return req.user ? req.user._id : getSafeKey(req);
   }
 });
 
@@ -71,7 +95,7 @@ const postQuestionLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => {
-    return req.user ? req.user._id : req.ip;
+    return req.user ? req.user._id : getSafeKey(req);
   }
 });
 
@@ -84,7 +108,7 @@ const postAnswerLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => {
-    return req.user ? req.user._id : req.ip;
+    return req.user ? req.user._id : getSafeKey(req);
   }
 });
 
@@ -97,7 +121,7 @@ const upvoteLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => {
-    return req.user ? req.user._id : req.ip;
+    return req.user ? req.user._id : getSafeKey(req);
   }
 });
 
@@ -110,7 +134,7 @@ const replyLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => {
-    return req.user ? req.user._id : req.ip;
+    return req.user ? req.user._id : getSafeKey(req);
   }
 });
 
@@ -123,7 +147,7 @@ const reportLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => {
-    return req.user ? req.user._id : req.ip;
+    return req.user ? req.user._id : getSafeKey(req);
   }
 });
 
@@ -136,7 +160,7 @@ const feedbackLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => {
-    return req.user ? req.user._id : req.ip;
+    return req.user ? req.user._id : getSafeKey(req);
   }
 });
 

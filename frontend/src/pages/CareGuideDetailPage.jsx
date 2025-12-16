@@ -24,7 +24,7 @@ const CareGuideDetailPage = () => {
   const fetchGuide = async () => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/care-guides/${id}`
+        `http://localhost:3000/api/care-guides/${id}`
       );
       const data = await response.json();
       setGuide(data);
@@ -48,7 +48,7 @@ const CareGuideDetailPage = () => {
 
   const getImageUrl = (url) => {
     if (!url) return "/path/to/default-guide.jpg";
-    return url.startsWith("http") ? url : `http://localhost:5000${url}`;
+    return url.startsWith("http") ? url : `http://localhost:3000${url}`;
   };
 
   if (loading) {

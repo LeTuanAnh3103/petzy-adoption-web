@@ -1,0 +1,5 @@
+Model,Accuracy,Precision,Recall,F1-Score,Train Time (s),Size (KB)
+LinearSVC (Current),0.8887,0.7331,0.5931,0.6557,2.44,8683.9
+Logistic Regression,0.8529,0.5654,0.7657,0.6505,2.37,5556.8
+Naive Bayes,0.8429,0.5458,0.7211,0.6214,1.08,7900.5
+Random Forest,0.8413,0.5528,0.5863,0.5691,8.53,7983.9

@@ -16,7 +16,7 @@ const UserManagementPage = () => {
   const fetchUsers = async () => {
     const token = localStorage.getItem("token");
     try {
-      const response = await fetch("http://localhost:5000/api/admin/users", {
+      const response = await fetch("http://localhost:3000/api/admin/users", {
         headers: { "x-auth-token": token },
       });
       const data = await response.json();
@@ -38,7 +38,7 @@ const UserManagementPage = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        `http://localhost:5000/api/admin/users${endpoint}`,
+        `http://localhost:3000/api/admin/users${endpoint}`,
         {
           method,
           headers: {

@@ -15,7 +15,7 @@ const AdminPetApproval = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        "http://localhost:5000/api/admin/pending-pets",
+        "http://localhost:3000/api/admin/pending-pets",
         {
           headers: { "x-auth-token": token },
         }
@@ -40,7 +40,7 @@ const AdminPetApproval = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        `http://localhost:5000/api/admin/approve/${petId}`,
+        `http://localhost:3000/api/admin/approve/${petId}`,
         {
           method: "PUT",
           headers: { "x-auth-token": token },
@@ -59,7 +59,7 @@ const AdminPetApproval = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        `http://localhost:5000/api/admin/reject/${petId}`,
+        `http://localhost:3000/api/admin/reject/${petId}`,
         {
           method: "PUT",
           headers: { "x-auth-token": token },

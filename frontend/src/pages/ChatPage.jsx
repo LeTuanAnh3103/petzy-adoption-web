@@ -6,18 +6,20 @@ import { useSocket } from "../hooks/useSocket.js";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import SeaBackground from "../components/SeaBackground";
+import AdoptionRequestModal from "../components/AdoptionRequestModal";
 
 // Hàm trợ giúp sửa lỗi link ảnh
 const getImageUrl = (url) => {
-  if (!url) return "/path/to/your/default-avatar.png";
+  if (!url)
+    return "https://res.cloudinary.com/dho7cgmhk/image/upload/v1707289700/default-avatar_kx2hg5.jpg";
   if (url.startsWith("http")) return url;
-  return `http://localhost:5000${url}`;
+  return `http://localhost:3000${url}`;
 };
 
 const ChatPage = () => {
   const { t } = useTranslation();
   const { user } = useContext(AuthContext);
-  const socket = useSocket();
+  const { socket } = useSocket();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -31,15 +33,14 @@ const ChatPage = () => {
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [conversations, setConversations] = useState([]);
   const [loadingConversations, setLoadingConversations] = useState(true);
+  const [isSending, setIsSending] = useState(false);
   const messagesEndRef = useRef(null);
   const chatBodyRef = useRef(null);
   const prevMessagesLengthRef = useRef(0);
 
-  // Dùng petContext từ location state hoặc từ conversation đã load
   const petContext = initialPetContext || loadedPetContext;
-
-  // === 1. THÊM STATE CHO NÚT BÁO CÁO ===
   const [isMarking, setIsMarking] = useState(false);
+  const [showAdoptionModal, setShowAdoptionModal] = useState(false);
 
   // --- Logic Gợi ý Tin nhắn ---
   const allSuggestionKeys = [
@@ -62,9 +63,10 @@ const ChatPage = () => {
     setRandomSuggestions(getRandomSuggestions());
   }, []);
 
-  // --- Logic tính toán tin nhắn ---
+  // --- Logic tính toán ID tin nhắn để hiện Avatar "Đã xem" ---
   const lastReadMessageId = useMemo(() => {
     if (!messages || messages.length === 0) return null;
+    // Duyệt ngược từ dưới lên để tìm tin nhắn cuối cùng của MÌNH mà đã được đọc
     for (let i = messages.length - 1; i >= 0; i--) {
       const msg = messages[i];
       if (msg.sender === user._id && msg.isRead) {
@@ -85,6 +87,12 @@ const ChatPage = () => {
     return null;
   }, [messages, user]);
 
+  useEffect(() => {
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission();
+    }
+  }, []);
+
   const formatTime = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleString("vi-VN", {
@@ -95,37 +103,25 @@ const ChatPage = () => {
     });
   };
 
-  // === 2. THÊM LOGIC XỬ LÝ BÁO CÁO ===
-  // Kiểm tra quyền: User hiện tại có phải là chủ Pet không?
   const isPetOwner =
     petContext &&
     user &&
     (petContext.postedBy === user._id || petContext.postedBy?._id === user._id);
-  // Kiểm tra trạng thái: Pet có đang tìm chủ không?
+
   const isAvailable =
     petContext &&
     (petContext.status === "Approved" ||
       petContext.status === "Available for adoption");
 
-  // Hàm xử lý khi bấm nút
   const handleMarkAdopted = async () => {
-    if (
-      !window.confirm(
-        t("chat.confirmAdopt", {
-          defaultValue: "Xác nhận: Bạn đã trao bé thú cưng này cho chủ mới?",
-        })
-      )
-    ) {
-      return;
-    }
+    if (!window.confirm(t("chat.confirmAdopt"))) return;
 
     setIsMarking(true);
     const token = localStorage.getItem("token");
 
     try {
-      // Gọi API PUT /api/pets/:petId/mark-adopted
       const response = await fetch(
-        `http://localhost:5000/api/pets/${petContext._id}/mark-adopted`,
+        `http://localhost:3000/api/pets/${petContext._id}/mark-adopted`,
         {
           method: "PUT",
           headers: { "x-auth-token": token },
@@ -133,15 +129,7 @@ const ChatPage = () => {
       );
 
       if (!response.ok) throw new Error("Failed to update status");
-
-      alert(
-        t("chat.reportSuccess", {
-          defaultValue:
-            "Báo cáo thành công! Pet đã được đánh dấu là đã nhận nuôi.",
-        })
-      );
-
-      // Chuyển hướng về trang quản lý
+      alert(t("chat.reportSuccess"));
       navigate("/profile");
     } catch (err) {
       alert(err.message);
@@ -149,18 +137,15 @@ const ChatPage = () => {
       setIsMarking(false);
     }
   };
-  // ====================================
 
-  // Load danh sách conversations
+  // --- Load danh sách conversations ---
   useEffect(() => {
     const fetchConversations = async () => {
       const token = localStorage.getItem("token");
       try {
         const response = await fetch(
-          "http://localhost:5000/api/chat/conversations",
-          {
-            headers: { "x-auth-token": token },
-          }
+          "http://localhost:3000/api/chat/conversations",
+          { headers: { "x-auth-token": token } }
         );
         const data = await response.json();
         if (!response.ok) throw new Error(data.msg || "Failed to fetch");
@@ -171,71 +156,124 @@ const ChatPage = () => {
         setLoadingConversations(false);
       }
     };
-    if (user) {
-      fetchConversations();
-    }
+    if (user) fetchConversations();
   }, [user]);
 
-  // Lấy người đối diện
+  // --- Socket: Listen for conversation updates ---
+  useEffect(() => {
+    if (!socket) return;
+    const handleConversationUpdated = (updatedConvo) => {
+      setConversations((prevConvos) => {
+        const updated = prevConvos.map((convo) => {
+          if (convo._id === updatedConvo.conversationId) {
+            return {
+              ...convo,
+              lastMessage: updatedConvo.lastMessage,
+              lastMessageDate: updatedConvo.lastMessageDate,
+            };
+          }
+          return convo;
+        });
+        return updated.sort((a, b) => {
+          const dateA = new Date(a.lastMessageDate || a.createdAt);
+          const dateB = new Date(b.lastMessageDate || b.createdAt);
+          return dateB - dateA;
+        });
+      });
+    };
+    socket.on("conversation_updated", handleConversationUpdated);
+    return () => socket.off("conversation_updated", handleConversationUpdated);
+  }, [socket]);
+
   const getOtherUser = (participants) => {
     return participants.find((p) => p._id !== user._id);
   };
 
+  // --- Hàm báo cáo đã đọc (dùng cho onFocus/onClick) ---
   const emitMarkAsRead = () => {
-    if (socket && recipient && user) {
-      socket.emit("mark_as_read", {
-        senderId: recipient._id,
-        recipientId: user._id,
+    if (socket && recipient && user && messages.length > 0) {
+      // ⚠️ FIX: Lấy ID an toàn (dù sender là object hay string)
+      const hasUnread = messages.some((msg) => {
+        const senderId =
+          typeof msg.sender === "object" ? msg.sender._id : msg.sender;
+        return senderId === recipient._id && !msg.isRead;
       });
+
+      console.log("🔍 [DEBUG CHECK]", { hasUnread }); // Log để kiểm tra lại
+
+      if (hasUnread) {
+        console.log("👀 [Frontend] Emit mark_as_read NOW!");
+        socket.emit("mark_as_read", {
+          senderId: recipient._id,
+          recipientId: user._id,
+        });
+
+        // Update UI ngay lập tức
+        setMessages((prev) =>
+          prev.map((msg) => {
+            const senderId =
+              typeof msg.sender === "object" ? msg.sender._id : msg.sender;
+            return senderId === recipient._id ? { ...msg, isRead: true } : msg;
+          })
+        );
+      }
     }
   };
 
+  // --- Auto Select Conversation ---
   useEffect(() => {
-    if (!recipient) {
-      navigate("/inbox", { replace: true });
-      return;
+    if (!recipient && !loadingConversations && conversations.length > 0) {
+      const firstConvo = conversations[0];
+      const otherUser = getOtherUser(firstConvo.participants);
+      if (otherUser) {
+        navigate("/chat", {
+          state: { recipient: otherUser, conversationId: firstConvo._id },
+          replace: true,
+        });
+      }
     }
+  }, [recipient, loadingConversations, conversations, navigate]);
+
+  // --- Fetch Messages ---
+  useEffect(() => {
+    if (!recipient) return;
     const token = localStorage.getItem("token");
 
     const fetchData = async () => {
       try {
-        await fetch(
-          `http://localhost:5000/api/chat/mark-read/${recipient._id}`,
-          {
-            method: "PUT",
-            headers: { "x-auth-token": token },
-          }
-        );
+        // Mark as read API call (để đảm bảo khi refresh vẫn tính là đọc)
+        if (recipient?._id) {
+          await fetch(
+            `http://localhost:3000/api/chat/mark-read/${recipient._id}`,
+            {
+              method: "PUT",
+              headers: { "x-auth-token": token },
+            }
+          );
+        }
       } catch (err) {
         console.error("Failed to mark messages as read", err);
       }
 
-      // Ưu tiên dùng conversationId nếu có, nếu không dùng recipientId
       let url;
       if (conversationId) {
-        url = `http://localhost:5000/api/chat/conversations/${conversationId}/messages`;
-
-        // Nếu chưa có petContext, load thông tin conversation để lấy petId
+        url = `http://localhost:3000/api/chat/conversations/${conversationId}/messages`;
         if (!initialPetContext) {
           try {
             const convoResponse = await fetch(
-              `http://localhost:5000/api/chat/conversations/${conversationId}`,
+              `http://localhost:3000/api/chat/conversations/${conversationId}`,
               { headers: { "x-auth-token": token } }
             );
             const convoData = await convoResponse.json();
-
-            // Nếu conversation có pet (đã được populate từ backend)
             if (convoData.pet) {
-              // Nếu pet chỉ có _id (string), cần fetch đầy đủ
               if (typeof convoData.pet === "string") {
-                const petResponse = await fetch(
-                  `http://localhost:5000/api/pets/${convoData.pet}`,
+                const petRes = await fetch(
+                  `http://localhost:3000/api/pets/${convoData.pet}`,
                   { headers: { "x-auth-token": token } }
                 );
-                const petData = await petResponse.json();
+                const petData = await petRes.json();
                 setLoadedPetContext(petData);
               } else {
-                // Pet đã được populate, dùng luôn
                 setLoadedPetContext(convoData.pet);
               }
             }
@@ -245,70 +283,130 @@ const ChatPage = () => {
         }
       } else {
         const petQuery = petContext?._id ? `?petId=${petContext._id}` : "";
-        url = `http://localhost:5000/api/chat/messages/${recipient._id}${petQuery}`;
+        url = `http://localhost:3000/api/chat/messages/${recipient._id}${petQuery}`;
       }
 
       const response = await fetch(url, { headers: { "x-auth-token": token } });
       const data = await response.json();
       setMessages(data);
-      emitMarkAsRead();
     };
     fetchData();
-  }, [recipient, navigate, petContext, conversationId]);
+  }, [recipient, conversationId, petContext]); // Remove navigate to avoid loop
 
+  // --- CORE SOCKET LOGIC (SỬA LỖI REALTIME TẠI ĐÂY) ---
   useEffect(() => {
-    if (!socket) return;
+    if (!socket || !recipient) return;
+
+    console.log("🔗 [ChatPage] Subscribing socket events for:", recipient.name);
+
+    // 1. Nhận tin nhắn mới
     const handleReceiveMessage = (message) => {
-      setMessages((prev) => [...prev, message]);
-      if (message.sender === recipient._id) {
-        emitMarkAsRead();
+      // Xác định xem tin nhắn có thuộc cuộc hội thoại hiện tại không
+      const isFromCurrentChat = message.sender === recipient._id;
+
+      setMessages((prev) => {
+        // Optimistic Update: Nếu đang chat, set isRead = true luôn
+        const msgToStore = isFromCurrentChat
+          ? { ...message, isRead: true }
+          : message;
+        return [...prev, msgToStore];
+      });
+
+      // Nếu đang mở khung chat -> Báo lại cho bên kia biết "Tao đọc rồi"
+      if (isFromCurrentChat) {
+        console.log("👀 [Auto-Read] Báo đã xem ngay cho:", recipient._id);
+        socket.emit("mark_as_read", {
+          senderId: recipient._id,
+          recipientId: user._id,
+        });
       }
     };
+
+    // 2. Nhận tín hiệu "Đối phương đã xem"
     const handleMessagesRead = ({ byUser }) => {
+      console.log("✅ [Socket] Đối phương đã xem:", byUser);
       if (byUser === recipient._id) {
-        setMessages((prev) => prev.map((msg) => ({ ...msg, isRead: true })));
+        setMessages((prevMessages) => {
+          return prevMessages.map((msg) => {
+            // Tìm tin nhắn MÌNH gửi -> Đổi thành đã đọc
+            if (msg.sender === user._id) {
+              return { ...msg, isRead: true };
+            }
+            return msg;
+          });
+        });
       }
     };
+
+    const handleNewNotification = (notificationData) => {
+      console.log("📬 New notification:", notificationData);
+    };
+
     socket.on("receive_message", handleReceiveMessage);
     socket.on("messages_read", handleMessagesRead);
+    socket.on("new_notification", handleNewNotification);
+
     return () => {
       socket.off("receive_message", handleReceiveMessage);
       socket.off("messages_read", handleMessagesRead);
+      socket.off("new_notification", handleNewNotification);
     };
-  }, [socket, recipient]);
+  }, [socket, recipient, user]);
 
+  // --- Scroll Logic ---
   useEffect(() => {
-    // Chỉ auto-scroll trong 2 trường hợp:
-    // 1. Load lần đầu
-    // 2. Có tin nhắn mới (messages tăng lên)
     if (isInitialLoad) {
       messagesEndRef.current?.scrollIntoView({ behavior: "instant" });
       setIsInitialLoad(false);
     } else if (messages.length > prevMessagesLengthRef.current) {
-      // Kiểm tra xem user có đang ở gần cuối không
       if (chatBodyRef.current) {
         const { scrollTop, scrollHeight, clientHeight } = chatBodyRef.current;
         const isNearBottom = scrollHeight - scrollTop - clientHeight < 150;
-
-        // Chỉ scroll nếu đang ở gần cuối
         if (isNearBottom) {
           messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
         }
       }
     }
-
     prevMessagesLengthRef.current = messages.length;
   }, [messages]);
 
+  // --- Send Message Logic ---
   const sendSocketMessage = (content) => {
-    if (!content || !socket || !recipient || !user) return;
-    socket.emit("send_message", {
-      senderId: user._id,
-      recipientId: recipient._id,
-      content: content,
-      petId: petContext?._id || null,
-      conversationId: conversationId || null,
-    });
+    if (isSending) return;
+    if (!content || !recipient || !user) return;
+
+    const token = localStorage.getItem("token");
+    setIsSending(true);
+
+    fetch("http://localhost:3000/api/chat/send", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        recipientId: recipient._id,
+        content: content,
+      }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data._id) {
+          setMessages((prev) => [...prev, data]);
+          if (socket) {
+            socket.emit("send_message", {
+              senderId: user._id,
+              recipientId: recipient._id,
+              content: content,
+              petId: petContext?._id || null,
+              conversationId: conversationId || null,
+              messageId: data._id,
+            });
+          }
+        }
+      })
+      .catch((err) => console.error("Error sending:", err))
+      .finally(() => setIsSending(false));
   };
 
   const handleSendMessage = (e) => {
@@ -316,7 +414,6 @@ const ChatPage = () => {
     if (!newMessage.trim()) return;
     sendSocketMessage(newMessage);
     setNewMessage("");
-    // Scroll xuống sau khi gửi
     setTimeout(() => {
       messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, 100);
@@ -324,17 +421,46 @@ const ChatPage = () => {
 
   const handleSendSuggestion = (messageKey) => {
     sendSocketMessage(t(messageKey));
-    // Scroll xuống sau khi gửi
     setTimeout(() => {
       messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, 100);
+  };
+
+  // Handle adoption request submission
+  const handleAdoptionSubmit = async (formData) => {
+    const token = localStorage.getItem("token");
+    const response = await fetch(
+      "http://localhost:3000/api/adoption-requests",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-auth-token": token,
+        },
+        body: JSON.stringify({
+          petId: petContext._id,
+          ...formData,
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.msg || "Failed to submit adoption request");
+    }
+
+    const data = await response.json();
+    alert(
+      "Adoption request submitted successfully! Admin will review your request."
+    );
+    return data;
   };
 
   if (!recipient) return null;
 
   return (
     <div className="chat-page-container">
-      {/* Sidebar bên trái - Danh sách conversations */}
+      {/* Sidebar */}
       <div className="chat-sidebar">
         <div className="chat-sidebar-header">
           <h2>Chats</h2>
@@ -353,7 +479,6 @@ const ChatPage = () => {
               const otherUser = getOtherUser(convo.participants);
               if (!otherUser) return null;
               const isActive = recipient && otherUser._id === recipient._id;
-
               return (
                 <div
                   key={convo._id}
@@ -383,7 +508,7 @@ const ChatPage = () => {
         </div>
       </div>
 
-      {/* Khung chat bên phải */}
+      {/* Main Chat Area */}
       <motion.div
         className="chat-modal"
         initial={{ opacity: 0, scale: 0.98 }}
@@ -397,28 +522,24 @@ const ChatPage = () => {
             className="chat-header-avatar"
           />
           <h3>{recipient.name}</h3>
-        </div>
 
-        {petContext && (
-          <>
-            <div className="chat-pet-context">
-              <img
-                src={getImageUrl(petContext.image_url)}
-                alt={petContext.name}
-              />
-              <span>
-                {t("chat.conversationAbout", {
-                  defaultValue: "Đoạn chat nhận nuôi",
-                })}
-                <strong> {petContext.name}</strong>
-              </span>
-            </div>
-          </>
-        )}
+          {/* Adoption Request Button - Show only if there's a pet context and user is NOT the owner */}
+          {petContext && !isPetOwner && isAvailable && (
+            <button
+              className="adoption-request-btn"
+              onClick={() => setShowAdoptionModal(true)}
+              title="Request to adopt this pet"
+            >
+              🐾 Request Adoption
+            </button>
+          )}
+        </div>
 
         <div className="chat-body" ref={chatBodyRef}>
           {messages.map((msg, index) => {
-            const isMyMessage = msg.sender === user._id;
+            const senderId =
+              typeof msg.sender === "object" ? msg.sender._id : msg.sender;
+            const isMyMessage = senderId === user._id;
             return (
               <div
                 key={msg._id || index}
@@ -445,7 +566,8 @@ const ChatPage = () => {
                     {formatTime(msg.createdAt)}
                   </div>
                 </div>
-                {/* Trạng thái Đã gửi */}
+
+                {/* Status: Sent */}
                 {msg._id === lastMyMessageId && !msg.isRead && (
                   <div
                     style={{
@@ -460,7 +582,8 @@ const ChatPage = () => {
                     {t("chat.sent", { defaultValue: "Đã gửi" })}
                   </div>
                 )}
-                {/* Trạng thái Đã xem */}
+
+                {/* Status: Seen (Tiny Avatar) */}
                 {msg._id === lastReadMessageId && (
                   <img
                     src={getImageUrl(recipient.avatarUrl)}
@@ -475,7 +598,7 @@ const ChatPage = () => {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Banner xác nhận nhận nuôi - Luôn hiển thị nếu đủ điều kiện */}
+        {/* Adoption Banner */}
         {isPetOwner && isAvailable && petContext && (
           <div className="adoption-confirm-banner">
             <div className="adoption-confirm-card">
@@ -509,7 +632,6 @@ const ChatPage = () => {
               className="chat-suggestions"
               style={{ background: "transparent", border: "none" }}
             >
-              {/* Gợi ý tin nhắn */}
               {randomSuggestions.map((key, index) => (
                 <button
                   key={key}
@@ -528,16 +650,27 @@ const ChatPage = () => {
           <input
             type="text"
             value={newMessage}
+            onFocus={emitMarkAsRead} // Trigger khi focus
+            onClick={emitMarkAsRead} // Trigger khi click
             onChange={(e) => setNewMessage(e.target.value)}
             placeholder={t("chat.typeMessage", {
               defaultValue: "Type a message...",
             })}
+            disabled={isSending}
           />
-          <button type="submit" className="send-button">
-            {t("chat.send", { defaultValue: "Send" })}
+          <button type="submit" className="send-button" disabled={isSending}>
+            {isSending ? "..." : t("chat.send", { defaultValue: "Send" })}
           </button>
         </form>
       </motion.div>
+
+      {/* Adoption Request Modal */}
+      <AdoptionRequestModal
+        isOpen={showAdoptionModal}
+        onClose={() => setShowAdoptionModal(false)}
+        pet={petContext}
+        onSubmit={handleAdoptionSubmit}
+      />
     </div>
   );
 };

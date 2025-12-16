@@ -13,7 +13,7 @@ const Header = () => {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const location = useLocation();
-  const socket = useSocket();
+  const { socket } = useSocket();
   const [unreadCount, setUnreadCount] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -48,7 +48,7 @@ const Header = () => {
     if (!token) return;
     try {
       const response = await fetch(
-        "http://localhost:5000/api/chat/unread-count",
+        "http://localhost:3000/api/chat/unread-count",
         {
           headers: { "x-auth-token": token },
         }
@@ -91,7 +91,7 @@ const Header = () => {
   };
   const getImageUrl = (url) => {
     if (!url) return ""; // Trả về rỗng nếu không có url
-    return url.startsWith("http") ? url : `http://localhost:5000${url}`;
+    return url.startsWith("http") ? url : `http://localhost:3000${url}`;
   };
   // --- SỬA 2: Thêm hàm lấy tên cuối ---
   /**
@@ -175,7 +175,7 @@ const Header = () => {
         <LanguageSwitcher />
         {user ? (
           <div className="user-menu">
-            <NavLink to="/inbox" className="inbox-link">
+            <NavLink to="/chat" className="inbox-link">
               <Bell size={20} />
               {unreadCount > 0 && (
                 <span className="inbox-badge">{unreadCount}</span>
