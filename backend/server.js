@@ -145,140 +145,114 @@ socket.on('join_room', (userId) => {
     });
 
     // 2. Xử lý gửi tin nhắn
-    socket.on('send_message', async ({ senderId, recipientId, content, petId, conversationId }) => {
-        console.log(`[Socket.IO] Msg from ${senderId} to ${recipientId}`);
+socket.on('send_message', async (data) => {
+        // Log xem dữ liệu nhận được là gì
+        console.log("🔥 [Socket Server] Received Data:", data);
 
         try {
-            // --- VALIDATION: Tránh crash server ---
-            if (!mongoose.Types.ObjectId.isValid(senderId) || !mongoose.Types.ObjectId.isValid(recipientId)) {
-                console.error("❌ Invalid ID provided");
+            // --- SỬA LỖI LOGIC LẤY DATA ---
+            
+            // 1. Xử lý Recipient (Người nhận)
+            const rawRecipient = data.recipient || data.recipientId;
+            const targetRecipientId = (typeof rawRecipient === 'object' && rawRecipient !== null) 
+                ? rawRecipient._id 
+                : rawRecipient;
+
+            // 2. Xử lý Sender (Người gửi)
+            const rawSender = data.sender || data.senderId;
+            const senderId = (typeof rawSender === 'object' && rawSender !== null) 
+                ? rawSender._id 
+                : rawSender;
+            
+            // Lấy tên người gửi
+            const senderName = (typeof rawSender === 'object' && rawSender?.name) 
+                ? rawSender.name 
+                : (data.senderName || 'Người dùng');
+
+            // --- FIX LỖI AVATAR TẠI ĐÂY ---
+            // Socket không có 'req' hay 'user'. Dữ liệu phải được gửi từ Client (data)
+            // hoặc query từ DB (nhưng query DB sẽ chậm, nên ưu tiên lấy từ data client gửi lên)
+            let safeAvatarUrl = "";
+            
+            if (typeof rawSender === 'object' && rawSender?.avatarUrl) {
+                safeAvatarUrl = rawSender.avatarUrl;
+            } else if (data.senderAvatarUrl) {
+                safeAvatarUrl = data.senderAvatarUrl; // Client nên gửi kèm field này để chắc chắn
+            } else {
+                safeAvatarUrl = "https://cdn-icons-png.flaticon.com/512/149/149071.png"; // Avatar mặc định nếu không có
+            }
+
+            const { content, conversationId } = data;
+
+            console.log(`   👉 Forwarding msg from ${senderId} to ${targetRecipientId}`);
+
+            // Nếu không tìm thấy ID người nhận -> Dừng lại
+            if (!targetRecipientId) {
+                console.error("   ❌ ERROR: targetRecipientId is MISSING! Check your data fields.");
                 return;
             }
 
-            const senderObjectId = new mongoose.Types.ObjectId(senderId);
-            const recipientObjectId = new mongoose.Types.ObjectId(recipientId);
-
-            let conversation;
-
-            // A. Tìm hoặc Tạo Conversation
-            if (conversationId && mongoose.Types.ObjectId.isValid(conversationId)) {
-                conversation = await Conversation.findById(conversationId);
-            }
-
-            if (!conversation) {
-                let query = { participants: { $all: [senderObjectId, recipientObjectId] } };
-                if (petId && mongoose.Types.ObjectId.isValid(petId)) {
-                    query.pet = new mongoose.Types.ObjectId(petId);
+            // 1. Gửi tin nhắn real-time cho người nhận (receive_message)
+            io.to(targetRecipientId.toString()).emit('receive_message', {
+                ...data,
+                sender: { // Chuẩn hóa lại object sender trả về cho frontend
+                    _id: senderId,
+                    name: senderName,
+                    avatarUrl: safeAvatarUrl
                 }
-                conversation = await Conversation.findOne(query);
-            }
-
-            if (!conversation) {
-                const newConvoData = {
-                    participants: [senderObjectId, recipientObjectId],
-                    lastMessage: content,
-                    lastMessageDate: Date.now()
-                };
-                if (petId && mongoose.Types.ObjectId.isValid(petId)) {
-                    newConvoData.pet = new mongoose.Types.ObjectId(petId);
-                }
-                conversation = new Conversation(newConvoData);
-                await conversation.save();
-            } else {
-                conversation.lastMessage = content;
-                conversation.lastMessageDate = Date.now();
-                await conversation.save();
-            }
-
-            // B. Lưu Message
-            const newMessage = new Message({
-                conversationId: conversation._id,
-                sender: senderObjectId,
-                recipient: recipientObjectId,
-                content: content,
-                isRead: false
             });
-            await newMessage.save();
 
-            // C. Populate thông tin Sender để hiển thị đẹp ở Frontend
-            // (Frontend cần avatar, name của người gửi ngay lập tức)
-            const populatedMessage = await newMessage.populate('sender', 'name avatarUrl');
-
-            // D. Socket: Gửi tin nhắn
-            // Gửi cho người nhận
-            io.to(recipientId).emit('receive_message', populatedMessage);
-            // Gửi lại cho người gửi (để xác nhận đã lưu thành công và cập nhật UI chính xác)
-            socket.emit('receive_message', populatedMessage);
-
-            // E. Xử lý Notification (Chạy song song không cần await để tin nhắn đi nhanh hơn)
-            (async () => {
-                const senderInfo = await User.findById(senderObjectId).select('name');
-                const notification = new Notification({
-                    recipientId: recipientObjectId,
-                    senderId: senderObjectId,
-                    type: 'message_received',
-                    title: `Tin nhắn mới từ ${senderInfo?.name || 'Người dùng'}`,
-                    message: content.substring(0, 50) + (content.length > 50 ? '...' : ''),
-                    relatedResource: { resourceType: 'Conversation', resourceId: conversation._id },
-                    actionUrl: `/chat`, // Frontend sẽ dùng cái này để redirect
+            // 2. Cập nhật Conversation List (Danh sách chat bên trái)
+            if (conversationId) {
+                io.to(targetRecipientId.toString()).emit('conversation_updated', {
+                    conversationId: conversationId,
+                    lastMessage: content,
+                    lastMessageDate: new Date(),
+                    senderId: senderId,
                     isRead: false
                 });
-                await notification.save();
+            }
 
-                const unreadNotifCount = await Notification.countDocuments({
-                    recipientId: recipientObjectId, isRead: false
-                });
-
-                // Bắn thông báo real-time
-                io.to(recipientId).emit('new_notification', {
-                    notification: notification,
-                    unreadCount: unreadNotifCount
-                });
-
-                // Cập nhật list chat bên trái
-                io.to(recipientId).emit('conversation_updated', {
-                    conversationId: conversation._id,
-                    lastMessage: content,
-                    lastMessageDate: conversation.lastMessageDate,
-                    senderId: senderObjectId // Để biết ai vừa nhắn mà bold lên
-                });
-                
-                // Cập nhật list chat cho chính mình (để nó nhảy lên đầu)
-                socket.emit('conversation_updated', {
-                    conversationId: conversation._id,
-                    lastMessage: content,
-                    lastMessageDate: conversation.lastMessageDate
-                });
-            })().catch(err => console.error("Notification Error:", err));
+            // // 3. Bắn Notification
+            // io.to(targetRecipientId.toString()).emit('new_notification', {
+            //     title: `Tin nhắn mới từ ${senderName}`,
+            //     message: content.substring(0, 50) + (content.length > 50 ? '...' : ''),
+            //     type: 'message_received',
+            //     senderId: {
+            //         _id: senderId,
+            //         name: senderName,
+            //         avatarUrl: safeAvatarUrl // ✅ Đã sửa: Biến này giờ chắc chắn tồn tại
+            //     },
+            //     conversationId: conversationId
+            // });
 
         } catch (err) {
-            console.error('!!! [Socket.IO] ERROR:', err);
+            console.error('!!! [Socket.IO] Error forwarding message:', err);
         }
     });
 
     // Đánh dấu đã đọc
-    socket.on('mark_as_read', async ({ senderId, recipientId }) => {
-        console.log(`\n3️⃣ [DEBUG SERVER] Nhận lệnh 'mark_as_read'`);
-    console.log(`   👉 Người đọc (Recipient): ${recipientId}`);
-    console.log(`   👉 Người cần báo tin (Sender): ${senderId}`);
-       try {
-        const Message = require('./models/Message'); // Import model
+ socket.on('mark_as_read', async ({ senderId, recipientId }) => {
+        // senderId: Là ID của người GỬI tin nhắn gốc (người cần nhìn thấy chữ "Đã xem")
+        // recipientId: Là ID của người vừa ĐỌC tin nhắn (người đang online)
 
-        // 1. Cập nhật DB: Tìm tất cả tin nhắn từ Sender gửi cho Recipient mà chưa đọc -> set đã đọc
-        await Message.updateMany(
-            { sender: senderId, recipient: recipientId, isRead: false },
-            { $set: { isRead: true } }
-        );
+        try {
+            // 1. Cập nhật Database (nếu chưa cập nhật qua API)
+            // const Message = require('./models/Message'); 
+            // await Message.updateMany(
+            //    { sender: senderId, recipient: recipientId, isRead: false },
+            //    { $set: { isRead: true } }
+            // );
 
-        console.log(`[Socket] User ${recipientId} marked messages from ${senderId} as read`);
+            console.log(`[Socket] 👁️ User ${recipientId} saw messages from ${senderId}`);
 
-        // 2. Báo ngược lại cho người Gửi (Sender) biết là tin nhắn đã được đọc
-        // gửi kèm 'byUser' là ID của người vừa đọc
-        io.to(senderId).emit('messages_read', { byUser: recipientId });
+            // 2. QUAN TRỌNG NHẤT: Báo cho người GỬI (senderId) biết là tin đã được đọc
+            // Gửi sự kiện 'messages_read' về cho senderId
+            io.to(senderId).emit('messages_read', { byUser: recipientId });
 
-    } catch (err) {
-        console.error("Error marking as read:", err);
-    }
+        } catch (err) {
+            console.error("Error marking read:", err);
+        }
     });
 
     socket.on('disconnect', () => {

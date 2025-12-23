@@ -53,7 +53,8 @@ const NotificationSchema = new mongoose.Schema(
         relatedResource: {
             resourceType: {
                 type: String,
-                enum: ['pet', 'adoption_request', 'qa', 'feedback', 'user'],
+                // Đã thêm 'Conversation' vào danh sách enum này
+                enum: ['pet', 'adoption_request', 'qa', 'feedback', 'user', 'Conversation'],
                 default: null
             },
             resourceId: {
@@ -99,7 +100,13 @@ const NotificationSchema = new mongoose.Schema(
             default: null
         }
     },
-    { timestamps: true }
+    { 
+        timestamps: true,
+        // --- QUAN TRỌNG: THÊM 2 DÒNG NÀY ---
+        // Để khi res.json() trả về frontend, nó sẽ kèm theo trường 'timeAgo'
+        toJSON: { virtuals: true },
+        toObject: { virtuals: true }
+    }
 );
 
 // Index để query nhanh
@@ -109,6 +116,9 @@ NotificationSchema.index({ createdAt: -1 });
 
 // Virtual: lấy thời gian từ khi tạo
 NotificationSchema.virtual('timeAgo').get(function() {
+    // Nếu không có createdAt (lỗi data), trả về chuỗi rỗng
+    if (!this.createdAt) return '';
+
     const now = new Date();
     const diffMs = now - this.createdAt;
     const diffMins = Math.floor(diffMs / 60000);

@@ -4,6 +4,7 @@ const router = express.Router();
 const auth = require('../middleware/auth');
 const Conversation = require('../models/Conversation');
 const Message = require('../models/Message');
+const notificationController = require('../controllers/notificationController');
 
 // @route   GET /api/chat/conversations
 // @desc    Lấy tất cả các cuộc hội thoại của user
@@ -185,6 +186,36 @@ router.put('/mark-read/:messageId', auth, async (req, res) => {
     }
 });
 
+// @route   GET /api/chat/sync-conversations
+// @desc    Chạy 1 lần để cập nhật lastMessage cho các đoạn chat cũ
+// @access  Public (hoặc Private tùy bạn)
+router.get('/sync-conversations', async (req, res) => {
+    try {
+        const conversations = await Conversation.find();
+        
+        let count = 0;
+        for (const convo of conversations) {
+            // Tìm tin nhắn cuối cùng thực sự trong bảng Message
+            const lastMsg = await Message.findOne({ conversationId: convo._id })
+                .sort({ createdAt: -1 }); // Mới nhất lên đầu
+
+            if (lastMsg) {
+                // Cập nhật ngược lại vào Conversation
+                convo.lastMessage = lastMsg.content;
+                convo.lastMessageSender = lastMsg.sender;
+                convo.lastMessageDate = lastMsg.createdAt;
+                await convo.save();
+                count++;
+            }
+        }
+        
+        res.json({ msg: `Đã đồng bộ thành công ${count} cuộc hội thoại.` });
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Server Error');
+    }
+});
+
 // @route   POST /api/chat/send
 // @desc    Gửi tin nhắn cho user khác
 // @access  Private
@@ -228,8 +259,38 @@ router.post('/send', auth, async (req, res) => {
         // Update lastMessage in conversation
         conversation.lastMessage = content;
         conversation.lastMessageTime = new Date();
+        conversation.lastMessageSender = req.user.id;
         await conversation.save();
+        
+        if (req.user.id.toString() !== recipientId.toString()) {
+            try {
+                // Gọi hàm createAndEmitNotification bạn đã viết bên notificationController
+                await notificationController.createAndEmitNotification({
+                    recipientId: recipientId,           // Người nhận thông báo
+                    senderId: req.user.id,              // Người gửi (gây ra thông báo)
+                    type: 'message_received',           // Loại thông báo (để frontend hiện icon tin nhắn)
+                    title: `Tin nhắn mới từ ${message.sender.name}`, // Tiêu đề
+                    message: content,                   // Nội dung tóm tắt
+                    relatedResource: {
+                        resourceType: 'Conversation', 
+                        resourceId: conversation._id 
+                    },
+                    actionUrl: `/chat`,                 // Link khi bấm vào thông báo
+                    isRead: false,
+                    sender: message.sender 
+                });
+            } catch (notifErr) {
+                // Nếu lỗi tạo thông báo thì log ra thôi, ĐỪNG để nó chặn việc gửi tin nhắn
+                console.error("Lỗi tạo thông báo:", notifErr.message);
+            }
+        }
 
+const io = req.app.get('socketio');
+if (io) {
+            // 2. Phát sự kiện tới người nhận NGAY TẠI ĐÂY
+            // Lưu ý: recipientId phải khớp với room mà client join
+            io.to(recipientId).emit('receiveMessage', message); 
+        }
         res.json(message);
 
     } catch (err) {

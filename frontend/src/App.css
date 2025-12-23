@@ -2439,22 +2439,22 @@ body.auth-page #root {
 }
 /* Nút CHAT (Phụ - Viền Teal) */
 .chat-button {
-  flex: 1;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-
-  padding: 18px 30px;
+  padding: 12px 32px;
   background-color: transparent;
-  border: 2px solid #2a9d8f;
+  border: 2px solid #51aba0;
   color: #2a9d8f;
-
   font-size: 1.1rem;
   font-weight: 700;
   border-radius: 50px;
   cursor: pointer;
   transition: all 0.3s ease;
+  width: auto;
+  min-width: unset;
+  max-width: 100%;
 }
 
 .chat-button:hover {
@@ -2511,13 +2511,11 @@ body.auth-page #root {
 .chat-button {
   display: inline-block;
 
-  background-color: #aac633; /* Màu xanh lá cây */
+  background-color: var(--secondary); /* Màu xanh lá cây */
 
   color: white;
 
   padding: 15px 30px;
-
-  border-radius: 8px;
 
   text-decoration: none;
 
@@ -2529,17 +2527,20 @@ body.auth-page #root {
 
   font-size: 1rem;
 
-  transition: background-color 0.2s;
+  box-shadow: 0 4px 15px rgba(70, 130, 120, 0.4);
+  transition: all 0.3s ease;
+  border: none; /* Vì border: none nên hover đừng set border-color */
+  cursor: pointer;
 }
 
-.adoption-button:hover,
+/* .adoption-button:hover,
 .chat-button:hover {
   background-color: #aac633;
 
   box-shadow: 0 2px 2px 1px rgb(0, 0, 0, 0.5);
 
   transform: translateY(-2px);
-}
+} */
 
 .adoption-button i,
 .chat-button i {
@@ -6820,11 +6821,19 @@ body.auth-page .header {
   padding-bottom: 10px;
   overflow-y: auto;
   display: flex;
+  scroll-behavior: smooth;
   flex-direction: column;
   gap: 12px;
   background-color: #fff;
 }
-
+.last-message-preview {
+  font-size: 0.9rem;
+  color: #65676b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px; /* Chỉnh tùy độ rộng sidebar */
+}
 .chat-message-wrapper {
   display: flex;
   align-items: flex-end;
@@ -6854,7 +6863,7 @@ body.auth-page .header {
   align-self: flex-end;
 }
 .chat-message-wrapper.sent .chat-message {
-  background-color: #0084ff;
+  background-color: var(--secondary);
   color: white;
   border-bottom-right-radius: 4px;
 }
@@ -6893,7 +6902,7 @@ body.auth-page .header {
   border-color: #0084ff;
 }
 .chat-footer button {
-  background-color: #0084ff;
+  background-color: white;
   color: white;
   border: none;
   border-radius: 50%;
@@ -6903,11 +6912,12 @@ body.auth-page .header {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.2s;
   flex-shrink: 0;
+  transition: transform 0.2s;
 }
 .chat-footer button:hover {
-  background-color: #0073e6;
+  background-color: white;
+  transform: translateY(-2px);
 }
 
 /* ========================================= */
@@ -7037,12 +7047,30 @@ body.auth-page .header {
   top: -5px; /* Dịch lên trên */
   right: -8px; /* Dịch sang phải */
   background-color: #dc3545; /* Màu đỏ */
-  color: white;
+  color: white !important;
   font-size: 0.7rem; /* Cỡ chữ số */
   font-weight: bold;
   padding: 2px 6px;
   border-radius: 50%; /* Bo tròn */
   border: 1px solid white; /* Viền trắng */
+}
+
+/* Trạng thái mặc định (khi chưa scroll) */
+.bell-icon {
+  color: white; /* Màu trắng khi ở trên cùng */
+  transition: color 0.2s ease;
+  cursor: pointer;
+}
+
+/* Trạng thái khi đã scroll (được thêm class .scrolled) */
+.bell-icon.scrolled {
+  color: #555; /* Màu xám #555 khi cuộn xuống */
+}
+
+/* Trạng thái Hover (ghi đè cả 2 trạng thái trên) */
+.bell-icon:hover {
+  color: #f45e3d !important; /* Màu cam khi di chuột vào */
+  /* Dùng !important để chắc chắn nó đè được các class khác */
 }
 
 /* ========================================= */
@@ -8322,14 +8350,14 @@ body.auth-page .header {
     font-size: 1.2rem;
   }
 
-  .chat-button,
+  /* .chat-button,
   .adoption-button {
     width: auto;
     max-width: 100%;
     text-align: center;
     padding: 12px 25px;
     font-size: 0.95rem;
-  }
+  } */
 
   .recommendation-section {
     padding: 0 15px 30px !important;

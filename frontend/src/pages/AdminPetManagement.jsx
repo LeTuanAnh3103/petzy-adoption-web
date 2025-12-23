@@ -132,14 +132,13 @@ const AdminPetManagement = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        `http://localhost:3000/api/admin/pets/${petId}`,
+        `http://localhost:3000/api/admin/approve/${petId}`,
         {
-          method: "PATCH",
+          method: "PUT",
           headers: {
             "x-auth-token": token,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ status: "Approved" }),
         }
       );
       const data = await response.json();

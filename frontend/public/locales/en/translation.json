@@ -9,7 +9,8 @@
     "welcome": "Welcome, {{name}}!",
     "logout": "Logout",
     "postPet": "Rehoming",
-    "services": "Services"
+    "services": "Services",
+    "chat": "Chat"
   },
   "homePage": {
     "heroTitle": "Because Every <1>Paw</1> <2>Matters</2>",

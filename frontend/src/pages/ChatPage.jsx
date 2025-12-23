@@ -7,7 +7,9 @@ import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import SeaBackground from "../components/SeaBackground";
 import AdoptionRequestModal from "../components/AdoptionRequestModal";
-
+import axios from "axios";
+import { Send as LucideSend } from "lucide-react";
+import { toast } from "react-toastify";
 // Hàm trợ giúp sửa lỗi link ảnh
 const getImageUrl = (url) => {
   if (!url)
@@ -34,6 +36,7 @@ const ChatPage = () => {
   const [conversations, setConversations] = useState([]);
   const [loadingConversations, setLoadingConversations] = useState(true);
   const [isSending, setIsSending] = useState(false);
+
   const messagesEndRef = useRef(null);
   const chatBodyRef = useRef(null);
   const prevMessagesLengthRef = useRef(0);
@@ -66,15 +69,22 @@ const ChatPage = () => {
   // --- Logic tính toán ID tin nhắn để hiện Avatar "Đã xem" ---
   const lastReadMessageId = useMemo(() => {
     if (!messages || messages.length === 0) return null;
-    // Duyệt ngược từ dưới lên để tìm tin nhắn cuối cùng của MÌNH mà đã được đọc
+
+    // Duyệt ngược từ dưới lên để tìm tin nhắn MỚI NHẤT của MÌNH mà đã được đọc
     for (let i = messages.length - 1; i >= 0; i--) {
       const msg = messages[i];
-      if (msg.sender === user._id && msg.isRead) {
-        return msg._id;
+
+      // Chuẩn hóa ID
+      const senderId =
+        typeof msg.sender === "object" ? msg.sender._id : msg.sender;
+
+      // Nếu tin này là của mình VÀ đã đọc (isRead = true)
+      if (senderId.toString() === user._id.toString() && msg.isRead) {
+        return msg._id; // Trả về ID tin nhắn này để hiển thị avatar
       }
     }
     return null;
-  }, [messages, user]);
+  }, [messages, user._id]);
 
   const lastMyMessageId = useMemo(() => {
     if (!messages || messages.length === 0) return null;
@@ -103,15 +113,34 @@ const ChatPage = () => {
     });
   };
 
-  const isPetOwner =
-    petContext &&
-    user &&
-    (petContext.postedBy === user._id || petContext.postedBy?._id === user._id);
+  const isPetOwner = useMemo(() => {
+    if (!petContext || !user) return false;
+    const ownerId = petContext.postedBy?._id || petContext.postedBy;
+    // So sánh dạng String để tránh lỗi ObjectId vs String
+    return ownerId?.toString() === user._id?.toString();
+  }, [petContext, user]);
 
-  const isAvailable =
-    petContext &&
-    (petContext.status === "Approved" ||
-      petContext.status === "Available for adoption");
+  const isAvailable = useMemo(() => {
+    if (!petContext) return false;
+    const status = petContext.status || "";
+    // Kiểm tra bao quát các trường hợp status
+    return (
+      status === "Approved" ||
+      status === "Available" || // Thêm trường hợp này
+      status === "Available for adoption" ||
+      status.toLowerCase() === "available" // Check không phân biệt hoa thường
+    );
+  }, [petContext]);
+  useEffect(() => {
+    console.log("🔍 Debug Adoption Button:", {
+      hasPetContext: !!petContext,
+      isPetOwner: isPetOwner, // Phải là FALSE mới hiện nút
+      isAvailable: isAvailable, // Phải là TRUE mới hiện nút
+      petStatus: petContext?.status,
+      myId: user?._id,
+      ownerId: petContext?.postedBy,
+    });
+  }, [petContext, isPetOwner, isAvailable, user]);
 
   const handleMarkAdopted = async () => {
     if (!window.confirm(t("chat.confirmAdopt"))) return;
@@ -170,6 +199,8 @@ const ChatPage = () => {
               ...convo,
               lastMessage: updatedConvo.lastMessage,
               lastMessageDate: updatedConvo.lastMessageDate,
+              lastMessageSender:
+                updatedConvo.senderId || updatedConvo.lastMessageSender,
             };
           }
           return convo;
@@ -189,26 +220,21 @@ const ChatPage = () => {
     return participants.find((p) => p._id !== user._id);
   };
 
-  // --- Hàm báo cáo đã đọc (dùng cho onFocus/onClick) ---
+  // --- Hàm báo cáo đã đọc ---
   const emitMarkAsRead = () => {
     if (socket && recipient && user && messages.length > 0) {
-      // ⚠️ FIX: Lấy ID an toàn (dù sender là object hay string)
       const hasUnread = messages.some((msg) => {
         const senderId =
           typeof msg.sender === "object" ? msg.sender._id : msg.sender;
         return senderId === recipient._id && !msg.isRead;
       });
 
-      console.log("🔍 [DEBUG CHECK]", { hasUnread }); // Log để kiểm tra lại
-
       if (hasUnread) {
-        console.log("👀 [Frontend] Emit mark_as_read NOW!");
         socket.emit("mark_as_read", {
           senderId: recipient._id,
           recipientId: user._id,
         });
 
-        // Update UI ngay lập tức
         setMessages((prev) =>
           prev.map((msg) => {
             const senderId =
@@ -238,10 +264,9 @@ const ChatPage = () => {
   useEffect(() => {
     if (!recipient) return;
     const token = localStorage.getItem("token");
-
+    setIsInitialLoad(true);
     const fetchData = async () => {
       try {
-        // Mark as read API call (để đảm bảo khi refresh vẫn tính là đọc)
         if (recipient?._id) {
           await fetch(
             `http://localhost:3000/api/chat/mark-read/${recipient._id}`,
@@ -288,48 +313,137 @@ const ChatPage = () => {
 
       const response = await fetch(url, { headers: { "x-auth-token": token } });
       const data = await response.json();
-      setMessages(data);
+
+      const processedMessages = data.map((msg) => {
+        const isFromRecipient =
+          (typeof msg.sender === "object" ? msg.sender._id : msg.sender) ===
+          recipient._id;
+        if (isFromRecipient && !msg.isRead) {
+          return { ...msg, isRead: false };
+        }
+        return msg;
+      });
+
+      // Deduplication client-side (vẫn giữ để an toàn)
+      const dedupedMessages = processedMessages.filter(
+        (msg, idx, arr) =>
+          arr.findIndex(
+            (m) =>
+              m.content === msg.content &&
+              (typeof m.sender === "object" ? m.sender._id : m.sender) ===
+                (typeof msg.sender === "object"
+                  ? msg.sender._id
+                  : msg.sender) &&
+              m.createdAt === msg.createdAt
+          ) === idx
+      );
+      setMessages(dedupedMessages);
     };
     fetchData();
-  }, [recipient, conversationId, petContext]); // Remove navigate to avoid loop
+  }, [recipient, conversationId, petContext]);
 
-  // --- CORE SOCKET LOGIC (SỬA LỖI REALTIME TẠI ĐÂY) ---
+  // --- Auto Scroll Logic ---
+  useEffect(() => {
+    // 1. Nếu chưa gắn ref hoặc chưa có tin nhắn, không làm gì
+    if (!messagesEndRef.current || !messages || messages.length === 0) return;
+
+    if (isInitialLoad) {
+      // 2. Vừa vào trang -> Nhảy xuống đáy NGAY LẬP TỨC
+      messagesEndRef.current.scrollIntoView({ behavior: "instant" });
+      setTimeout(() => {
+        setIsInitialLoad(false);
+      }, 50);
+    } else if (messages.length > prevMessagesLengthRef.current) {
+      // 3. Có tin nhắn mới -> Cuộn mượt
+      const lastMsg = messages[messages.length - 1];
+
+      // --- FIX LỖI Ở ĐÂY: Kiểm tra lastMsg tồn tại trước khi dùng ---
+      if (!lastMsg) return;
+
+      const senderId =
+        typeof lastMsg.sender === "object"
+          ? lastMsg.sender._id
+          : lastMsg.sender;
+      // -----------------------------------------------------------
+
+      const isMyMessage = senderId === user._id;
+
+      if (isMyMessage) {
+        setTimeout(
+          () => messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }),
+          50
+        );
+      } else {
+        if (chatBodyRef.current) {
+          const { scrollTop, scrollHeight, clientHeight } = chatBodyRef.current;
+          const isNearBottom = scrollHeight - scrollTop - clientHeight < 200;
+          if (isNearBottom) {
+            setTimeout(
+              () =>
+                messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }),
+              50
+            );
+          }
+        }
+      }
+    }
+    prevMessagesLengthRef.current = messages.length;
+  }, [messages, recipient, user._id]); // Bỏ isInitialLoad
+
+  // --- CORE SOCKET LOGIC ---
   useEffect(() => {
     if (!socket || !recipient) return;
 
-    console.log("🔗 [ChatPage] Subscribing socket events for:", recipient.name);
-
     // 1. Nhận tin nhắn mới
     const handleReceiveMessage = (message) => {
-      // Xác định xem tin nhắn có thuộc cuộc hội thoại hiện tại không
-      const isFromCurrentChat = message.sender === recipient._id;
+      const senderId =
+        message.sender?._id || message.sender || message.senderId;
+      const isFromCurrentChat = senderId === recipient._id;
+      const isFromMe = senderId === user._id;
+
+      // Nếu tin từ chính mình, bỏ qua (vì đã update optimistic khi gửi)
+      if (isFromMe) return;
 
       setMessages((prev) => {
-        // Optimistic Update: Nếu đang chat, set isRead = true luôn
+        // Chặn trùng lặp
+        const isDuplicate = prev.some(
+          (msg) =>
+            msg._id === message._id ||
+            (msg.messageId && msg.messageId === message._id)
+        );
+        if (isDuplicate) return prev;
+
         const msgToStore = isFromCurrentChat
           ? { ...message, isRead: true }
           : message;
         return [...prev, msgToStore];
       });
 
-      // Nếu đang mở khung chat -> Báo lại cho bên kia biết "Tao đọc rồi"
       if (isFromCurrentChat) {
-        console.log("👀 [Auto-Read] Báo đã xem ngay cho:", recipient._id);
+        console.log("👀 [Realtime] Đang chat -> Báo đã xem ngay!");
         socket.emit("mark_as_read", {
-          senderId: recipient._id,
-          recipientId: user._id,
+          senderId: recipient._id, // Người gửi tin nhắn là họ
+          recipientId: user._id, // Người đọc là mình
         });
       }
     };
 
-    // 2. Nhận tín hiệu "Đối phương đã xem"
+    // 2. Đối phương đã xem
     const handleMessagesRead = ({ byUser }) => {
-      console.log("✅ [Socket] Đối phương đã xem:", byUser);
+      console.log(`✅ [Realtime] User ${byUser} đã xem tin nhắn!`);
+
+      // Nếu người vừa xem đúng là người mình đang chat
       if (byUser === recipient._id) {
         setMessages((prevMessages) => {
+          // Tạo mảng mới để React nhận biết có sự thay đổi (Trigger Re-render)
           return prevMessages.map((msg) => {
-            // Tìm tin nhắn MÌNH gửi -> Đổi thành đã đọc
-            if (msg.sender === user._id) {
+            // ⚠️ QUAN TRỌNG: Chuẩn hóa ID về dạng String để so sánh
+            const msgSenderId =
+              typeof msg.sender === "object" ? msg.sender._id : msg.sender;
+
+            // So sánh ID người gửi tin nhắn (là mình) với ID của user hiện tại
+            if (msgSenderId.toString() === user._id.toString()) {
+              // Nếu đúng là tin của mình gửi -> Cập nhật trạng thái Đã Xem
               return { ...msg, isRead: true };
             }
             return msg;
@@ -338,92 +452,78 @@ const ChatPage = () => {
       }
     };
 
-    const handleNewNotification = (notificationData) => {
-      console.log("📬 New notification:", notificationData);
-    };
+    // const handleNewNotification = (notificationData) => {
+    //   console.log("📬 New notification:", notificationData);
+    // };
 
     socket.on("receive_message", handleReceiveMessage);
     socket.on("messages_read", handleMessagesRead);
-    socket.on("new_notification", handleNewNotification);
+    // socket.on("new_notification", handleNewNotification);
 
     return () => {
       socket.off("receive_message", handleReceiveMessage);
       socket.off("messages_read", handleMessagesRead);
-      socket.off("new_notification", handleNewNotification);
+      //socket.off("new_notification", handleNewNotification);
     };
   }, [socket, recipient, user]);
 
-  // --- Scroll Logic ---
-  useEffect(() => {
-    if (isInitialLoad) {
-      messagesEndRef.current?.scrollIntoView({ behavior: "instant" });
-      setIsInitialLoad(false);
-    } else if (messages.length > prevMessagesLengthRef.current) {
-      if (chatBodyRef.current) {
-        const { scrollTop, scrollHeight, clientHeight } = chatBodyRef.current;
-        const isNearBottom = scrollHeight - scrollTop - clientHeight < 150;
-        if (isNearBottom) {
-          messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-        }
-      }
-    }
-    prevMessagesLengthRef.current = messages.length;
-  }, [messages]);
-
-  // --- Send Message Logic ---
-  const sendSocketMessage = (content) => {
+  // --- 🔥 HÀM GỬI TIN NHẮN CHUNG (SỬA LỖI & TỐI ƯU) ---
+  const performSendMessage = async (content) => {
+    if (!content.trim() || !recipient || !user) return;
     if (isSending) return;
-    if (!content || !recipient || !user) return;
 
-    const token = localStorage.getItem("token");
     setIsSending(true);
+    try {
+      // 1. GỌI API ĐỂ LƯU DB TRƯỚC
+      // (Dùng axios hoặc fetch đều được, ở đây dùng axios cho gọn theo yêu cầu)
+      const token = localStorage.getItem("token");
 
-    fetch("http://localhost:3000/api/chat/send", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        recipientId: recipient._id,
-        content: content,
-      }),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data._id) {
-          setMessages((prev) => [...prev, data]);
-          if (socket) {
-            socket.emit("send_message", {
-              senderId: user._id,
-              recipientId: recipient._id,
-              content: content,
-              petId: petContext?._id || null,
-              conversationId: conversationId || null,
-              messageId: data._id,
-            });
-          }
-        }
-      })
-      .catch((err) => console.error("Error sending:", err))
-      .finally(() => setIsSending(false));
+      // Chú ý: recipient._id lấy từ state của ChatPage, không cần tìm trong conversation
+      const res = await axios.post(
+        "http://localhost:3000/api/chat/send",
+        {
+          recipientId: recipient._id,
+          content: content,
+        },
+        { headers: { "x-auth-token": token } }
+      );
+
+      const savedMessage = res.data; // Tin nhắn đã có _id từ DB
+
+      // 2. GỬI QUA SOCKET (Gửi nguyên cục đã lưu)
+      // socket ở đây là instance, dùng trực tiếp, không cần .current
+      if (socket) {
+        socket.emit("send_message", savedMessage);
+      }
+
+      // 3. CẬP NHẬT UI CỦA CHÍNH MÌNH
+      setMessages((prev) => [...prev, savedMessage]);
+
+      // 4. Scroll xuống
+      setTimeout(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      }, 100);
+    } catch (err) {
+      console.error("Lỗi gửi tin nhắn:", err);
+      alert("Gửi tin nhắn thất bại. Vui lòng thử lại.");
+    } finally {
+      setIsSending(false);
+    }
   };
 
-  const handleSendMessage = (e) => {
+  // Handler cho Form Submit
+  const handleSendMessage = async (e) => {
     e.preventDefault();
     if (!newMessage.trim()) return;
-    sendSocketMessage(newMessage);
-    setNewMessage("");
-    setTimeout(() => {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, 100);
+
+    await performSendMessage(newMessage);
+    setNewMessage(""); // Xóa input sau khi gửi xong
   };
 
+  // Handler cho Suggestion Click
   const handleSendSuggestion = (messageKey) => {
-    sendSocketMessage(t(messageKey));
-    setTimeout(() => {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, 100);
+    const content = t(messageKey);
+    performSendMessage(content);
   };
 
   // Handle adoption request submission
@@ -450,9 +550,10 @@ const ChatPage = () => {
     }
 
     const data = await response.json();
-    alert(
-      "Adoption request submitted successfully! Admin will review your request."
-    );
+    toast.success("Gửi yêu cầu thành công! Chủ nuôi sẽ sớm nhận được.", {
+      position: "top-right",
+      autoClose: 3000,
+    });
     return data;
   };
 
@@ -479,6 +580,13 @@ const ChatPage = () => {
               const otherUser = getOtherUser(convo.participants);
               if (!otherUser) return null;
               const isActive = recipient && otherUser._id === recipient._id;
+
+              // Logic xác định ai là người nhắn cuối
+              // Lưu ý: user._id là ID của chính bạn đang đăng nhập
+              const isMyLastMessage =
+                convo.lastMessageSender === user._id ||
+                convo.lastMessageSender?._id === user._id;
+
               return (
                 <div
                   key={convo._id}
@@ -499,7 +607,23 @@ const ChatPage = () => {
                   />
                   <div className="conversation-details">
                     <strong>{otherUser.name}</strong>
-                    <p>{convo.lastMessage || "No messages yet"}</p>
+
+                    {/* HIỂN THỊ TIN NHẮN CUỐI */}
+                    <p className="last-message-preview">
+                      {convo.lastMessage ? (
+                        <>
+                          {isMyLastMessage && <span>Bạn: </span>}
+                          {/* Cắt ngắn nếu tin nhắn quá dài */}
+                          {convo.lastMessage.length > 25
+                            ? convo.lastMessage.substring(0, 25) + "..."
+                            : convo.lastMessage}
+                        </>
+                      ) : (
+                        <span style={{ color: "#999" }}>
+                          Bắt đầu cuộc trò chuyện
+                        </span>
+                      )}
+                    </p>
                   </div>
                 </div>
               );
@@ -522,27 +646,16 @@ const ChatPage = () => {
             className="chat-header-avatar"
           />
           <h3>{recipient.name}</h3>
-
-          {/* Adoption Request Button - Show only if there's a pet context and user is NOT the owner */}
-          {petContext && !isPetOwner && isAvailable && (
-            <button
-              className="adoption-request-btn"
-              onClick={() => setShowAdoptionModal(true)}
-              title="Request to adopt this pet"
-            >
-              🐾 Request Adoption
-            </button>
-          )}
         </div>
 
         <div className="chat-body" ref={chatBodyRef}>
-          {messages.map((msg, index) => {
+          {messages.map((msg) => {
             const senderId =
               typeof msg.sender === "object" ? msg.sender._id : msg.sender;
             const isMyMessage = senderId === user._id;
             return (
               <div
-                key={msg._id || index}
+                key={msg._id}
                 className={`chat-message-group ${
                   isMyMessage ? "sent" : "received"
                 }`}
@@ -595,7 +708,7 @@ const ChatPage = () => {
               </div>
             );
           })}
-          <div ref={messagesEndRef} />
+          <div ref={messagesEndRef} style={{ float: "left", clear: "both" }} />
         </div>
 
         {/* Adoption Banner */}
@@ -650,16 +763,32 @@ const ChatPage = () => {
           <input
             type="text"
             value={newMessage}
-            onFocus={emitMarkAsRead} // Trigger khi focus
-            onClick={emitMarkAsRead} // Trigger khi click
+            onFocus={emitMarkAsRead}
+            onClick={emitMarkAsRead}
             onChange={(e) => setNewMessage(e.target.value)}
             placeholder={t("chat.typeMessage", {
               defaultValue: "Type a message...",
             })}
             disabled={isSending}
           />
-          <button type="submit" className="send-button" disabled={isSending}>
-            {isSending ? "..." : t("chat.send", { defaultValue: "Send" })}
+          <button
+            type="submit"
+            className="send-button"
+            disabled={isSending}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: 0,
+              width: 40,
+              height: 40,
+            }}
+          >
+            {isSending ? (
+              <span style={{ fontSize: 18, color: "#888" }}>...</span>
+            ) : (
+              <LucideSend size={22} color="#2a9d8f" />
+            )}
           </button>
         </form>
       </motion.div>

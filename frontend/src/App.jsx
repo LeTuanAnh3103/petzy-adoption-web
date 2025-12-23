@@ -7,6 +7,7 @@ import {
   useLocation,
 } from "react-router-dom";
 import { AuthContext } from "./context/AuthContext";
+import { io } from "socket.io-client"; // <--- 1. Import Socket.IO
 
 // Import các component và trang
 import Header from "./components/Header";
@@ -45,7 +46,34 @@ import AdminQAModeration from "./pages/AdminQAModeration";
 import AdminReports from "./pages/AdminReports";
 import AdminProfile from "./pages/AdminProfile";
 import PetServicesPage from "./components/PetServicesPage";
+import Footer from "./components/Footer";
+
+// <--- 2. Import Toast
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import "./App.css";
+
+// <--- 3. Hàm Helper xử lý ảnh thông báo (Pet hoặc Avatar)
+const getNotificationImage = (data) => {
+  // Ưu tiên 1: Ảnh thú cưng (nếu có)
+  // Ưu tiên 2: Avatar người gửi
+  const imageUrl = data.petImage || data.sender?.avatarUrl;
+
+  // Nếu không có cả 2 -> Trả về ảnh mặc định
+  if (!imageUrl) {
+    return "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+  }
+
+  // Nếu là link online (Cloudinary, v.v...) -> Giữ nguyên
+  if (imageUrl.startsWith("http")) {
+    return imageUrl;
+  }
+
+  // Nếu là ảnh local -> Thêm domain Backend
+  // LƯU Ý: Đổi port 5000 nếu backend của bạn chạy port khác
+  return `http://localhost:5000/${imageUrl}`;
+};
+
 function App() {
   const [pets, setPets] = useState([]);
   const [loadingPets, setLoadingPets] = useState(true);
@@ -60,6 +88,7 @@ function App() {
     const fetchPets = async () => {
       try {
         await new Promise((resolve) => setTimeout(resolve, 500));
+        // Lưu ý: Kiểm tra lại port API của bạn (3000 hay 5000) cho đồng bộ
         const response = await fetch("http://localhost:3000/api/pets");
         const data = await response.json();
         setPets(data);
@@ -81,34 +110,6 @@ function App() {
     }
   }, [loadingAuth, loadingPets]);
 
-  const handleDelete = async (petId) => {
-    if (
-      window.confirm(
-        t("admin.confirmDelete", {
-          defaultValue: "Bạn có chắc chắn muốn xóa thú cưng này?",
-        })
-      )
-    ) {
-      const token = localStorage.getItem("token");
-      try {
-        const response = await fetch(
-          `http://localhost:3000/api/admin/pets/${petId}`,
-          {
-            method: "DELETE",
-            headers: { "x-auth-token": token },
-          }
-        );
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.msg || "Failed to delete");
-
-        // Cập nhật UI ngay lập tức
-        setAllPets((prevPets) => prevPets.filter((pet) => pet._id !== petId));
-      } catch (err) {
-        setError(err.message);
-      }
-    }
-  };
-
   return (
     <Router>
       <AppContent
@@ -126,6 +127,20 @@ function AppContent({ pets, isSplashScreenVisible, isFadingOut }) {
 
   return (
     <>
+      <ToastContainer
+        position="top-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={true}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+        style={{ zIndex: 99999999 }} // Đảm bảo nó luôn đè lên Header và mọi thứ khác
+      />
+
       {isSplashScreenVisible && <SplashScreen isFadingOut={isFadingOut} />}
 
       {!isSplashScreenVisible && (
@@ -336,6 +351,7 @@ function AppContent({ pets, isSplashScreenVisible, isFadingOut }) {
               <Route path="/services" element={<PetServicesPage />} />
             </Routes>
           </main>
+          {!isAdminRoute && <Footer />}
         </div>
       )}
     </>

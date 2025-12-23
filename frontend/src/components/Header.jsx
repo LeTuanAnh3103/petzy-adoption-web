@@ -5,8 +5,15 @@ import { useTranslation } from "react-i18next";
 import { AuthContext } from "../context/AuthContext";
 import { useSocket } from "../hooks/useSocket.js";
 import LanguageSwitcher from "./LanguageSwitcher";
-import PawImage from "../assets/paw.png";
 import { Bell, Menu, X } from "lucide-react";
+import { toast } from "react-toastify"; // Đảm bảo đã import toast
+
+// Hàm helper xử lý link ảnh an toàn
+const getSafeImageUrl = (url) => {
+  if (!url)
+    return "https://res.cloudinary.com/dho7cgmhk/image/upload/v1707289700/default-avatar_kx2hg5.jpg";
+  return url.startsWith("http") ? url : `http://localhost:3000${url}`;
+};
 
 const Header = () => {
   const { t } = useTranslation();
@@ -14,11 +21,16 @@ const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { socket } = useSocket();
+
+  // --- STATE ---
+  const [activeTab, setActiveTab] = useState("notification");
   const [unreadCount, setUnreadCount] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [notifications, setNotifications] = useState([]);
 
-  // Detect scroll để thêm class "scrolled"
+  // Logic xử lý scroll header
   useEffect(() => {
     const handleScroll = () => {
       const forceScrolled =
@@ -37,73 +49,212 @@ const Header = () => {
       setIsScrolled(window.scrollY > 50);
     };
 
-    // Initialize once and on route change
     handleScroll();
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, [location.pathname]);
 
+  // 1. Hàm lấy số lượng tin chưa đọc
   const fetchUnreadCount = async () => {
     const token = localStorage.getItem("token");
     if (!token) return;
     try {
       const response = await fetch(
         "http://localhost:3000/api/chat/unread-count",
-        {
-          headers: { "x-auth-token": token },
-        }
+        { headers: { "x-auth-token": token } }
       );
       const data = await response.json();
-      if (response.ok) {
-        setUnreadCount(data.count);
-      }
+      if (response.ok) setUnreadCount(data.count);
     } catch (err) {
       console.error("Failed to fetch unread count", err);
     }
   };
-  // 5. Tải số lượng khi component mount (nếu đã đăng nhập)
+
+  // 2. Hàm lấy danh sách thông báo cũ từ API
+  const fetchNotifications = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+    try {
+      const response = await fetch("http://localhost:3000/api/notifications", {
+        headers: { "x-auth-token": token },
+      });
+      const responseData = await response.json();
+
+      if (response.ok) {
+        if (responseData.success && Array.isArray(responseData.data)) {
+          setNotifications(responseData.data);
+        } else if (Array.isArray(responseData)) {
+          setNotifications(responseData);
+        }
+      }
+    } catch (err) {
+      console.log("Chưa có API lấy thông báo hoặc lỗi mạng");
+    }
+  };
+
   useEffect(() => {
     if (user) {
       fetchUnreadCount();
+      fetchNotifications();
     }
-  }, [user]); // Chạy lại khi user thay đổi
+  }, [user]);
 
-  // 6. Lắng nghe tin nhắn mới (real-time)
+  // --- LOGIC SOCKET.IO & NOTIFICATION ---
+  useEffect(() => {
+    if (!socket || !user) return;
+
+    socket.emit("join_room", user._id);
+
+    const handleNewNotification = (data) => {
+      console.log("🔥 [SOCKET RAW DATA]:", data);
+
+      // --- CẬP NHẬT SỐ LƯỢNG ---
+      if (data.unreadCount !== undefined) {
+        setUnreadCount(data.unreadCount);
+      } else {
+        setUnreadCount((prev) => prev + 1);
+      }
+
+      // --- CẬP NHẬT DANH SÁCH ---
+      const newNotifObject = data.notification || data;
+      setNotifications((prevList) => {
+        // Kiểm tra trùng ID trong danh sách (tránh hiện 2 dòng trong list dropdown)
+        if (
+          newNotifObject._id &&
+          prevList.some((n) => n._id === newNotifObject._id)
+        ) {
+          return prevList;
+        }
+        return [newNotifObject, ...prevList];
+      });
+
+      const notifContent = data.notification || data;
+
+      // Tạo ID duy nhất cho thông báo này
+      // Nếu socket gửi 2 lần cùng 1 nội dung -> ID giống nhau -> Toastify sẽ tự chặn cái thứ 2
+      const uniqueToastId =
+        notifContent._id || `toast-${notifContent.message}-${Date.now()}`;
+
+      let avatarToShow = "";
+      // Bell icon hover color
+      // You can move this to your CSS file if preferred
+      if (notifContent.petImage) {
+        avatarToShow = notifContent.petImage;
+      } else if (notifContent.sender && notifContent.sender.avatarUrl) {
+        avatarToShow = notifContent.sender.avatarUrl;
+      } else if (
+        typeof notifContent.senderId === "object" &&
+        notifContent.senderId?.avatarUrl
+      ) {
+        avatarToShow = notifContent.senderId.avatarUrl;
+      } else {
+        avatarToShow =
+          "https://res.cloudinary.com/dho7cgmhk/image/upload/v1707289700/default-avatar_kx2hg5.jpg";
+      }
+
+      const handleNotificationClick = () => {
+        if (notifContent.conversationId) {
+          navigate("/chat", {
+            state: { conversationId: notifContent.conversationId },
+          });
+        } else if (notifContent.relatedResource?.resourceId) {
+          if (
+            notifContent.type === "pet_post_approved" ||
+            notifContent.type === "pet_post_rejected"
+          ) {
+            navigate(`/pet/${notifContent.relatedResource.resourceId}`);
+          } else {
+            navigate(`/chat`, {
+              state: {
+                conversationId: notifContent.relatedResource.resourceId,
+              },
+            });
+          }
+        } else if (notifContent.actionUrl) {
+          navigate(notifContent.actionUrl);
+        }
+      };
+
+      // GỌI TOAST VỚI THUỘC TÍNH toastId
+      toast(
+        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+          <img
+            src={getSafeImageUrl(avatarToShow)}
+            alt="notification-img"
+            style={{
+              width: "40px",
+              height: "40px",
+              borderRadius: "8px",
+              objectFit: "cover",
+              flexShrink: 0,
+              border: "1px solid #eee",
+              backgroundColor: "#f9f9f9",
+            }}
+            onError={(e) => {
+              e.target.onerror = null;
+              e.target.src =
+                "https://res.cloudinary.com/dho7cgmhk/image/upload/v1707289700/default-avatar_kx2hg5.jpg";
+            }}
+          />
+          <div>
+            <strong
+              style={{
+                display: "block",
+                fontSize: "14px",
+                marginBottom: "4px",
+              }}
+            >
+              {notifContent.title || "Thông báo mới"}
+            </strong>
+            <span
+              style={{
+                fontSize: "13px",
+                color: "#555",
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+              }}
+            >
+              {notifContent.message}
+            </span>
+          </div>
+        </div>,
+        {
+          position: "top-right",
+          autoClose: 5000,
+          onClick: handleNotificationClick,
+          toastId: uniqueToastId, // <--- DÒNG NÀY SẼ CHẶN TOAST TRÙNG LẶP TUYỆT ĐỐI
+        }
+      );
+    };
+
+    socket.on("new_notification", handleNewNotification);
+    return () => {
+      socket.off("new_notification", handleNewNotification);
+    };
+  }, [socket, user, navigate]);
+
   useEffect(() => {
     if (!socket) return;
-
-    // Khi nhận được tin nhắn mới, tải lại số lượng
     const handleReceiveMessage = (message) => {
-      // Chỉ tăng nếu tin nhắn đó là gửi cho mình
       if (message.recipient === user._id) {
         fetchUnreadCount();
       }
     };
-
     socket.on("receive_message", handleReceiveMessage);
-
     return () => socket.off("receive_message", handleReceiveMessage);
-  }, [socket, user]); // Chạy lại khi socket hoặc user thay đổi
+  }, [socket, user]);
 
   const handleLogout = () => {
     logout();
     navigate("/login");
   };
+
   const getImageUrl = (url) => {
-    if (!url) return ""; // Trả về rỗng nếu không có url
+    if (!url)
+      return "https://res.cloudinary.com/dho7cgmhk/image/upload/v1707289700/default-avatar_kx2hg5.jpg";
     return url.startsWith("http") ? url : `http://localhost:3000${url}`;
-  };
-  // --- SỬA 2: Thêm hàm lấy tên cuối ---
-  /**
-   * Lấy tên cuối từ một chuỗi tên đầy đủ.
-   * Ví dụ: "Nguyễn Mạnh Trường Đạt" -> "Đạt"
-   */
-  const getLastName = (fullName) => {
-    if (!fullName || fullName.trim() === "") {
-      return "User"; // Trả về 'User' nếu tên không có
-    }
-    const parts = fullName.split(" ");
-    return parts[parts.length - 1]; // Lấy phần tử cuối cùng
   };
 
   return (
@@ -150,7 +301,6 @@ const Header = () => {
           <NavLink to="/qa" onClick={() => setIsMobileMenuOpen(false)}>
             {t("header.communityQA", { defaultValue: "Community Q&A" })}
           </NavLink>
-          {/* <NavLink to="/match-me">{t("header.findMatch")}</NavLink>*/}
           <NavLink to="/donate" onClick={() => setIsMobileMenuOpen(false)}>
             {t("header.support")}
           </NavLink>
@@ -161,13 +311,12 @@ const Header = () => {
           >
             {t("header.postPet")}
           </NavLink>
-
           <NavLink to="/services" onClick={() => setIsMobileMenuOpen(false)}>
             {t("header.services")}
           </NavLink>
-
-          {/* SỬA 3: Xóa "Post Pet" ở đây vì nó chỉ dành cho user đã đăng nhập */}
-          {/* <NavLink to="/create-post" ... /> */}
+          <NavLink to="/chat" onClick={() => setIsMobileMenuOpen(false)}>
+            {t("header.chat")}
+          </NavLink>
         </nav>
       </div>
 
@@ -175,17 +324,252 @@ const Header = () => {
         <LanguageSwitcher />
         {user ? (
           <div className="user-menu">
-            <NavLink to="/chat" className="inbox-link">
-              <Bell size={20} />
+            <div
+              className="notification-bell-wrapper"
+              style={{
+                position: "relative",
+                marginRight: "15px",
+                cursor: "pointer",
+              }}
+              onClick={() => setShowNotifications(!showNotifications)}
+            >
+              <Bell
+                size={20}
+                // 1. Xóa prop color="white" đi để CSS có thể can thiệp
+                // 2. Thêm className để nhận style từ file CSS
+                className={`bell-icon ${isScrolled ? "scrolled" : ""}`}
+              />
               {unreadCount > 0 && (
-                <span className="inbox-badge">{unreadCount}</span>
+                <span
+                  className="inbox-badge"
+                  style={{
+                    position: "absolute",
+                    top: "-5px",
+                    right: "-8px",
+                    background: "red",
+                    color: "white",
+                    borderRadius: "50%",
+                    padding: "2px 5px",
+                    fontSize: "10px",
+                    fontWeight: "bold",
+                  }}
+                >
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </span>
               )}
-            </NavLink>
+              {showNotifications && (
+                <div
+                  className="notification-dropdown"
+                  style={{
+                    position: "absolute",
+                    top: "45px",
+                    right: "-10px",
+                    width: "350px",
+                    backgroundColor: "white",
+                    boxShadow: "0px 8px 24px rgba(0,0,0,0.15)",
+                    borderRadius: "12px",
+                    zIndex: 1000,
+                    border: "1px solid #f0f0f0",
+                    overflow: "hidden",
+                    display: "flex",
+                    flexDirection: "column",
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div
+                    style={{ display: "flex", borderBottom: "1px solid #eee" }}
+                  >
+                    <button
+                      onClick={() => setActiveTab("notification")}
+                      style={{
+                        flex: 1,
+                        padding: "12px",
+                        background:
+                          activeTab === "notification" ? "white" : "#f9f9f9",
+                        border: "none",
+                        borderBottom:
+                          activeTab === "notification"
+                            ? "2px solid #F45E3D"
+                            : "none",
+                        fontWeight:
+                          activeTab === "notification" ? "bold" : "normal",
+                        color:
+                          activeTab === "notification" ? "#F45E3D" : "#666",
+                        cursor: "pointer",
+                      }}
+                    >
+                      Thông báo
+                    </button>
+                    <button
+                      onClick={() => setActiveTab("message")}
+                      style={{
+                        flex: 1,
+                        padding: "12px",
+                        background:
+                          activeTab === "message" ? "white" : "#f9f9f9",
+                        border: "none",
+                        borderBottom:
+                          activeTab === "message"
+                            ? "2px solid #F45E3D"
+                            : "none",
+                        fontWeight: activeTab === "message" ? "bold" : "normal",
+                        color: activeTab === "message" ? "#F45E3D" : "#666",
+                        cursor: "pointer",
+                      }}
+                    >
+                      Tin nhắn
+                    </button>
+                  </div>
+                  <div style={{ maxHeight: "400px", overflowY: "auto" }}>
+                    {(() => {
+                      const filteredList = notifications.filter((notif) => {
+                        const isMessage = !!notif.conversationId;
+                        return activeTab === "message" ? isMessage : !isMessage;
+                      });
+                      if (filteredList.length === 0) {
+                        return (
+                          <div
+                            style={{
+                              padding: "30px",
+                              textAlign: "center",
+                              color: "#888",
+                            }}
+                          >
+                            {activeTab === "message"
+                              ? "Không có tin nhắn nào."
+                              : "Không có thông báo mới."}
+                          </div>
+                        );
+                      }
+                      return filteredList.map((notif, index) => {
+                        let senderData = notif.sender;
+                        if (!senderData && typeof notif.senderId === "object")
+                          senderData = notif.senderId;
+                        const senderName =
+                          senderData?.name ||
+                          (activeTab === "message"
+                            ? "Người dùng ẩn"
+                            : "Hệ thống");
+                        const avatarUrl =
+                          senderData?.avatarUrl ||
+                          notif.petImage ||
+                          "https://res.cloudinary.com/dho7cgmhk/image/upload/v1707289700/default-avatar_kx2hg5.jpg";
+                        return (
+                          <div
+                            key={index}
+                            style={{
+                              padding: "12px",
+                              borderBottom: "1px solid #f0f0f0",
+                              display: "flex",
+                              gap: "12px",
+                              alignItems: "center",
+                              cursor: "pointer",
+                              backgroundColor: notif.isRead
+                                ? "#fff"
+                                : "#fff5f2",
+                              transition: "background 0.2s",
+                            }}
+                            onMouseEnter={(e) =>
+                              (e.currentTarget.style.backgroundColor =
+                                "#fafafa")
+                            }
+                            onMouseLeave={(e) =>
+                              (e.currentTarget.style.backgroundColor =
+                                notif.isRead ? "#fff" : "#fff5f2")
+                            }
+                            onClick={() => {
+                              if (notif.conversationId) {
+                                navigate("/chat", {
+                                  state: {
+                                    conversationId: notif.conversationId,
+                                  },
+                                });
+                              } else if (
+                                notif.type === "adoption_request_received" &&
+                                notif.relatedResource?.resourceType ===
+                                  "adoption_request" &&
+                                notif.relatedResource?.resourceId
+                              ) {
+                                navigate(
+                                  `/adoption-requests/${notif.relatedResource.resourceId}`
+                                );
+                              } else if (notif.actionUrl) {
+                                navigate(notif.actionUrl);
+                              }
+                            }}
+                          >
+                            <img
+                              src={getSafeImageUrl(avatarUrl)}
+                              style={{
+                                width: "44px",
+                                height: "44px",
+                                borderRadius: "50%",
+                                objectFit: "cover",
+                                border: "1px solid #eee",
+                              }}
+                              alt="avatar"
+                              onError={(e) => {
+                                e.target.onerror = null;
+                                e.target.src =
+                                  "https://res.cloudinary.com/dho7cgmhk/image/upload/v1707289700/default-avatar_kx2hg5.jpg";
+                              }}
+                            />
+                            <div style={{ flex: 1 }}>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  justifyContent: "space-between",
+                                  marginBottom: "4px",
+                                }}
+                              >
+                                <strong
+                                  style={{ fontSize: "14px", color: "#333" }}
+                                >
+                                  {senderName}
+                                </strong>
+                                <span
+                                  style={{ fontSize: "11px", color: "#999" }}
+                                >
+                                  {new Date(
+                                    notif.createdAt || Date.now()
+                                  ).toLocaleTimeString([], {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })}
+                                </span>
+                              </div>
+                              <p
+                                style={{
+                                  margin: 0,
+                                  fontSize: "13px",
+                                  color: "#555",
+                                  display: "-webkit-box",
+                                  WebkitLineClamp: 2,
+                                  WebkitBoxOrient: "vertical",
+                                  overflow: "hidden",
+                                }}
+                              >
+                                {notif.message || notif.content}
+                              </p>
+                              <span style={{ fontSize: "10px", color: "#bbb" }}>
+                                {new Date(
+                                  notif.createdAt || Date.now()
+                                ).toLocaleDateString("vi-VN")}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      });
+                    })()}
+                  </div>
+                </div>
+              )}
+            </div>
             <div className="user-icon-wrapper">
               <img
                 src={getImageUrl(user.avatarUrl)}
                 alt={user.name}
-                className="header-avatar-icon" // Class mới cho avatar
+                className="header-avatar-icon"
               />
               <div className="dropdown-content">
                 <NavLink to="/profile">
@@ -201,16 +585,10 @@ const Header = () => {
             </div>
           </div>
         ) : (
-          <NavLink
-            to="/login"
-            className="login-link"
-            // SỬA 5: Xóa style inline (đã có trong Header.css)
-          >
+          <NavLink to="/login" className="login-link">
             {t("header.login")}
           </NavLink>
         )}
-
-        {/* Mobile menu toggle */}
         <button
           className="mobile-menu-toggle"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}

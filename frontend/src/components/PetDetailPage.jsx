@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { AuthContext } from "../context/AuthContext";
 import DetailBanner from "./DetailBanner";
 import RelatedPets from "./RelatedPets";
+import AdoptionRequestModal from "../components/AdoptionRequestModal";
 import {
   Mars,
   Venus,
@@ -11,9 +12,10 @@ import {
   Scissors,
   Syringe,
   Clock,
-  Heart,
   MessageCircle,
 } from "lucide-react";
+
+const API_BASE_URL = "http://localhost:3000"; // Định nghĩa URL API ở đây cho gọn
 
 const PetDetailPage = ({ allPets }) => {
   const { t } = useTranslation();
@@ -21,16 +23,18 @@ const PetDetailPage = ({ allPets }) => {
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  // --- 1. KHAI BÁO STATE TRƯỚC ---
+  // --- 1. KHAI BÁO STATE ---
   const [pet, setPet] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [petOwner, setPetOwner] = useState(null);
   const [recommendation, setRecommendation] = useState([]);
-  const [isExpanded, setIsExpanded] = useState(false);
 
-  // --- 2. TÍNH TOÁN BIẾN (Dựa trên State) ---
-  // Phải để sau khi khai báo state 'pet'
+  // State cho UI
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [showAdoptionModal, setShowAdoptionModal] = useState(false);
+
+  // --- 2. TÍNH TOÁN BIẾN (Computed Variables) ---
   const maxLength = 200;
   const descriptionText = pet?.description || "";
   const isTooLong = descriptionText.length > maxLength;
@@ -42,7 +46,7 @@ const PetDetailPage = ({ allPets }) => {
       setError("");
 
       try {
-        const response = await fetch(`http://localhost:3000/api/pets/${petId}`);
+        const response = await fetch(`${API_BASE_URL}/api/pets/${petId}`);
         const data = await response.json();
 
         if (!response.ok) {
@@ -50,12 +54,12 @@ const PetDetailPage = ({ allPets }) => {
         }
 
         const { recommendations: related, ...petInfo } = data;
-
         setPet(petInfo);
         setRecommendation(related || []);
       } catch (err) {
         console.error("Error fetching pet:", err);
-        const petFromList = allPets.find((p) => p._id === petId);
+        // Fallback: Tìm trong danh sách allPets nếu API lỗi
+        const petFromList = allPets?.find((p) => p._id === petId);
         if (petFromList) {
           setPet(petFromList);
         } else {
@@ -69,32 +73,54 @@ const PetDetailPage = ({ allPets }) => {
     fetchPetData();
   }, [petId, allPets]);
 
-  // Fetch Owner
+  // Fetch Owner Info
   useEffect(() => {
-    const fetchPetOwner = async () => {
-      if (pet && pet.postedBy) {
-        if (typeof pet.postedBy === "string") {
-          setPetOwner({ _id: pet.postedBy, name: "Người Đăng Tin" });
-        } else if (typeof pet.postedBy === "object") {
-          setPetOwner(pet.postedBy);
-        }
-      } else {
-        setPetOwner(null);
+    if (pet && pet.postedBy) {
+      if (typeof pet.postedBy === "string") {
+        setPetOwner({ _id: pet.postedBy, name: "Người Đăng Tin" });
+      } else if (typeof pet.postedBy === "object") {
+        setPetOwner(pet.postedBy);
       }
-    };
-
-    fetchPetOwner();
+    } else {
+      setPetOwner(null);
+    }
   }, [pet]);
 
-  // --- 4. RENDER UI ---
-  if (loading) {
-    return (
-      <div style={{ textAlign: "center", padding: "50px" }}>
-        Loading pet details...
-      </div>
-    );
-  }
+  // --- 4. HÀM XỬ LÝ SỰ KIỆN (HANDLERS) ---
 
+  // Xử lý gửi yêu cầu nhận nuôi
+  const handleAdoptionSubmit = async (formData) => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      alert("Bạn cần đăng nhập để gửi yêu cầu!");
+      return;
+    }
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/adoption-requests`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-auth-token": token,
+        },
+        body: JSON.stringify({
+          petId: pet._id,
+          ...formData,
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.msg || "Failed to submit");
+      }
+
+      alert("Gửi yêu cầu nhận nuôi thành công! Admin sẽ sớm liên hệ.");
+      setShowAdoptionModal(false);
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  // Xử lý chat
   const handleStartChat = () => {
     if (petOwner && pet) {
       navigate("/chat", {
@@ -105,6 +131,16 @@ const PetDetailPage = ({ allPets }) => {
       });
     }
   };
+
+  // --- 5. RENDER UI ---
+
+  if (loading) {
+    return (
+      <div style={{ textAlign: "center", padding: "50px" }}>
+        Loading pet details...
+      </div>
+    );
+  }
 
   if (error || !pet) {
     return (
@@ -117,12 +153,11 @@ const PetDetailPage = ({ allPets }) => {
     );
   }
 
-  // Xử lý URL ảnh
+  // Xử lý hiển thị ảnh an toàn
   const imageUrl = pet.image_url?.startsWith("http")
     ? pet.image_url
-    : `http://localhost:3000${pet.image_url}`;
+    : `${API_BASE_URL}${pet.image_url || "/default-pet.png"}`;
 
-  // Logic hiển thị
   const isWaiting =
     pet.status === "Available for adoption" || pet.status === "Approved";
   const hasWaitingDays =
@@ -202,7 +237,7 @@ const PetDetailPage = ({ allPets }) => {
               </div>
             )}
 
-            {/* Description với logic Xem thêm */}
+            {/* Description */}
             <div className="description pet-story">
               <p style={{ whiteSpace: "pre-line", display: "inline" }}>
                 {isExpanded || !isTooLong
@@ -222,11 +257,16 @@ const PetDetailPage = ({ allPets }) => {
 
             {/* Action Buttons */}
             <div className="action-buttons">
-              <button className="btn-adopt">ADOPTION CONTACT</button>
+              <button
+                className="btn-adopt"
+                onClick={() => setShowAdoptionModal(true)}
+              >
+                Adoption
+              </button>
 
               {user && petOwner && user._id !== petOwner._id && (
                 <button onClick={handleStartChat} className="chat-button">
-                  <MessageCircle size={20} />
+                  {/* <MessageCircle size={20} /> */}
                   {t("chat.chatWith", { defaultValue: "Chat with Owner" })}
                 </button>
               )}
@@ -242,6 +282,14 @@ const PetDetailPage = ({ allPets }) => {
       >
         <RelatedPets pets={recommendation} />
       </div>
+
+      {/* Modal - Đặt ở cuối fragment để tránh lỗi layout */}
+      <AdoptionRequestModal
+        isOpen={showAdoptionModal}
+        onClose={() => setShowAdoptionModal(false)}
+        pet={pet}
+        onSubmit={handleAdoptionSubmit}
+      />
     </>
   );
 };

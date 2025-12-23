@@ -9,7 +9,8 @@
     "welcome": "Chào, {{name}}!",
     "logout": "Đăng xuất",
     "postPet": "Tìm nhà mới cho thú cưng",
-    "services": "Dịch vụ"
+    "services": "Dịch vụ",
+    "chat": "Trò chuyện"
   },
   "homePage": {
     "heroTitle": "Vì Mỗi <1>Chân</1> <2>Đều Quan Trọng</2>",

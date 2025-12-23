@@ -3,9 +3,10 @@ const User = require('../models/User');
 const Feedback = require('../models/Feedback');
 const { Question } = require('../models/QA');
 const Report = require('../models/Report');
+const Notification = require('../models/Notification');
 const axios = require('axios');
 const cloudinary = require('../config/cloudinary');
-
+const { getSocketIO } = require('../utils/socketHelper');
 // @route   GET /api/admin/all-pets
 exports.getAllPets = async (req, res) => {
     try {
@@ -78,13 +79,54 @@ exports.approvePet = async (req, res) => {
             req.params.petId,
             { status: 'Approved' },
             { new: true }
-        );
+        ).populate('postedBy', 'name email');
         if (!pet) return res.status(404).json({ msg: 'Pet not found' });
         
         // Gọi AI Refresh để cập nhật recommender sau khi approve
         axios.get('http://127.0.0.1:5001/refresh').catch((err) => {
             console.log('⚠️ AI Refresh failed:', err.message);
         });
+        if (pet.postedBy) {
+            try {
+                // Tạo data thông báo
+                const notificationData = {
+                    recipientId: pet.postedBy._id,
+                    senderId: req.user.id, // Admin thực hiện
+                    type: 'pet_post_approved',
+                    title: 'Bài viết đã được duyệt ✅',
+                    message: `Bài đăng về bé "${pet.name}" của bạn đã được admin duyệt và hiển thị công khai.`,
+                    relatedResource: {
+                        resourceType: 'pet',
+                        resourceId: pet._id
+                    },
+                    isRead: false
+                };
+
+                // Lưu vào DB
+                const newNotification = new Notification(notificationData);
+                await newNotification.save();
+
+                // Gửi Socket Real-time
+                const io = getSocketIO();
+                const socketPayload = {
+                    ...newNotification.toObject(),
+                    sender: {
+                        _id: req.user.id,
+                        name: 'Admin System',
+                        avatarUrl: 'https://cdn-icons-png.flaticon.com/512/2942/2942813.png'
+                    },
+                    petImage: pet.image_url,
+                    timeAgo: 'vừa xong'
+                };
+
+                io.to(pet.postedBy._id.toString()).emit('new_notification', socketPayload);
+                console.log(`🔔 Sent approval notification to user ${pet.postedBy._id}`);
+
+            } catch (notifyErr) {
+                console.error("⚠️ Lỗi tạo thông báo (Approve):", notifyErr.message);
+                // Không throw error để code vẫn chạy tiếp trả về response success
+            }
+        }
         
         res.json(pet);
     } catch (err) {
@@ -99,8 +141,40 @@ exports.rejectPet = async (req, res) => {
             req.params.petId,
             { status: 'Rejected' },
             { new: true }
-        );
+        ).populate('postedBy', 'name email');
         if (!pet) return res.status(404).json({ msg: 'Pet not found' });
+
+        if (pet.postedBy) {
+            try {
+                const notificationData = {
+                    recipientId: pet.postedBy._id,
+                    senderId: req.user.id,
+                    type: 'pet_post_rejected',
+                    title: 'Bài viết bị từ chối ❌',
+                    message: `Rất tiếc, bài đăng thú cưng "${pet.name}" không phù hợp với quy định.`,
+                    relatedResource: {
+                        resourceType: 'pet',
+                        resourceId: pet._id
+                    },
+                    priority: 'high'
+                };
+
+                const newNotification = new Notification(notificationData);
+                await newNotification.save();
+
+                const io = getSocketIO();
+                io.to(pet.postedBy._id.toString()).emit('new_notification', {
+                    ...newNotification.toObject(),
+                    sender: { name: 'Admin System' },
+                    petImage: pet.image_url,
+                    timeAgo: 'vừa xong'
+                });
+                console.log(`🔔 Sent rejection notification to user ${pet.postedBy._id}`);
+
+            } catch (notifyErr) {
+                console.error("⚠️ Lỗi tạo thông báo (Reject):", notifyErr.message);
+            }
+        }
         res.json(pet);
     } catch (err) {
         res.status(500).json({ msg: 'Server error' });
