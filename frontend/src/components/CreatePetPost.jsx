@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Camera, Loader, CheckCircle, AlertCircle } from "lucide-react";
 import DetailBanner from "./DetailBanner";
 
 const CreatePetPost = () => {
@@ -210,23 +211,23 @@ const CreatePetPost = () => {
         show: true,
         type: "success",
         title: isEditMode
-          ? "Cập nhật thành công! 🎉"
-          : "Đăng tin thành công! 🎉",
+          ? t("createPet.updateSuccess")
+          : t("createPet.successTitle"),
         message: isEditMode
-          ? t("admin.updateSuccess", {
-              defaultValue: "Thông tin thú cưng đã được cập nhật.",
-            })
-          : t("createPet.successMessage", {
-              defaultValue: "Tin của bạn đang chờ được duyệt.",
-            }),
+          ? t("createPet.updateSuccess")
+          : t("createPet.successMessage"),
       });
     } catch (err) {
       // --- THẤT BẠI ---
       setPopup({
         show: true,
         type: "error",
-        title: isEditMode ? "Cập nhật thất bại ⚠️" : "Đăng tin thất bại ⚠️",
-        message: err.message || "Có lỗi xảy ra",
+        title: isEditMode
+          ? t("createPet.updateFailureTitle")
+          : t("createPet.failureTitle"),
+        message: isEditMode
+          ? t("createPet.updateFailureMessage")
+          : t("createPet.failureMessage"),
       });
     } finally {
       setUploadLoading(false); // Hide loading after completion
@@ -254,7 +255,7 @@ const CreatePetPost = () => {
                 name="ownerName"
                 value={formData.ownerName}
                 onChange={handleChange}
-                placeholder="Họ và tên"
+                placeholder={t("createPet.ownerName")}
               />
             </div>
             <div className="form-group">
@@ -264,7 +265,7 @@ const CreatePetPost = () => {
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
-                placeholder="Số điện thoại *"
+                placeholder={t("createPet.phone")}
                 required
               />
             </div>
@@ -275,8 +276,7 @@ const CreatePetPost = () => {
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
-                placeholder="Email *"
-                required
+                placeholder={t("createPet.email")}
               />
             </div>
             <div className="form-group">
@@ -286,9 +286,9 @@ const CreatePetPost = () => {
                 value={formData.province}
                 onChange={handleChange}
               >
-                <option value="">Tỉnh/Thành phố</option>
+                <option value="">{t("createPet.province")}</option>
                 {provinces.map((province) => (
-                  <option key={province} value={province}>
+                  <option key={province} value={province} required>
                     {province}
                   </option>
                 ))}
@@ -306,7 +306,7 @@ const CreatePetPost = () => {
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                placeholder="Tên thú cưng *"
+                placeholder={t("createPet.name")}
                 required
               />
             </div>
@@ -318,7 +318,7 @@ const CreatePetPost = () => {
                 onChange={handleChange}
                 required
               >
-                <option value="">Loài thú cưng *</option>
+                <option value="">{t("createPet.species")}</option>
                 <option value="Dog">{t("createPet.dog")}</option>
                 <option value="Cat">{t("createPet.cat")}</option>
                 <option value="Other">{t("createPet.other")}</option>
@@ -331,7 +331,7 @@ const CreatePetPost = () => {
                 name="breed"
                 value={formData.breed}
                 onChange={handleChange}
-                placeholder="Giống (nếu biết)"
+                placeholder={t("createPet.breedPlaceholder")}
               />
             </div>
             <div className="form-group-row">
@@ -342,7 +342,7 @@ const CreatePetPost = () => {
                   value={formData.age}
                   onChange={handleChange}
                 >
-                  <option value="">Độ tuổi</option>
+                  <option value="">{t("createPet.age")}</option>
                   <option value="Young">{t("createPet.young")}</option>
                   <option value="Mature">{t("createPet.mature")}</option>
                   <option value="Senior">{t("createPet.senior")}</option>
@@ -355,7 +355,7 @@ const CreatePetPost = () => {
                   value={formData.sex}
                   onChange={handleChange}
                 >
-                  <option value="">Giới tính</option>
+                  <option value="">{t("createPet.sex")}</option>
                   <option value="Male">{t("createPet.male")}</option>
                   <option value="Female">{t("createPet.female")}</option>
                   <option value="Dont know">{t("createPet.dontKnow")}</option>
@@ -394,8 +394,7 @@ const CreatePetPost = () => {
                 value={formData.description}
                 onChange={handleChange}
                 rows="5"
-                required
-                placeholder="Mô tả về thú cưng của bạn *"
+                placeholder={t("createPet.descriptionPlaceholder")}
               ></textarea>
             </div>
           </>
@@ -420,7 +419,17 @@ const CreatePetPost = () => {
             )}
             <div className="form-group">
               <label htmlFor="image" className="file-upload-label">
-                📷 {isEditMode ? "Thay đổi ảnh" : "Chọn ảnh thú cưng *"}
+                <Camera
+                  size={20}
+                  style={{
+                    display: "inline-block",
+                    marginRight: "8px",
+                    verticalAlign: "middle",
+                  }}
+                />
+                {isEditMode
+                  ? t("createPet.changePhoto")
+                  : t("createPet.selectPhoto")}
               </label>
               <input
                 type="file"
@@ -434,7 +443,7 @@ const CreatePetPost = () => {
               />
               {isEditMode && !imageFile && existingImage && (
                 <div style={{ marginTop: "10px" }}>
-                  <p>Ảnh hiện tại:</p>
+                  <p>{t("createPet.currentPhoto")}:</p>
                   <img
                     src={getImageUrl(existingImage)}
                     alt="Current pet"
@@ -466,13 +475,13 @@ const CreatePetPost = () => {
   const getStepTitle = (step) => {
     switch (step) {
       case 1:
-        return "Thông tin chủ";
+        return t("createPet.step1Title");
       case 2:
-        return "Hồ sơ thú cưng";
+        return t("createPet.step2Title");
       case 3:
-        return "Sức khỏe & Tính cách";
+        return t("createPet.step3Title");
       case 4:
-        return "Ảnh hồ sơ & Xác nhận";
+        return t("createPet.step4Title");
       default:
         return "";
     }
@@ -502,9 +511,20 @@ const CreatePetPost = () => {
         {uploadLoading && (
           <div className="loading-overlay">
             <div className="loading-spinner">
-              <div className="spinner"></div>
-              <p>⏳Hang on</p>
-              <small>Vui lòng chờ trong giây lát</small>
+              <Loader
+                size={48}
+                style={{
+                  color: "#10b981",
+                  animation: "spin 1s linear infinite",
+                  marginBottom: "20px",
+                }}
+              />
+              <p>{t("createPet.loading", { defaultValue: "Hang on" })}</p>
+              <small>
+                {t("createPet.loadingMessage", {
+                  defaultValue: "Please wait a moment",
+                })}
+              </small>
             </div>
           </div>
         )}
@@ -513,13 +533,23 @@ const CreatePetPost = () => {
         {popup.show && (
           <div className="modal-overlay">
             <div className={`modal-box ${popup.type}`}>
-              <span className="modal-icon">
-                {popup.type === "success" ? "🐶✅" : "🤖🚫"}
-              </span>
+              {popup.type === "success" ? (
+                <CheckCircle
+                  size={48}
+                  style={{ color: "#10b981", marginBottom: "20px" }}
+                />
+              ) : (
+                <AlertCircle
+                  size={48}
+                  style={{ color: "#ef4444", marginBottom: "20px" }}
+                />
+              )}
               <h3>{popup.title}</h3>
               <p>{popup.message}</p>
               <button className="btn-close" onClick={closePopup}>
-                {popup.type === "success" ? "Tuyệt vời" : "Để tôi xem lại"}
+                {popup.type === "success"
+                  ? t("createPet.agree")
+                  : t("createPet.tryAgain")}
               </button>
             </div>
           </div>
@@ -532,8 +562,8 @@ const CreatePetPost = () => {
         >
           <h2>
             {isEditMode
-              ? t("admin.editPet", { defaultValue: "Chỉnh sửa Thú cưng" })
-              : "Hỗ trợ tìm gia đình mới cho thú cưng của bạn."}
+              ? t("createPet.editPet", { defaultValue: "Chỉnh sửa Thú cưng" })
+              : t("createPet.helpFindHome")}
           </h2>
 
           {/* Step Indicator */}
@@ -562,17 +592,20 @@ const CreatePetPost = () => {
                 className="btn-prev"
                 onClick={() => setCurrentStep(currentStep - 1)}
               >
-                Quay lại
+                {t("createPet.previous")}
               </button>
             )}
             <button type="submit" className="btn-next" disabled={uploadLoading}>
               {uploadLoading
-                ? "⏳ Đang tải..."
+                ? "⏳ " + t("common.loading")
                 : currentStep === totalSteps
                 ? isEditMode
-                  ? t("admin.update", { defaultValue: "Cập nhật" })
-                  : "Hoàn tất"
-                : `Tiếp theo: ${getStepTitle(currentStep + 1)} ›`}
+                  ? t("createPet.update")
+                  : t("createPet.submit")
+                : t("createPet.next") +
+                  ": " +
+                  getStepTitle(currentStep + 1) +
+                  " ›"}
             </button>
           </div>
         </form>

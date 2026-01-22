@@ -284,7 +284,7 @@ body.auth-page #root {
 .header-left {
   display: flex;
   align-items: center;
-  gap: 40px;
+  gap: 20px;
 }
 .user-menu {
   display: flex;
@@ -396,11 +396,13 @@ body.auth-page #root {
 }
 
 .header__nav a {
-  margin-left: 2rem;
+  margin-left: 1rem;
   text-decoration: none;
   font-weight: 500;
   color: #ffffff; /* Trắng ban đầu */
   transition: all 0.3s ease-in-out;
+  white-space: nowrap;
+  font-size: 0.95rem;
 }
 
 /* Nav links khi scroll */
@@ -6301,6 +6303,9 @@ body.auth-page .header {
   font-size: 1rem;
   cursor: pointer;
   transition: all 0.3s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Hover vào menu */
@@ -8032,32 +8037,32 @@ body.auth-page .header {
 
 /* Style cho Popup Thành Công */
 .modal-box.success {
-  border-top: 6px solid #52c41a;
+  border-top: 6px solid #2a9d8f;
 }
 .modal-box.success h3 {
-  color: #52c41a;
+  color: #2a9d8f;
 }
 .modal-box.success .btn-close {
-  background: #52c41a;
-  box-shadow: 0 4px 15px rgba(82, 196, 26, 0.4);
+  background: #2a9d8f;
+  box-shadow: 0 4px 15px rgba(42, 157, 143, 0.4);
 }
 .modal-box.success .btn-close:hover {
-  background: #389e0d;
+  background: #1f7a6a;
 }
 
 /* Style cho Popup Thất Bại */
 .modal-box.error {
-  border-top: 6px solid #ff4d4f;
+  border-top: 6px solid #f45e3d;
 }
 .modal-box.error h3 {
-  color: #ff4d4f;
+  color: #f45e3d;
 }
 .modal-box.error .btn-close {
-  background: #ff4d4f;
-  box-shadow: 0 4px 15px rgba(255, 77, 79, 0.4);
+  background: #f45e3d;
+  box-shadow: 0 4px 15px rgba(244, 94, 61, 0.4);
 }
 .modal-box.error .btn-close:hover {
-  background: #d9363e;
+  background: #d94d38;
 }
 
 .modal-icon {
@@ -9522,30 +9527,29 @@ body.auth-page .header {
    ========================================= */
 .btn-submit-question {
   width: 100%;
-  padding: 16px;
-  margin-top: 10px;
 
-  /* Gradient Cam thương hiệu */
-  background: linear-gradient(90deg, #f6912f, #f45e3d);
+  /* --- THAY ĐỔI Ở ĐÂY --- */
+  background-color: #2a9d8f; /* Màu Xanh Teal chủ đạo */
+  /* Nếu muốn màu xanh lá cây tươi (Green) thì dùng: #4CAF50 */
+
   color: white;
-
   border: none;
-  border-radius: 50px;
-  font-size: 1.1rem;
+  padding: 16px;
   font-weight: 700;
+  font-size: 1.1rem;
+  border-radius: 50px;
   cursor: pointer;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-
-  box-shadow: 0 4px 15px rgba(244, 94, 61, 0.3);
   transition: all 0.3s ease;
-}
 
+  /* Bóng đổ màu xanh cho tệp */
+  box-shadow: 0 4px 15px rgba(42, 157, 143, 0.4);
+
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
 .btn-submit-question:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(244, 94, 61, 0.4);
+  box-shadow: 0 8px 25px rgba(42, 157, 143, 0.4);
 }
 
 .btn-submit-question:disabled {

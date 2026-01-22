@@ -5,7 +5,14 @@ import { useTranslation } from "react-i18next";
 import { AuthContext } from "../context/AuthContext";
 import { useSocket } from "../hooks/useSocket.js";
 import LanguageSwitcher from "./LanguageSwitcher";
-import { Bell, Menu, X } from "lucide-react";
+import {
+  Bell,
+  Menu,
+  X,
+  FileText,
+  MessageCircle,
+  AlertCircle,
+} from "lucide-react";
 import { toast } from "react-toastify"; // Đảm bảo đã import toast
 
 // Hàm helper xử lý link ảnh an toàn
@@ -23,7 +30,6 @@ const Header = () => {
   const { socket } = useSocket();
 
   // --- STATE ---
-  const [activeTab, setActiveTab] = useState("notification");
   const [unreadCount, setUnreadCount] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -377,55 +383,21 @@ const Header = () => {
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div
-                    style={{ display: "flex", borderBottom: "1px solid #eee" }}
+                    style={{
+                      display: "flex",
+                      borderBottom: "1px solid #eee",
+                      padding: "12px 16px",
+                    }}
                   >
-                    <button
-                      onClick={() => setActiveTab("notification")}
-                      style={{
-                        flex: 1,
-                        padding: "12px",
-                        background:
-                          activeTab === "notification" ? "white" : "#f9f9f9",
-                        border: "none",
-                        borderBottom:
-                          activeTab === "notification"
-                            ? "2px solid #F45E3D"
-                            : "none",
-                        fontWeight:
-                          activeTab === "notification" ? "bold" : "normal",
-                        color:
-                          activeTab === "notification" ? "#F45E3D" : "#666",
-                        cursor: "pointer",
-                      }}
+                    <h3
+                      style={{ margin: 0, fontSize: "16px", fontWeight: "600" }}
                     >
-                      Thông báo
-                    </button>
-                    <button
-                      onClick={() => setActiveTab("message")}
-                      style={{
-                        flex: 1,
-                        padding: "12px",
-                        background:
-                          activeTab === "message" ? "white" : "#f9f9f9",
-                        border: "none",
-                        borderBottom:
-                          activeTab === "message"
-                            ? "2px solid #F45E3D"
-                            : "none",
-                        fontWeight: activeTab === "message" ? "bold" : "normal",
-                        color: activeTab === "message" ? "#F45E3D" : "#666",
-                        cursor: "pointer",
-                      }}
-                    >
-                      Tin nhắn
-                    </button>
+                      {t("notification.title", { defaultValue: "Thông báo" })}
+                    </h3>
                   </div>
                   <div style={{ maxHeight: "400px", overflowY: "auto" }}>
                     {(() => {
-                      const filteredList = notifications.filter((notif) => {
-                        const isMessage = !!notif.conversationId;
-                        return activeTab === "message" ? isMessage : !isMessage;
-                      });
+                      const filteredList = notifications;
                       if (filteredList.length === 0) {
                         return (
                           <div
@@ -435,25 +407,75 @@ const Header = () => {
                               color: "#888",
                             }}
                           >
-                            {activeTab === "message"
-                              ? "Không có tin nhắn nào."
-                              : "Không có thông báo mới."}
+                            {t("notification.empty", {
+                              defaultValue: "Không có thông báo mới.",
+                            })}
                           </div>
                         );
                       }
+
+                      const getCategoryInfo = (type) => {
+                        if (!type)
+                          return {
+                            icon: Bell,
+                            color: "#999",
+                            label: t("notification.labels.general", {
+                              defaultValue: "Thông báo",
+                            }),
+                          };
+                        if (type.includes("adoption_request"))
+                          return {
+                            icon: FileText,
+                            color: "#ff9800",
+                            label: t("notification.labels.adoption", {
+                              defaultValue: "Đơn nhận nuôi",
+                            }),
+                          };
+                        if (type === "message_received")
+                          return {
+                            icon: MessageCircle,
+                            color: "#2196f3",
+                            label: t("notification.labels.message", {
+                              defaultValue: "Tin nhắn",
+                            }),
+                          };
+                        if (
+                          type.includes("admin_alert") ||
+                          type.includes("system_alert")
+                        )
+                          return {
+                            icon: AlertCircle,
+                            color: "#f44336",
+                            label: t("notification.labels.alert", {
+                              defaultValue: "Cảnh báo",
+                            }),
+                          };
+                        return {
+                          icon: Bell,
+                          color: "#999",
+                          label: t("notification.labels.general", {
+                            defaultValue: "Thông báo",
+                          }),
+                        };
+                      };
+
                       return filteredList.map((notif, index) => {
                         let senderData = notif.sender;
                         if (!senderData && typeof notif.senderId === "object")
                           senderData = notif.senderId;
                         const senderName =
                           senderData?.name ||
-                          (activeTab === "message"
-                            ? "Người dùng ẩn"
-                            : "Hệ thống");
+                          t("notification.hiddenUser", {
+                            defaultValue: "Người dùng ẩn",
+                          });
                         const avatarUrl =
                           senderData?.avatarUrl ||
                           notif.petImage ||
                           "https://res.cloudinary.com/dho7cgmhk/image/upload/v1707289700/default-avatar_kx2hg5.jpg";
+
+                        const categoryInfo = getCategoryInfo(notif.type);
+                        const CategoryIcon = categoryInfo.icon;
+
                         return (
                           <div
                             key={index}
@@ -462,20 +484,20 @@ const Header = () => {
                               borderBottom: "1px solid #f0f0f0",
                               display: "flex",
                               gap: "12px",
-                              alignItems: "center",
+                              alignItems: "flex-start",
                               cursor: "pointer",
                               backgroundColor: notif.isRead
                                 ? "#fff"
-                                : "#fff5f2",
+                                : "#f8f8f8",
                               transition: "background 0.2s",
                             }}
                             onMouseEnter={(e) =>
                               (e.currentTarget.style.backgroundColor =
-                                "#fafafa")
+                                "#f0f0f0")
                             }
                             onMouseLeave={(e) =>
                               (e.currentTarget.style.backgroundColor =
-                                notif.isRead ? "#fff" : "#fff5f2")
+                                notif.isRead ? "#fff" : "#f8f8f8")
                             }
                             onClick={() => {
                               if (notif.conversationId) {
@@ -490,9 +512,7 @@ const Header = () => {
                                   "adoption_request" &&
                                 notif.relatedResource?.resourceId
                               ) {
-                                navigate(
-                                  `/adoption-requests/${notif.relatedResource.resourceId}`
-                                );
+                                navigate("/profile?tab=adoption-requests");
                               } else if (notif.actionUrl) {
                                 navigate(notif.actionUrl);
                               }
@@ -519,14 +539,27 @@ const Header = () => {
                                 style={{
                                   display: "flex",
                                   justifyContent: "space-between",
+                                  alignItems: "center",
                                   marginBottom: "4px",
                                 }}
                               >
-                                <strong
-                                  style={{ fontSize: "14px", color: "#333" }}
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: "6px",
+                                  }}
                                 >
-                                  {senderName}
-                                </strong>
+                                  <CategoryIcon
+                                    size={18}
+                                    color={categoryInfo.color}
+                                  />
+                                  <strong
+                                    style={{ fontSize: "14px", color: "#333" }}
+                                  >
+                                    {senderName}
+                                  </strong>
+                                </div>
                                 <span
                                   style={{ fontSize: "11px", color: "#999" }}
                                 >

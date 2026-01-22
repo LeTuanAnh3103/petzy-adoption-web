@@ -23,6 +23,7 @@ export const useNotification = () => {
 
     const handleNewNotification = (data) => {
       const { notification, unreadCount: newUnreadCount } = data || {};
+      console.log('📢 Socket.IO new_notification received:', notification); // Debug
       
       // Cập nhật danh sách thông báo
       if (notification) {
@@ -65,6 +66,7 @@ export const useNotification = () => {
       );
       const result = await response.json();
       if (result.success) {
+        console.log('✅ Fetched notifications with type:', result.data); // Debug
         setNotifications(result.data);
       }
     } catch (error) {

@@ -1,0 +1,6 @@
+.hero-container {
+  background-image: url('../assets/BG.png');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center center;
+}

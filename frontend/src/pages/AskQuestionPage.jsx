@@ -163,7 +163,6 @@ const AskQuestionPage = () => {
                 <li>Be specific about your pet's symptoms.</li>
                 <li>Include age, breed, and sex.</li>
                 <li>Mention when the problem started.</li>
-                <li>Add photos if necessary (Coming soon).</li>
               </ul>
             </div>
           </div>

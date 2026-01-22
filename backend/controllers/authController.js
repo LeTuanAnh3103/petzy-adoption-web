@@ -339,4 +339,71 @@ exports.resendVerification = async (req, res) => {
         console.error(err.message);
         res.status(500).json({ msg: 'Server error' });
     }
-};   
+};
+
+// Lấy thông tin public profile của user (xem profile người khác)
+exports.getUserProfile = async (req, res) => {
+    try {
+        const user = await User.findById(req.params.id).select('-password -email -resetPasswordToken -resetPasswordExpires -verificationCode -verificationCodeExpires');
+        if (!user) {
+            return res.status(404).json({ msg: 'User not found' });
+        }
+        
+        // Trả về thông tin công khai
+        res.json({
+            id: user._id,
+            name: user.name,
+            avatarUrl: user.avatarUrl,
+            role: user.role,
+            isActive: user.isActive,
+            reliabilityScore: user.reliabilityScore,
+            successfulAdoptions: user.successfulAdoptions,
+            averageFeedbackRating: user.averageFeedbackRating,
+            totalFeedbacks: user.totalFeedbacks,
+            createdAt: user.createdAt
+        });
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ msg: 'Server error' });
+    }
+};
+
+// Cập nhật reliability score sau khi nhận feedback
+exports.calculateReliabilityScore = async (userId) => {
+    try {
+        const AdoptionFeedback = require('../models/AdoptionFeedback');
+        const feedbacks = await AdoptionFeedback.find({ receiverId: userId });
+        
+        let totalRating = 0;
+        let count = feedbacks.length;
+        
+        if (count > 0) {
+            feedbacks.forEach(f => {
+                totalRating += f.rating || 5;
+            });
+            totalRating = totalRating / count;
+        } else {
+            totalRating = 5;
+        }
+        
+        // Tính reliability score (0-5)
+        // Dựa trên feedback rating + số adoption thành công
+        const user = await User.findById(userId);
+        const baseScore = totalRating;
+        const adoptionBonus = Math.min(user.successfulAdoptions * 0.1, 0.5); // Max +0.5 từ adoptions
+        
+        let reliabilityScore = baseScore + adoptionBonus;
+        reliabilityScore = Math.min(reliabilityScore, 5); // Max 5 điểm
+        reliabilityScore = Math.max(reliabilityScore, 0); // Min 0 điểm
+        
+        // Cập nhật user
+        user.reliabilityScore = Math.round(reliabilityScore * 10) / 10; // Round đến 1 chữ số thập phân
+        user.averageFeedbackRating = Math.round(totalRating * 10) / 10;
+        user.totalFeedbacks = count;
+        await user.save();
+        
+        return user.reliabilityScore;
+    } catch (err) {
+        console.error('Error calculating reliability score:', err.message);
+    }
+};

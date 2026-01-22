@@ -50,4 +50,7 @@ router.put('/me', [auth, uploadAvatar.single('avatar')], authController.updatePr
 // --- ĐỔI MẬT KHẨU ---
 router.post('/change-password', auth, authController.changePassword);
 
+// --- LẤY PROFILE PUBLIC CỦA USER (xem người khác) ---
+router.get('/:id', authController.getUserProfile);
+
 module.exports = router;

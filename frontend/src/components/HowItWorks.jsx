@@ -1,25 +1,37 @@
 import React from "react";
+import { useTranslation, Trans } from "react-i18next";
 import { Search, MessageCircle, Home } from "lucide-react";
 
 const HowItWorks = () => {
+  const { t } = useTranslation();
+
   const steps = [
     {
       id: 1,
       icon: <Search size={32} strokeWidth={2.5} />,
-      title: "Tìm kiếm Thú cưng",
-      desc: "Duyệt qua danh sách các bé thú cưng đang chờ được nhận nuôi trên hệ thống Petzy.",
+      title: t("homePage.searchPets", { defaultValue: "Tìm kiếm Thú cưng" }),
+      desc: t("homePage.searchPetsDesc", {
+        defaultValue:
+          "Duyệt qua danh sách các bé thú cưng đang chờ được nhận nuôi trên hệ thống Petzy.",
+      }),
     },
     {
       id: 2,
       icon: <MessageCircle size={32} strokeWidth={2.5} />,
-      title: "Liên hệ Chủ sở hữu",
-      desc: "Kết nối trực tiếp với người đang chăm sóc hoặc trạm cứu hộ để tìm hiểu thêm.",
+      title: t("homePage.contactOwner", { defaultValue: "Liên hệ Chủ sở hữu" }),
+      desc: t("homePage.contactOwnerDesc", {
+        defaultValue:
+          "Kết nối trực tiếp với người đang chăm sóc hoặc trạm cứu hộ để tìm hiểu thêm.",
+      }),
     },
     {
       id: 3,
       icon: <Home size={32} strokeWidth={2.5} />,
-      title: "Đón bé về nhà",
-      desc: "Hoàn tất thủ tục nhận nuôi và đưa người bạn mới về ngôi nhà thân yêu của bạn.",
+      title: t("homePage.welcomeHome", { defaultValue: "Đón bé về nhà" }),
+      desc: t("homePage.welcomeHomeDesc", {
+        defaultValue:
+          "Hoàn tất thủ tục nhận nuôi và đưa người bạn mới về ngôi nhà thân yêu của bạn.",
+      }),
     },
   ];
 
@@ -29,7 +41,12 @@ const HowItWorks = () => {
         {/* HEADER SECTION */}
         <div className="section-header">
           <h2 className="main-title">
-            Cách thức <span className="highlight">Nhận nuôi</span>
+            <Trans
+              i18nKey="homePage.howItWorksTitle"
+              defaults="Cách thức <1>Nhận nuôi</1>"
+            >
+              Cách thức <span className="highlight">Nhận nuôi</span>
+            </Trans>
           </h2>
         </div>
 

@@ -109,6 +109,7 @@ app.use('/api/chat', require('./routes/chat'));
 app.use('/api/care-guides', require('./routes/careGuides'));
 app.use('/api/qa', require('./routes/qa'));
 app.use('/api/adoption-requests', require('./routes/adoptionRequests'));
+app.use('/api/adoption-feedback', require('./routes/adoptionFeedback'));
 app.use('/api/notifications', require('./routes/notifications'));
 
 // --- LOGIC SOCKET.IO ---

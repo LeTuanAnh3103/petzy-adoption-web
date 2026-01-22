@@ -11,7 +11,7 @@ import {
   ArrowLeft,
   Share2,
   AlertCircle,
-  MessageCircle,
+  Heart,
   Edit2,
   Trash2,
 } from "lucide-react";
@@ -327,7 +327,7 @@ const QuestionDetailPage = () => {
         <div className="question-footer">
           <div className="question-stats">
             <div className="stat-item">
-              <MessageCircle size={18} />
+              <Heart size={18} />
               <span className="stat-value">{approvedAnswers.length}</span>
               <span className="stat-label">Answers</span>
             </div>
@@ -512,7 +512,7 @@ const QuestionDetailPage = () => {
                                     }
                                     className="action-btn reply-btn"
                                   >
-                                    <MessageCircle size={16} />
+                                    <Heart size={16} />
                                     <span>Reply</span>
                                   </button>
                                 )}
@@ -696,9 +696,7 @@ const QuestionDetailPage = () => {
                                                         }}
                                                         className="menu-item reply-item"
                                                       >
-                                                        <MessageCircle
-                                                          size={16}
-                                                        />
+                                                        <Heart size={16} />
                                                         Ấn bình luận
                                                       </button>
                                                     )}

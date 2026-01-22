@@ -176,10 +176,12 @@ const DonatePage = () => {
                 <div className="channel-info">
                   <strong>PayPal</strong>
                   <p>
-                    example@paypal.com
+                    dananganimal@paypal.com
                     <button
                       className="copy-btn"
-                      onClick={() => handleCopy("example@paypal.com", "paypal")}
+                      onClick={() =>
+                        handleCopy("dananganimal@paypal.com", "paypal")
+                      }
                     >
                       {copiedId === "paypal" ? (
                         <Check size={14} />

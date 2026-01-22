@@ -45,27 +45,6 @@ const ChatPage = () => {
   const [isMarking, setIsMarking] = useState(false);
   const [showAdoptionModal, setShowAdoptionModal] = useState(false);
 
-  // --- Logic Gợi ý Tin nhắn ---
-  const allSuggestionKeys = [
-    "chat.suggestion1",
-    "chat.suggestion2",
-    "chat.suggestion3",
-    "chat.suggestion4",
-    "chat.suggestion5",
-    "chat.suggestion6",
-    "chat.suggestion7",
-    "chat.suggestion8",
-  ];
-
-  const [randomSuggestions, setRandomSuggestions] = useState([]);
-  useEffect(() => {
-    const getRandomSuggestions = () => {
-      const shuffled = [...allSuggestionKeys].sort(() => 0.5 - Math.random());
-      return shuffled.slice(0, 3);
-    };
-    setRandomSuggestions(getRandomSuggestions());
-  }, []);
-
   // --- Logic tính toán ID tin nhắn để hiện Avatar "Đã xem" ---
   const lastReadMessageId = useMemo(() => {
     if (!messages || messages.length === 0) return null;
@@ -520,12 +499,6 @@ const ChatPage = () => {
     setNewMessage(""); // Xóa input sau khi gửi xong
   };
 
-  // Handler cho Suggestion Click
-  const handleSendSuggestion = (messageKey) => {
-    const content = t(messageKey);
-    performSendMessage(content);
-  };
-
   // Handle adoption request submission
   const handleAdoptionSubmit = async (formData) => {
     const token = localStorage.getItem("token");
@@ -550,10 +523,6 @@ const ChatPage = () => {
     }
 
     const data = await response.json();
-    toast.success("Gửi yêu cầu thành công! Chủ nuôi sẽ sớm nhận được.", {
-      position: "top-right",
-      autoClose: 3000,
-    });
     return data;
   };
 
@@ -604,6 +573,8 @@ const ChatPage = () => {
                     src={getImageUrl(otherUser.avatarUrl)}
                     alt={otherUser.name}
                     className="chat-avatar"
+                    onClick={() => navigate(`/user/${otherUser._id}`)}
+                    style={{ cursor: "pointer" }}
                   />
                   <div className="conversation-details">
                     <strong>{otherUser.name}</strong>
@@ -644,8 +615,15 @@ const ChatPage = () => {
             src={getImageUrl(recipient.avatarUrl)}
             alt={recipient.name}
             className="chat-header-avatar"
+            onClick={() => navigate(`/user/${recipient._id}`)}
+            style={{ cursor: "pointer" }}
           />
-          <h3>{recipient.name}</h3>
+          <h3
+            onClick={() => navigate(`/user/${recipient._id}`)}
+            style={{ cursor: "pointer" }}
+          >
+            {recipient.name}
+          </h3>
         </div>
 
         <div className="chat-body" ref={chatBodyRef}>
@@ -737,26 +715,6 @@ const ChatPage = () => {
               </button>
             </div>
           </div>
-        )}
-
-        {messages.length === 0 && (
-          <SeaBackground>
-            <div
-              className="chat-suggestions"
-              style={{ background: "transparent", border: "none" }}
-            >
-              {randomSuggestions.map((key, index) => (
-                <button
-                  key={key}
-                  className="suggestion-button"
-                  onClick={() => handleSendSuggestion(key)}
-                  style={{ "--i": index }}
-                >
-                  {t(key)}
-                </button>
-              ))}
-            </div>
-          </SeaBackground>
         )}
 
         <form className="chat-footer" onSubmit={handleSendMessage}>

@@ -28,6 +28,26 @@ const UserSchema = new mongoose.Schema({
   isActive: { // Để quản lý việc cấm (ban) user
     type: Boolean,
     default: true 
+  },
+  reliabilityScore: {
+    type: Number,
+    default: 5, // Điểm từ 0-5, mặc định là 5
+    min: 0,
+    max: 5
+  },
+  successfulAdoptions: {
+    type: Number,
+    default: 0 // Số lần nhận nuôi pet thành công
+  },
+  averageFeedbackRating: {
+    type: Number,
+    default: 5, // Đánh giá trung bình từ người nhận nuôi
+    min: 0,
+    max: 5
+  },
+  totalFeedbacks: {
+    type: Number,
+    default: 0 // Số lượng feedback nhận được
   }
 }, { timestamps: true });
 

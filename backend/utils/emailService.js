@@ -114,3 +114,28 @@ exports.sendNewReplyNotification = async (question, reply, answerAuthor) => {
     console.error('[Email Service] Error sending reply notification:', error);
   }
 };
+
+// Generic send email function
+exports.sendEmail = async (to, subject, htmlContent) => {
+  const transporter = createTransporter();
+  if (!transporter) {
+    console.warn('[Email Service] Email service not configured');
+    return false;
+  }
+
+  try {
+    const mailOptions = {
+      from: process.env.EMAIL_USER,
+      to: to,
+      subject: subject,
+      html: htmlContent
+    };
+
+    await transporter.sendMail(mailOptions);
+    console.log(`[Email Service] Email sent to ${to}`);
+    return true;
+  } catch (error) {
+    console.error('[Email Service] Error sending email:', error);
+    return false;
+  }
+};

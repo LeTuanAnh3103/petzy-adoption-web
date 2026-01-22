@@ -5,6 +5,7 @@ import { AuthContext } from "../context/AuthContext";
 import DetailBanner from "./DetailBanner";
 import RelatedPets from "./RelatedPets";
 import AdoptionRequestModal from "../components/AdoptionRequestModal";
+import SuccessModal from "./SuccessModal";
 import {
   Mars,
   Venus,
@@ -33,6 +34,7 @@ const PetDetailPage = ({ allPets }) => {
   // State cho UI
   const [isExpanded, setIsExpanded] = useState(false);
   const [showAdoptionModal, setShowAdoptionModal] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   // --- 2. TÍNH TOÁN BIẾN (Computed Variables) ---
   const maxLength = 200;
@@ -92,7 +94,11 @@ const PetDetailPage = ({ allPets }) => {
   const handleAdoptionSubmit = async (formData) => {
     const token = localStorage.getItem("token");
     if (!token) {
-      alert("Bạn cần đăng nhập để gửi yêu cầu!");
+      alert(
+        t("adoption.loginRequired", {
+          defaultValue: "Bạn cần đăng nhập để gửi yêu cầu!",
+        })
+      );
       return;
     }
     try {
@@ -113,10 +119,14 @@ const PetDetailPage = ({ allPets }) => {
         throw new Error(error.msg || "Failed to submit");
       }
 
-      alert("Gửi yêu cầu nhận nuôi thành công! Admin sẽ sớm liên hệ.");
-      setShowAdoptionModal(false);
+      setShowSuccessModal(true);
+      setTimeout(() => {
+        setShowSuccessModal(false);
+        setShowAdoptionModal(false);
+      }, 2000);
     } catch (err) {
-      alert(err.message);
+      console.error("Error:", err);
+      // Error handling - can add custom error modal later
     }
   };
 
@@ -289,6 +299,18 @@ const PetDetailPage = ({ allPets }) => {
         onClose={() => setShowAdoptionModal(false)}
         pet={pet}
         onSubmit={handleAdoptionSubmit}
+      />
+
+      {/* Success Modal */}
+      <SuccessModal
+        isOpen={showSuccessModal}
+        title={t("adoption.submittedTitle", {
+          defaultValue: "Đã gửi đơn thành công",
+        })}
+        message={t("adoption.submittedMessage", {
+          defaultValue:
+            "Bạn đã gửi đơn xin nhận nuôi. Vui lòng chờ chủ thú cưng xem xét.",
+        })}
       />
     </>
   );

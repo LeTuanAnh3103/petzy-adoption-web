@@ -35,6 +35,7 @@ import AdminPetManagement from "./pages/AdminPetManagement";
 import CreatePetPost from "./components/CreatePetPost";
 import AdminFeedback from "./pages/AdminFeedback";
 import ProfilePage from "./pages/ProfilePage";
+import ViewUserProfile from "./pages/ViewUserProfile";
 import ChatPage from "./pages/ChatPage";
 import CareGuidesPage from "./pages/CareGuidesPage";
 import CareGuideDetailPage from "./pages/CareGuideDetailPage";
@@ -46,6 +47,9 @@ import AdminQAModeration from "./pages/AdminQAModeration";
 import AdminReports from "./pages/AdminReports";
 import AdminProfile from "./pages/AdminProfile";
 import PetServicesPage from "./components/PetServicesPage";
+import OwnerAdoptionRequests from "./pages/OwnerAdoptionRequests";
+import AdminAdoptionRequests from "./pages/AdminAdoptionRequests";
+import MyAdoptionRequests from "./pages/MyAdoptionRequests";
 import Footer from "./components/Footer";
 
 // <--- 2. Import Toast
@@ -123,7 +127,60 @@ function App() {
 
 function AppContent({ pets, isSplashScreenVisible, isFadingOut }) {
   const location = useLocation();
+  const { user } = useContext(AuthContext);
   const isAdminRoute = location.pathname.startsWith("/admin");
+
+  // Ẩn footer ở các trang: chat, login, register, verify-email, forgot-password, reset-password
+  const hiddenFooterRoutes = [
+    "/chat",
+    "/login",
+    "/register",
+    "/admin/login",
+    "/verify-email",
+    "/forgot-password",
+    "/reset-password",
+  ];
+  const shouldHideFooter =
+    isAdminRoute ||
+    hiddenFooterRoutes.some((route) => location.pathname.startsWith(route));
+
+  // Setup Socket.IO for Notifications
+  useEffect(() => {
+    if (!user?.id) return; // Chỉ setup khi đã login
+
+    const socket = io("http://localhost:3000");
+
+    socket.on("connect", () => {
+      console.log("✅ Connected to Socket.IO");
+      // Join user room
+      socket.emit("join_room", user.id);
+    });
+
+    socket.on("new_notification", (data) => {
+      console.log("📢 New notification:", data);
+      const notification = data.notification || data;
+
+      // Hiển thị toast
+      toast.info(
+        <div>
+          <strong>{notification.title}</strong>
+          <p>{notification.message}</p>
+        </div>,
+        {
+          autoClose: 5000,
+          position: "top-right",
+        }
+      );
+    });
+
+    socket.on("disconnect", () => {
+      console.log("❌ Disconnected from Socket.IO");
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [user?.id]);
 
   return (
     <>
@@ -333,6 +390,14 @@ function AppContent({ pets, isSplashScreenVisible, isFadingOut }) {
                 }
               />
               <Route
+                path="/admin/adoption-requests"
+                element={
+                  <ProtectedRoute adminOnly={true}>
+                    <AdminAdoptionRequests />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/profile"
                 element={
                   <ProtectedRoute>
@@ -340,6 +405,7 @@ function AppContent({ pets, isSplashScreenVisible, isFadingOut }) {
                   </ProtectedRoute>
                 }
               />
+              <Route path="/user/:userId" element={<ViewUserProfile />} />
               <Route
                 path="/chat"
                 element={
@@ -348,10 +414,26 @@ function AppContent({ pets, isSplashScreenVisible, isFadingOut }) {
                   </ProtectedRoute>
                 }
               />
+              <Route
+                path="/adoption-requests/owner"
+                element={
+                  <ProtectedRoute>
+                    <OwnerAdoptionRequests />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/adoption-requests/my"
+                element={
+                  <ProtectedRoute>
+                    <MyAdoptionRequests />
+                  </ProtectedRoute>
+                }
+              />
               <Route path="/services" element={<PetServicesPage />} />
             </Routes>
           </main>
-          {!isAdminRoute && <Footer />}
+          {!shouldHideFooter && <Footer />}
         </div>
       )}
     </>

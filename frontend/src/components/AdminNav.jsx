@@ -11,6 +11,7 @@ import {
   BookOpen,
   MessageSquare,
   AlertTriangle,
+  Heart,
 } from "lucide-react";
 
 const AdminNav = () => {
@@ -93,6 +94,18 @@ const AdminNav = () => {
           </span>
           <span className="nav-text">
             {t("admin.reports", { defaultValue: "Báo cáo Vi phạm" })}
+          </span>
+          <span className="nav-arrow">›</span>
+        </NavLink>
+
+        <NavLink to="/admin/adoption-requests" className="admin-nav-item">
+          <span className="nav-icon">
+            <Heart size={20} />
+          </span>
+          <span className="nav-text">
+            {t("admin.adoptionRequests", {
+              defaultValue: "Quản lý Yêu cầu Nhận nuôi",
+            })}
           </span>
           <span className="nav-arrow">›</span>
         </NavLink>

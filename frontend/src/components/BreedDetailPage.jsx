@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
   Home,
@@ -16,6 +17,7 @@ import {
 import DetailBanner from "./DetailBanner";
 
 const BreedDetailPage = ({ allPets }) => {
+  const { t } = useTranslation();
   const { breedName } = useParams();
   const decodedBreedName = decodeURIComponent(breedName);
 
@@ -165,13 +167,13 @@ const BreedDetailPage = ({ allPets }) => {
         <div className="breed-detail-header">
           <Link to="/adopt" className="breed-detail-back-btn">
             <ArrowLeft size={20} />
-            <span>Back</span>
+            <span>{t("petDetail.back", { defaultValue: "Back" })}</span>
           </Link>
 
           {/* Nút Mở Bộ Lọc Modal */}
           <button className="open-filter-btn" onClick={openModal}>
             <Filter size={18} />
-            Bộ lọc tìm kiếm
+            {t("petDetail.breedFilter", { defaultValue: "Bộ lọc tìm kiếm" })}
             {isFiltering && <span className="filter-badge-dot"></span>}
           </button>
         </div>
@@ -195,31 +197,49 @@ const BreedDetailPage = ({ allPets }) => {
                 <div style={{ padding: "15px" }}>
                   <h3 className="pet-card-name">{pet.name}</h3>
                   <p className="pet-card-info">
-                    <Home size={18} className="info-icon" /> Breed: {pet.breed}
+                    <Home size={18} className="info-icon" />{" "}
+                    {t("petDetail.breed", { defaultValue: "Breed" })}:{" "}
+                    {pet.breed}
                   </p>
                   <p className="pet-card-info">
                     <MapPin size={18} className="info-icon" /> {pet.province}
                   </p>
                   <p className="pet-card-info">
-                    <User size={18} className="info-icon" /> Sex: {pet.sex}
+                    <User size={18} className="info-icon" />{" "}
+                    {t("petDetail.sex", { defaultValue: "Sex" })}:{" "}
+                    {t(`petDetail.${pet.sex?.toLowerCase()}`, {
+                      defaultValue: pet.sex,
+                    })}
                   </p>
                   <p className="pet-card-info">
-                    <Cake size={18} className="info-icon" /> Age: {pet.age}
+                    <Cake size={18} className="info-icon" />{" "}
+                    {t("petDetail.age", { defaultValue: "Age" })}:{" "}
+                    {t(`petDetail.${pet.age?.toLowerCase()}`, {
+                      defaultValue: pet.age,
+                    })}
                   </p>
                   <p className="pet-card-info">
-                    <Scissors size={18} className="info-icon" /> Neutered:{" "}
-                    {pet.neuter ? "Yes" : "No"}
+                    <Scissors size={18} className="info-icon" />{" "}
+                    {t("petDetail.neutered", { defaultValue: "Neutered" })}:{" "}
+                    {pet.neuter
+                      ? t("petDetail.yes", { defaultValue: "Yes" })
+                      : t("petDetail.no", { defaultValue: "No" })}
                   </p>
                   <p className="pet-card-info">
-                    <CheckCircle size={18} className="info-icon" /> Vaccinated:{" "}
-                    {pet.vaccine ? "Yes" : "No"}
+                    <CheckCircle size={18} className="info-icon" />{" "}
+                    {t("petDetail.vaccinated", { defaultValue: "Vaccinated" })}:{" "}
+                    {pet.vaccine
+                      ? t("petDetail.yes", { defaultValue: "Yes" })
+                      : t("petDetail.no", { defaultValue: "No" })}
                   </p>
 
                   <Link
                     to={`/pet/${pet._id}`}
                     className="pet-card-view-details"
                   >
-                    View Details
+                    {t("petDetail.viewDetails", {
+                      defaultValue: "View Details",
+                    })}
                   </Link>
                 </div>
               </div>

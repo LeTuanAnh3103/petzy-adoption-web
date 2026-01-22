@@ -56,12 +56,29 @@ const AdoptionRequestSchema = new mongoose.Schema(
       maxlength: 1000
     },
 
-    // Trạng thái đơn
+    // Trạng thái đơn (6 bước workflow)
     status: {
       type: String,
-      enum: ['pending', 'admin_approved', 'admin_rejected', 'owner_approved', 'owner_rejected'],
+      enum: [
+        'pending',              // 1. Chờ xử lý
+        'under_review',         // 2. Đang xem xét
+        'interview_scheduled',  // 3. Đã hẹn phỏng vấn
+        'approved',             // 4. Đã phê duyệt
+        'adopted',              // 5. Đã nhận nuôi
+        'rejected'              // 6. Từ chối
+      ],
       default: 'pending'
     },
+
+    // Lịch sử thay đổi status
+    statusHistory: [
+      {
+        status: String,
+        changedAt: { type: Date, default: Date.now },
+        changedBy: mongoose.Schema.Types.ObjectId,
+        note: String
+      }
+    ],
 
     // Ghi chú từ admin
     adminNote: {
@@ -87,6 +104,26 @@ const AdoptionRequestSchema = new mongoose.Schema(
 
     ownerReviewDate: {
       type: Date
+    },
+
+    // Meeting info (sau khi owner approved)
+    meetingSchedule: {
+      meetingTime: {
+        type: String, // Format: "2026-01-15 14:30"
+      },
+      meetingLocation: {
+        type: String,
+      },
+      contactPhone: {
+        type: String,
+      },
+      scheduledBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+      },
+      scheduledDate: {
+        type: Date
+      }
     }
   },
   { timestamps: true }

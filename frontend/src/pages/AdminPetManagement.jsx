@@ -202,10 +202,6 @@ const AdminPetManagement = () => {
           <div className="pet-management-page">
             <div className="pet-management-header">
               <h1>Quản lý Thú cưng</h1>
-              <Link to="/create-pet" className="btn-add-pet">
-                <Plus size={18} />
-                Thêm Hồ sơ mới
-              </Link>
             </div>
 
             {error && <p className="error-message">{error}</p>}

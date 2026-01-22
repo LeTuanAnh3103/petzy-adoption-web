@@ -1,6 +1,7 @@
 // src/components/PetServicesPage.jsx
 
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import {
@@ -35,10 +36,10 @@ const defaultIcon = L.icon({
 L.Marker.prototype.options.icon = defaultIcon;
 
 const SERVICE_TYPES = [
-  { id: "all", label: "Tất cả", Icon: PawPrint },
-  { id: "store", label: "Cửa hàng", Icon: Store },
-  { id: "vet", label: "Thú y", Icon: Stethoscope },
-  { id: "pet_grooming", label: "Spa", Icon: Scissors },
+  { id: "all", labelKey: "services.all", Icon: PawPrint },
+  { id: "store", labelKey: "services.store", Icon: Store },
+  { id: "vet", labelKey: "services.vet", Icon: Stethoscope },
+  { id: "pet_grooming", labelKey: "services.grooming", Icon: Scissors },
 ];
 
 const MapUpdater = ({ center }) => {
@@ -50,6 +51,7 @@ const MapUpdater = ({ center }) => {
 };
 
 const PetServicesPage = () => {
+  const { t } = useTranslation();
   const [currentLocation, setCurrentLocation] = useState(null);
   const [places, setPlaces] = useState([]);
   const [selectedType, setSelectedType] = useState("all");
@@ -272,14 +274,14 @@ const PetServicesPage = () => {
 
   return (
     <div className="services-container">
-      <h2 className="page-title">Dịch vụ thú cưng</h2>
+      <h2 className="page-title">{t("services.title")}</h2>
 
       {/* --- THANH TÌM KIẾM --- */}
       <div className="search-bar-wrapper">
         <div className="search-input-container">
           <input
             type="text"
-            placeholder="Tìm kiếm theo tên dịch vụ hoặc địa điểm"
+            placeholder={t("services.searchPlaceholder")}
             className="search-input"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -329,7 +331,7 @@ const PetServicesPage = () => {
               size={16}
               style={{ marginRight: "8px", verticalAlign: "text-bottom" }}
             />
-            {type.label}
+            {t(type.labelKey)}
           </button>
         ))}
       </div>
@@ -340,14 +342,11 @@ const PetServicesPage = () => {
           {loading && places.length === 0 ? (
             <div className="loading-state">
               <Loader2 size={40} className="spin" color="#2a9d8f" />
-              <p>Đang quét dữ liệu xung quanh bạn...</p>
+              <p>{t("services.loadingMessage")}</p>
             </div>
           ) : displayedPlaces.length === 0 ? (
             <div className="empty-msg">
-              <p>
-                Không tìm thấy địa điểm nào xung quanh đây. <br />
-                Hãy thử di chuyển bản đồ hoặc nhập từ khóa khác.
-              </p>
+              <p>{t("services.noResults")}</p>
             </div>
           ) : (
             displayedPlaces.map((place) => (
@@ -386,7 +385,7 @@ const PetServicesPage = () => {
                     }}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    {place.website ? place.website : "Không có website"}
+                    {place.website ? place.website : t("services.noWebsite")}
                   </a>
                 </div>
 
@@ -397,7 +396,7 @@ const PetServicesPage = () => {
                   className="btn-direct"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <Navigation size={14} /> Chỉ đường
+                  <Navigation size={14} /> {t("services.directions")}
                 </a>
               </div>
             ))
@@ -420,7 +419,7 @@ const PetServicesPage = () => {
               <MapUpdater center={currentLocation} />
 
               <Marker position={currentLocation}>
-                <Popup>📍 Vị trí của bạn</Popup>
+                <Popup>{t("services.yourLocation")}</Popup>
               </Marker>
 
               {displayedPlaces.map((place) => (
@@ -434,7 +433,7 @@ const PetServicesPage = () => {
               ))}
             </MapContainer>
           ) : (
-            <div className="map-placeholder">Đang tải bản đồ...</div>
+            <div className="map-placeholder">{t("services.loadingMap")}</div>
           )}
         </div>
       </div>

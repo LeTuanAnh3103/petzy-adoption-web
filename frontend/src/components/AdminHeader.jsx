@@ -132,6 +132,7 @@ const AdminHeader = ({ onToggleSidebar }) => {
     if (path === "/admin/care-guides") return "Care Guides";
     if (path === "/admin/qa-moderation") return "Q&A Moderation";
     if (path === "/admin/reports") return "Reports";
+    if (path === "/admin/adoption-requests") return "Quản lý Yêu cầu Nhận nuôi";
     if (path === "/admin/profile") return "Profile";
     return "Home";
   };
