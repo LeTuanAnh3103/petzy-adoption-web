@@ -1,3 +1,4 @@
+import { SOCKET_URL } from "../config/api";
 // frontend/src/context/SocketContext.jsx
 import React, { createContext, useContext, useEffect, useState } from "react";
 import io from "socket.io-client";
@@ -19,8 +20,8 @@ export const SocketProvider = ({ children }) => {
   useEffect(() => {
     // Chỉ kết nối nếu có token hợp lệ
     if (token) {
-      const apiUrl = import.meta?.env?.VITE_API_URL || "http://localhost:3000";
-      const newSocket = io(apiUrl, {
+      const socketUrl = import.meta?.env?.VITE_API_BASE_URL || SOCKET_URL;
+      const newSocket = io(socketUrl, {
         auth: { token },
         reconnection: true,
         reconnectionDelay: 1000,

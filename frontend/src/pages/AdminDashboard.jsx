@@ -1,3 +1,4 @@
+import { apiUrl } from "../config/api";
 // frontend/src/pages/AdminDashboard.jsx
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -37,7 +38,7 @@ const AdminDashboard = () => {
     const fetchStats = async () => {
       const token = localStorage.getItem("token");
       try {
-        const response = await fetch("http://localhost:3000/api/admin/stats", {
+        const response = await fetch(apiUrl("/admin/stats"), {
           headers: { "x-auth-token": token },
         });
         const result = await response.json();

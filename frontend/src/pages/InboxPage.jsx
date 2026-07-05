@@ -1,3 +1,4 @@
+import { apiUrl, assetUrl } from "../config/api";
 // frontend/src/pages/InboxPage.jsx
 import React, { useState, useEffect, useContext } from "react";
 import { useNavigate, Link } from "react-router-dom";
@@ -9,7 +10,7 @@ import { useTranslation } from "react-i18next";
 const getImageUrl = (url) => {
   if (!url) return "/path/to/your/default-avatar.png"; // Cần ảnh mặc định
   if (url.startsWith("http")) return url;
-  return `http://localhost:3000${url}`;
+  return assetUrl(url);
 };
 
 const InboxPage = () => {
@@ -26,7 +27,7 @@ const InboxPage = () => {
       const token = localStorage.getItem("token");
       try {
         const response = await fetch(
-          "http://localhost:3000/api/chat/conversations",
+          apiUrl("/chat/conversations"),
           {
             headers: { "x-auth-token": token },
           }
@@ -63,7 +64,7 @@ const InboxPage = () => {
     const handleNewMessage = () => {
       // Refresh conversations when new message arrives
       const token = localStorage.getItem("token");
-      fetch("http://localhost:3000/api/chat/conversations", {
+      fetch(apiUrl("/chat/conversations"), {
         headers: { "x-auth-token": token },
       })
         .then((res) => res.json())

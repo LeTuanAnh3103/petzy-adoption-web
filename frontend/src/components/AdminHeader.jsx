@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
+import { SOCKET_URL, apiUrl } from "../config/api";
 import {
   Menu,
   Bell,
@@ -30,7 +31,7 @@ const AdminHeader = ({ onToggleSidebar }) => {
   // Setup Socket.IO for real-time notifications
   useEffect(() => {
     if (user?.role === "admin") {
-      socketRef.current = io("http://localhost:3000");
+      socketRef.current = io(SOCKET_URL);
 
       socketRef.current.on("connect", () => {
         console.log("[Socket.IO] Connected to server");
@@ -57,7 +58,7 @@ const AdminHeader = ({ onToggleSidebar }) => {
     const lastViewed = localStorage.getItem("notificationLastViewed");
     try {
       const response = await fetch(
-        "http://localhost:3000/api/admin/notification-count" +
+        apiUrl("/admin/notification-count") +
           (lastViewed ? `?since=${lastViewed}` : ""),
         {
           headers: { "x-auth-token": token },
@@ -97,7 +98,7 @@ const AdminHeader = ({ onToggleSidebar }) => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        "http://localhost:3000/api/admin/notifications",
+        apiUrl("/admin/notifications"),
         {
           headers: { "x-auth-token": token },
         }

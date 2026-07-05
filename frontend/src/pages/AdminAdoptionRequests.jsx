@@ -4,6 +4,7 @@ import AdminNav from "../components/AdminNav";
 import AdminHeader from "../components/AdminHeader";
 import { Eye, CheckCircle, Trash2, X } from "lucide-react";
 import "../styles/adoptionRequests.css";
+import { apiUrl, assetUrl } from "../config/api";
 
 const AdminAdoptionRequests = () => {
   const { t } = useTranslation();
@@ -26,7 +27,7 @@ const AdminAdoptionRequests = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        "http://localhost:3000/api/adoption-requests?limit=999",
+        apiUrl("/adoption-requests?limit=999"),
         {
           headers: { "x-auth-token": token },
         }
@@ -66,7 +67,7 @@ const AdminAdoptionRequests = () => {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/adoption-requests/${endpoint}`,
+        apiUrl(`/adoption-requests/${endpoint}`),
         {
           method: "PUT",
           headers: {
@@ -140,7 +141,7 @@ const AdminAdoptionRequests = () => {
 
   const getImageUrl = (url) => {
     if (!url) return "https://via.placeholder.com/150";
-    return url.startsWith("http") ? url : `http://localhost:3000${url}`;
+    return url.startsWith("http") ? url : assetUrl(url);
   };
 
   if (loading) {

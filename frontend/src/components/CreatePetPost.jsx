@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Camera, Loader, CheckCircle, AlertCircle } from "lucide-react";
 import DetailBanner from "./DetailBanner";
+import { apiUrl, assetUrl } from "../config/api";
 
 const CreatePetPost = () => {
   const { t } = useTranslation();
@@ -90,7 +91,7 @@ const CreatePetPost = () => {
       const fetchPetData = async () => {
         try {
           const response = await fetch(
-            `http://localhost:3000/api/pets/${petId}`
+            apiUrl(`/pets/${petId}`)
           );
           const data = await response.json();
           if (!response.ok) throw new Error(data.msg || "Pet not found");
@@ -191,8 +192,8 @@ const CreatePetPost = () => {
 
     try {
       const apiUrl = isEditMode
-        ? `http://localhost:3000/api/admin/pets/${petId}`
-        : "http://localhost:3000/api/pets";
+        ? apiUrl(`/admin/pets/${petId}`)
+        : apiUrl("/pets");
       const apiMethod = isEditMode ? "PUT" : "POST";
 
       const response = await fetch(apiUrl, {
@@ -237,7 +238,7 @@ const CreatePetPost = () => {
   const getImageUrl = (url) => {
     if (!url) return "";
     if (url.startsWith("http")) return url;
-    return `http://localhost:3000${url}`;
+    return assetUrl(url);
   };
 
   // Removed fetch loading text/state entirely

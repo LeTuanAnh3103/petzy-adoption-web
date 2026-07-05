@@ -1,3 +1,4 @@
+import { assetUrl } from "../config/api";
 // src/components/PetCard.jsx
 import React from "react";
 import { Link } from "react-router-dom";
@@ -16,7 +17,7 @@ const PetCard = ({ pet, species, breed }) => {
   // 3. SỬA LỖI LINK ẢNH: Tự động thêm prefix cho ảnh upload
   const imageUrl = pet.image_url.startsWith("http")
     ? pet.image_url
-    : `http://localhost:3000${pet.image_url}`;
+    : assetUrl(pet.image_url);
 
   // 4. SỬA LỖI 0 NGÀY: Kiểm tra logic rõ ràng
   const isWaiting =

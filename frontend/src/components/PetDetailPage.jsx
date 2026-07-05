@@ -6,6 +6,7 @@ import DetailBanner from "./DetailBanner";
 import RelatedPets from "./RelatedPets";
 import AdoptionRequestModal from "../components/AdoptionRequestModal";
 import SuccessModal from "./SuccessModal";
+import { apiUrl, assetUrl } from "../config/api";
 import {
   Mars,
   Venus,
@@ -15,8 +16,6 @@ import {
   Clock,
   MessageCircle,
 } from "lucide-react";
-
-const API_BASE_URL = "http://localhost:3000"; // Định nghĩa URL API ở đây cho gọn
 
 const PetDetailPage = ({ allPets }) => {
   const { t } = useTranslation();
@@ -48,7 +47,7 @@ const PetDetailPage = ({ allPets }) => {
       setError("");
 
       try {
-        const response = await fetch(`${API_BASE_URL}/api/pets/${petId}`);
+        const response = await fetch(apiUrl(`/pets/${petId}`));
         const data = await response.json();
 
         if (!response.ok) {
@@ -102,7 +101,7 @@ const PetDetailPage = ({ allPets }) => {
       return;
     }
     try {
-      const response = await fetch(`${API_BASE_URL}/api/adoption-requests`, {
+      const response = await fetch(apiUrl("/adoption-requests"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -166,7 +165,7 @@ const PetDetailPage = ({ allPets }) => {
   // Xử lý hiển thị ảnh an toàn
   const imageUrl = pet.image_url?.startsWith("http")
     ? pet.image_url
-    : `${API_BASE_URL}${pet.image_url || "/default-pet.png"}`;
+    : assetUrl(pet.image_url || "/default-pet.png");
 
   const isWaiting =
     pet.status === "Available for adoption" || pet.status === "Approved";

@@ -1,3 +1,4 @@
+import { apiUrl } from "../../config/api";
 // frontend/src/components/Auth/ResetPassword.jsx
 import React, { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
@@ -20,7 +21,7 @@ const ResetPassword = () => {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/auth/reset-password/${token}`,
+        apiUrl(`/auth/reset-password/${token}`),
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

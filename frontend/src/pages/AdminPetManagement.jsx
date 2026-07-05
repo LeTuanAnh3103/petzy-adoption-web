@@ -1,3 +1,4 @@
+import { apiUrl } from "../config/api";
 // frontend/src/pages/AdminPetManagement.jsx
 import React, { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -31,7 +32,7 @@ const AdminPetManagement = () => {
       const token = localStorage.getItem("token");
       try {
         const response = await fetch(
-          "http://localhost:3000/api/admin/all-pets",
+          apiUrl("/admin/all-pets"),
           {
             headers: { "x-auth-token": token },
           }
@@ -104,7 +105,7 @@ const AdminPetManagement = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        `http://localhost:3000/api/admin/pets/${petToDelete}`,
+        apiUrl(`/admin/pets/${petToDelete}`),
         {
           method: "DELETE",
           headers: { "x-auth-token": token },
@@ -132,7 +133,7 @@ const AdminPetManagement = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        `http://localhost:3000/api/admin/approve/${petId}`,
+        apiUrl(`/admin/approve/${petId}`),
         {
           method: "PUT",
           headers: {
@@ -160,7 +161,7 @@ const AdminPetManagement = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        `http://localhost:3000/api/admin/pets/${petId}`,
+        apiUrl(`/admin/pets/${petId}`),
         {
           method: "PATCH",
           headers: {

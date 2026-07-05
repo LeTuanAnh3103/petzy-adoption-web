@@ -17,8 +17,14 @@ const LanguageSwitcher = () => {
   const [isOpen, setIsOpen] = useState(false); // State to control dropdown visibility
   const dropdownRef = useRef(null); // Ref to detect clicks outside
 
+  const currentLanguageCode = (
+    i18n.resolvedLanguage ||
+    i18n.language ||
+    "vi"
+  ).split("-")[0];
   const currentLanguage =
-    languages.find((lang) => lang.code === i18n.language) || languages[1]; // Default to English if not found
+    languages.find((lang) => lang.code === currentLanguageCode) ||
+    languages[0]; // Default to Vietnamese if not found
 
   const changeLanguage = (lng) => {
     i18n.changeLanguage(lng);
@@ -67,7 +73,7 @@ const LanguageSwitcher = () => {
             <li key={lang.code}>
               <button
                 onClick={() => changeLanguage(lang.code)}
-                className={i18n.language === lang.code ? "active" : ""}
+                className={currentLanguageCode === lang.code ? "active" : ""}
               >
                 <img src={lang.flag} alt={lang.name} className="flag-icon" />
                 <span>{lang.name}</span>

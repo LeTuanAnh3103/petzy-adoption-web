@@ -1,3 +1,4 @@
+import { apiUrl } from "../config/api";
 // frontend/src/pages/AdminDashboard.jsx
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,7 +16,7 @@ const AdminPetApproval = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        "http://localhost:3000/api/admin/pending-pets",
+        apiUrl("/admin/pending-pets"),
         {
           headers: { "x-auth-token": token },
         }
@@ -40,7 +41,7 @@ const AdminPetApproval = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        `http://localhost:3000/api/admin/approve/${petId}`,
+        apiUrl(`/admin/approve/${petId}`),
         {
           method: "PUT",
           headers: { "x-auth-token": token },
@@ -59,7 +60,7 @@ const AdminPetApproval = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        `http://localhost:3000/api/admin/reject/${petId}`,
+        apiUrl(`/admin/reject/${petId}`),
         {
           method: "PUT",
           headers: { "x-auth-token": token },

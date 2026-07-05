@@ -4,6 +4,7 @@ import DetailBanner from "../components/DetailBanner.jsx";
 import FeedbackModal from "../components/FeedbackModal.jsx";
 import { CheckCircle, XCircle, Clock, Trash2, Star } from "lucide-react";
 import "../styles/adoptionRequests.css";
+import { apiUrl, assetUrl } from "../config/api";
 
 const MyAdoptionRequests = () => {
   const { t } = useTranslation();
@@ -21,7 +22,7 @@ const MyAdoptionRequests = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        "http://localhost:3000/api/adoption-requests/my-requests",
+        apiUrl("/adoption-requests/my-requests"),
         { headers: { "x-auth-token": token } }
       );
       const data = await response.json();
@@ -105,7 +106,7 @@ const MyAdoptionRequests = () => {
 
   const getImageUrl = (url) => {
     if (!url) return "https://via.placeholder.com/150";
-    return url.startsWith("http") ? url : `http://localhost:3000${url}`;
+    return url.startsWith("http") ? url : assetUrl(url);
   };
 
   const handleOpenFeedback = (request) => {

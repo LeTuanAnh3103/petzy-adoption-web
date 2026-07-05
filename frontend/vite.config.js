@@ -6,15 +6,13 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      // Rule cũ cho API
       '/api': {
-        target: 'http://localhost:5000',
+        target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:3000',
         changeOrigin: true,
         secure: false,      
       },
-      // <<< THÊM RULE MỚI CHO ẢNH TẠI ĐÂY >>>
       '/uploads': {
-        target: 'http://localhost:5000',
+        target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:3000',
         changeOrigin: true,
         secure: false,
       }

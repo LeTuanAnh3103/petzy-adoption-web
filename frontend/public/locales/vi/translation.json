@@ -77,7 +77,7 @@
     "step4Title": "Ảnh hồ sơ & Xác nhận",
     "previous": "Quay lại",
     "next": "Tiếp theo",
-    "submit": "Hoàn tất",
+    "submit": "Đăng tin",
     "update": "Cập nhật",
     "changePhoto": "Thay đổi ảnh",
     "selectPhoto": "Chọn ảnh thú cưng *",
@@ -88,7 +88,7 @@
     "ownerInfo": "Thông tin chủ",
     "petProfile": "Hồ sơ thú cưng",
     "successTitle": "Đã gửi thành công!",
-    "successMessage": "Tin của bạn đang chờ được duyệt.",
+    "successMessage": "Đăng tin thành công! Tin của bạn đang chờ được duyệt.",
     "failureTitle": "Đăng tin thất bại",
     "failureMessage": "AI phát hiện ngôn từ hoặc nội dung không phù hợp. Vui lòng kiểm tra lại và thử lại.",
     "updateFailureTitle": "Cập nhật thất bại",
@@ -99,21 +99,11 @@
     "loadingMessage": "Vui lòng chờ trong giây lát",
     "agree": "Tuyệt vời",
     "tryAgain": "Để tôi xem lại",
-    "sex": "Giới tính",
-    "male": "Đực",
-    "female": "Cái",
-    "dontKnow": "Không rõ",
-    "neutered": "Đã triệt sản",
-    "vaccinated": "Đã tiêm phòng",
-    "description": "Mô tả",
     "descPlaceholder": "Kể về câu chuyện, tính cách của bé...",
     "imageUrl": "Link Ảnh đại diện",
-    "submit": "Đăng tin",
     "noImageSelected": "Bạn phải chọn một file ảnh.",
     "imageUpload": "Tải ảnh đại diện",
     "selectedFile": "Đã chọn file:",
-    "successMessage": "Đăng tin thành công! Tin của bạn đang chờ được duyệt.",
-    "successTitle": "Đã gửi thành công!",
     "postAnother": "Đăng một tin khác"
   },
   "admin": {
@@ -206,7 +196,16 @@
     "suggestion8": "Bé có kén ăn không?"
   },
   "donate": {
-    "title": "Donate"
+    "title": "Ủng hộ & Góp ý",
+    "feedbackTitle": "Gửi góp ý",
+    "feedbackDesc": "Nếu bạn có ý tưởng về cách Petzy vận hành và phát triển, hãy để lại góp ý tại đây.",
+    "fullName": "Họ và tên",
+    "phone": "Số điện thoại",
+    "email": "Email",
+    "message": "Nội dung",
+    "send": "Gửi góp ý",
+    "channelsTitle": "Kênh ủng hộ",
+    "feedbackSuccess": "Cảm ơn bạn đã gửi góp ý!"
   },
   "adoption": {
     "myRequests": "Yêu cầu nhận nuôi của tôi",
@@ -343,7 +342,9 @@
     "previous": "Trước",
     "next": "Sau",
     "page": "Trang",
-    "cancel": "Hủy"
+    "cancel": "Hủy",
+    "yes": "Có",
+    "no": "Không"
   },
   "error": {
     "updateFailed": "Lỗi cập nhật"

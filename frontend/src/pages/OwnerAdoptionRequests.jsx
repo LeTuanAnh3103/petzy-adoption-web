@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import DetailBanner from "../components/DetailBanner.jsx";
 import FeedbackModal from "../components/FeedbackModal.jsx";
+import { apiUrl, assetUrl } from "../config/api";
 import {
   CheckCircle,
   XCircle,
@@ -34,7 +35,7 @@ const OwnerAdoptionRequests = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        "http://localhost:3000/api/adoption-requests/owner-requests",
+        apiUrl("/adoption-requests/owner-requests"),
         { headers: { "x-auth-token": token } }
       );
       const data = await response.json();
@@ -53,7 +54,7 @@ const OwnerAdoptionRequests = () => {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/adoption-requests/${requestId}/owner-review`,
+        apiUrl(`/adoption-requests/${requestId}/owner-review`),
         {
           method: "PUT",
           headers: {
@@ -126,7 +127,7 @@ const OwnerAdoptionRequests = () => {
 
   const getImageUrl = (url) => {
     if (!url) return "https://via.placeholder.com/150";
-    return url.startsWith("http") ? url : `http://localhost:3000${url}`;
+    return url.startsWith("http") ? url : assetUrl(url);
   };
 
   const handleOpenFeedback = (request) => {

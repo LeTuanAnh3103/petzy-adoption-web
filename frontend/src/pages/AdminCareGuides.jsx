@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
 import AdminNav from "../components/AdminNav";
 import AdminHeader from "../components/AdminHeader";
-
-const API = "http://localhost:3000";
+import { apiUrl } from "../config/api";
 
 function AdminCareGuides() {
   const [guides, setGuides] = useState([]);
@@ -31,7 +30,7 @@ function AdminCareGuides() {
   const fetchGuides = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`${API}/api/care-guides/admin/all`, {
+      const res = await fetch(apiUrl("/care-guides/admin/all"), {
         headers: { "x-auth-token": token },
       });
       const data = await res.json();
@@ -59,8 +58,8 @@ function AdminCareGuides() {
     try {
       const res = await fetch(
         editingId
-          ? `${API}/api/care-guides/admin/${editingId}`
-          : `${API}/api/care-guides/admin`,
+          ? apiUrl(`/care-guides/admin/${editingId}`)
+          : apiUrl("/care-guides/admin"),
         {
           method: editingId ? "PUT" : "POST",
           headers: {
@@ -82,7 +81,7 @@ function AdminCareGuides() {
   const deleteGuide = async (id) => {
     if (!window.confirm("Delete this guide?")) return;
     try {
-      const res = await fetch(`${API}/api/care-guides/admin/${id}`, {
+      const res = await fetch(apiUrl(`/care-guides/admin/${id}`), {
         method: "DELETE",
         headers: { "x-auth-token": token },
       });
@@ -105,7 +104,7 @@ function AdminCareGuides() {
       const formData = new FormData();
       formData.append("image", file);
 
-      const res = await fetch(`${API}/api/care-guides/admin/upload-image`, {
+      const res = await fetch(apiUrl("/care-guides/admin/upload-image"), {
         method: "POST",
         headers: { "x-auth-token": token },
         body: formData,

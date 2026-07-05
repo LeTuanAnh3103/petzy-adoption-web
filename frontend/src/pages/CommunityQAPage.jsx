@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import axios from "axios";
 import { User, ThumbsUp, MessageCircle, Calendar } from "lucide-react";
+import { apiUrl, assetUrl } from "../config/api";
 
 const CommunityQAPage = () => {
   const { t } = useTranslation();
@@ -33,7 +34,7 @@ const CommunityQAPage = () => {
     try {
       const params = { page, limit: 10 };
       if (selectedTag) params.tag = selectedTag;
-      const res = await axios.get("http://localhost:3000/api/qa", { params });
+      const res = await axios.get(apiUrl("/qa"), { params });
       setQuestions(res.data);
     } catch (err) {
       console.error(err);
@@ -83,7 +84,7 @@ const CommunityQAPage = () => {
                 if (!url) return null;
                 return url.startsWith("http")
                   ? url
-                  : `http://localhost:3000${url}`;
+                  : assetUrl(url);
               };
 
               const avatarUrl = getAvatarUrl();
@@ -173,7 +174,7 @@ const CommunityQAPage = () => {
                               try {
                                 const token = localStorage.getItem("token");
                                 await axios.post(
-                                  `http://localhost:3000/api/qa/${q._id}/answer`,
+                                  apiUrl(`/qa/${q._id}/answer`),
                                   { content: answerText },
                                   { headers: { "x-auth-token": token } }
                                 );

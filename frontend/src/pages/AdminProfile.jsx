@@ -3,6 +3,7 @@ import axios from "axios";
 import AdminNav from "../components/AdminNav";
 import AdminHeader from "../components/AdminHeader";
 import { AuthContext } from "../context/AuthContext";
+import { apiUrl } from "../config/api";
 
 const AdminProfile = () => {
   const { user, updateUserData } = useContext(AuthContext);
@@ -29,7 +30,7 @@ const AdminProfile = () => {
       const formData = new FormData();
       formData.append("name", name);
       const res = await axios.put(
-        "http://localhost:3000/api/auth/me",
+        apiUrl("/auth/me"),
         formData,
         {
           headers: { "x-auth-token": token },
@@ -52,7 +53,7 @@ const AdminProfile = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.post(
-        "http://localhost:3000/api/auth/change-password",
+        apiUrl("/auth/change-password"),
         { currentPassword, newPassword },
         { headers: { "x-auth-token": token } }
       );

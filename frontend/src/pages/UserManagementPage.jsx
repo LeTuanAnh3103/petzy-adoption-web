@@ -1,3 +1,4 @@
+import { apiUrl } from "../config/api";
 // frontend/src/pages/UserManagementPage.jsx
 import React, { useState, useEffect, useContext } from "react";
 import { useTranslation } from "react-i18next";
@@ -16,7 +17,7 @@ const UserManagementPage = () => {
   const fetchUsers = async () => {
     const token = localStorage.getItem("token");
     try {
-      const response = await fetch("http://localhost:3000/api/admin/users", {
+      const response = await fetch(apiUrl("/admin/users"), {
         headers: { "x-auth-token": token },
       });
       const data = await response.json();
@@ -38,7 +39,7 @@ const UserManagementPage = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        `http://localhost:3000/api/admin/users${endpoint}`,
+        apiUrl(`/admin/users${endpoint}`),
         {
           method,
           headers: {

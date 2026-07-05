@@ -17,7 +17,7 @@ i18n
     supportedLngs: ['en', 'vi'],
     
     // Ngôn ngữ mặc định nếu không phát hiện được
-    fallbackLng: 'en',
+    fallbackLng: 'vi',
     
     // Cấu hình cho LanguageDetector
     detection: {

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import DetailBanner from "../components/DetailBanner.jsx";
 import { Star, MapPin, Calendar, Award } from "lucide-react";
 import "../styles/viewUserProfile.css";
+import { apiUrl, assetUrl } from "../config/api";
 
 const ViewUserProfile = () => {
   const { userId } = useParams();
@@ -24,7 +25,7 @@ const ViewUserProfile = () => {
     setError("");
     try {
       // Lấy thông tin user
-      const response = await fetch(`http://localhost:3000/api/auth/${userId}`);
+      const response = await fetch(apiUrl(`/auth/${userId}`));
       if (!response.ok) {
         throw new Error("User not found");
       }
@@ -33,7 +34,7 @@ const ViewUserProfile = () => {
 
       // Lấy feedback của user
       const feedbackResponse = await fetch(
-        `http://localhost:3000/api/adoption-feedback/${userId}`
+        apiUrl(`/adoption-feedback/${userId}`)
       );
       if (feedbackResponse.ok) {
         const feedbackData = await feedbackResponse.json();
@@ -42,7 +43,7 @@ const ViewUserProfile = () => {
 
       // Lấy thống kê feedback
       const statsResponse = await fetch(
-        `http://localhost:3000/api/adoption-feedback/stats/${userId}`
+        apiUrl(`/adoption-feedback/stats/${userId}`)
       );
       if (statsResponse.ok) {
         const statsData = await statsResponse.json();
@@ -57,7 +58,7 @@ const ViewUserProfile = () => {
 
   const getImageUrl = (url) => {
     if (!url) return "https://via.placeholder.com/150";
-    return url.startsWith("http") ? url : `http://localhost:3000${url}`;
+    return url.startsWith("http") ? url : assetUrl(url);
   };
 
   const calculateReliabilityScore = () => {

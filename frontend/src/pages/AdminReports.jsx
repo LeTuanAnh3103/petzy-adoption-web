@@ -4,6 +4,7 @@ import AdminNav from "../components/AdminNav";
 import AdminHeader from "../components/AdminHeader";
 import { Eye, Edit3, CheckCircle, X } from "lucide-react";
 import axios from "axios";
+import { apiUrl } from "../config/api";
 
 const AdminReports = () => {
   const { t } = useTranslation();
@@ -28,7 +29,7 @@ const AdminReports = () => {
         const responses = await Promise.all(
           statuses.map((status) =>
             axios.get(
-              `http://localhost:3000/api/qa/admin/reports?status=${status}`,
+              apiUrl(`/qa/admin/reports?status=${status}`),
               { headers: { "x-auth-token": token } }
             )
           )
@@ -51,7 +52,7 @@ const AdminReports = () => {
     try {
       const token = localStorage.getItem("token");
       const res = await axios.get(
-        `http://localhost:3000/api/qa/admin/reports?status=${statusFilter}`,
+        apiUrl(`/qa/admin/reports?status=${statusFilter}`),
         { headers: { "x-auth-token": token } }
       );
       setReports(res.data);
@@ -66,7 +67,7 @@ const AdminReports = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.patch(
-        `http://localhost:3000/api/qa/admin/reports/${reportId}`,
+        apiUrl(`/qa/admin/reports/${reportId}`),
         { status, isViolation },
         { headers: { "x-auth-token": token } }
       );
@@ -77,7 +78,7 @@ const AdminReports = () => {
         const responses = await Promise.all(
           statuses.map((state) =>
             axios.get(
-              `http://localhost:3000/api/qa/admin/reports?status=${state}`,
+              apiUrl(`/qa/admin/reports?status=${state}`),
               { headers: { "x-auth-token": token } }
             )
           )

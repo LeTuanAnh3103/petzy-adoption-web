@@ -100,11 +100,13 @@ const Footer = () => {
           <ul className="footer-contact">
             <li>
               <Mail size={16} />
-              <a href="mailto:datgsk1@gmail.com">datgsk1@gmail.com</a>
+              <a href="mailto:tuananha3k61@gmail.com">
+                tuananha3k61@gmail.com
+              </a>
             </li>
             <li>
               <Phone size={16} />
-              <a href="tel:+843321919872">+84 332 191 9872</a>
+              <a href="tel:0704461290">0704461290</a>
             </li>
             <li>
               <MapPin size={16} />
@@ -119,14 +121,14 @@ const Footer = () => {
           </ul>
           <div className="footer-social">
             <a
-              href="https://www.facebook.com/trdatt27.6/"
+              href="https://www.facebook.com/letuananh31032003?locale=vi_VN"
               target="_blank"
               rel="noopener noreferrer"
             >
               <Facebook size={20} />
             </a>
             <a
-              href="https://www.instagram.com/trdatt27.6/"
+              href="https://www.instagram.com/letuananh31032003/"
               target="_blank"
               rel="noopener noreferrer"
             >

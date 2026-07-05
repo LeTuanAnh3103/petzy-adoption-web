@@ -3,6 +3,7 @@ import DetailBanner from "./DetailBanner";
 import ScrollAnimation from "./ScrollAnimation";
 import { useTranslation } from "react-i18next";
 import { Copy, Check } from "lucide-react"; // Import icon Copy
+import { apiUrl } from "../config/api";
 
 // Import ảnh
 import paypalImg from "../assets/paypal.png"; // Đảm bảo bạn có ảnh này
@@ -37,7 +38,7 @@ const DonatePage = () => {
     setErrorMessage("");
 
     try {
-      const response = await fetch("http://localhost:3000/api/feedback", {
+      const response = await fetch(apiUrl("/feedback"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),

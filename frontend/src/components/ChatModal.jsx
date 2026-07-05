@@ -1,3 +1,4 @@
+import { apiUrl } from "../config/api";
 // frontend/src/components/ChatModal.jsx
 import React, { useState, useEffect, useContext, useRef } from "react";
 import { AuthContext } from "../context/AuthContext";
@@ -18,7 +19,7 @@ const ChatModal = ({ recipient, onClose }) => {
     const fetchMessages = async () => {
       const token = localStorage.getItem("token");
       const response = await fetch(
-        `http://localhost:3000/api/chat/messages/${recipient._id}`,
+        apiUrl(`/chat/messages/${recipient._id}`),
         {
           headers: { "x-auth-token": token },
         }

@@ -1,3 +1,4 @@
+import { apiUrl } from "../config/api";
 // frontend/src/hooks/useNotification.js
 import { useContext, useEffect, useState } from 'react';
 import { SocketContext } from '../context/SocketContext';
@@ -61,7 +62,7 @@ export const useNotification = () => {
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(
-        `http://localhost:3000/api/notifications?page=${page}&limit=${limit}`,
+        apiUrl(`/notifications?page=${page}&limit=${limit}`),
         { headers: { 'x-auth-token': token } }
       );
       const result = await response.json();
@@ -79,7 +80,7 @@ export const useNotification = () => {
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(
-        `http://localhost:3000/api/notifications/unread-count`,
+        apiUrl(`/notifications/unread-count`),
         { headers: { 'x-auth-token': token } }
       );
       const result = await response.json();
@@ -96,7 +97,7 @@ export const useNotification = () => {
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(
-        `http://localhost:3000/api/notifications/${notificationId}/read`,
+        apiUrl(`/notifications/${notificationId}/read`),
         { method: 'PUT', headers: { 'x-auth-token': token } }
       );
       const result = await response.json();
@@ -116,7 +117,7 @@ export const useNotification = () => {
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(
-        `http://localhost:3000/api/notifications/read-all`,
+        apiUrl(`/notifications/read-all`),
         { method: 'PUT', headers: { 'x-auth-token': token } }
       );
       const result = await response.json();
@@ -134,7 +135,7 @@ export const useNotification = () => {
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(
-        `http://localhost:3000/api/notifications/${notificationId}`,
+        apiUrl(`/notifications/${notificationId}`),
         { method: 'DELETE', headers: { 'x-auth-token': token } }
       );
       const result = await response.json();
@@ -152,7 +153,7 @@ export const useNotification = () => {
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(
-        `http://localhost:3000/api/notifications`,
+        apiUrl(`/notifications`),
         { method: 'DELETE', headers: { 'x-auth-token': token } }
       );
       const result = await response.json();

@@ -1,3 +1,4 @@
+import { apiUrl, assetUrl } from "../config/api";
 // frontend/src/components/Header.jsx
 import React, { useContext, useState, useEffect } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
@@ -19,7 +20,7 @@ import { toast } from "react-toastify"; // Đảm bảo đã import toast
 const getSafeImageUrl = (url) => {
   if (!url)
     return "https://res.cloudinary.com/dho7cgmhk/image/upload/v1707289700/default-avatar_kx2hg5.jpg";
-  return url.startsWith("http") ? url : `http://localhost:3000${url}`;
+  return url.startsWith("http") ? url : assetUrl(url);
 };
 
 const Header = () => {
@@ -66,7 +67,7 @@ const Header = () => {
     if (!token) return;
     try {
       const response = await fetch(
-        "http://localhost:3000/api/chat/unread-count",
+        apiUrl("/chat/unread-count"),
         { headers: { "x-auth-token": token } }
       );
       const data = await response.json();
@@ -81,7 +82,7 @@ const Header = () => {
     const token = localStorage.getItem("token");
     if (!token) return;
     try {
-      const response = await fetch("http://localhost:3000/api/notifications", {
+      const response = await fetch(apiUrl("/notifications"), {
         headers: { "x-auth-token": token },
       });
       const responseData = await response.json();
@@ -260,7 +261,7 @@ const Header = () => {
   const getImageUrl = (url) => {
     if (!url)
       return "https://res.cloudinary.com/dho7cgmhk/image/upload/v1707289700/default-avatar_kx2hg5.jpg";
-    return url.startsWith("http") ? url : `http://localhost:3000${url}`;
+    return url.startsWith("http") ? url : assetUrl(url);
   };
 
   return (

@@ -1,3 +1,4 @@
+import { apiUrl } from "../../config/api";
 // frontend/src/components/Auth/ForgotPassword.jsx
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
@@ -31,7 +32,7 @@ const ForgotPassword = () => {
 
     try {
       const response = await fetch(
-        "http://localhost:3000/api/auth/forgot-password",
+        apiUrl("/auth/forgot-password"),
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

@@ -6,6 +6,7 @@ import DetailBanner from "../components/DetailBanner.jsx";
 import FeedbackModal from "../components/FeedbackModal.jsx";
 import { MeetingScheduleModal } from "../components/MeetingScheduleModal.jsx";
 import StatusDisplay from "../components/StatusDisplay.jsx";
+import { apiUrl, assetUrl } from "../config/api";
 import {
   User,
   Lock,
@@ -27,7 +28,7 @@ import {
 // Hàm trợ giúp lấy URL ảnh
 const getImageUrl = (url) => {
   if (!url) return "https://via.placeholder.com/150"; // Ảnh mặc định nếu chưa có avatar
-  return url.startsWith("http") ? url : `http://localhost:3000${url}`;
+  return url.startsWith("http") ? url : assetUrl(url);
 };
 
 // === COMPONENT CON: SỬA HỒ SƠ ===
@@ -62,7 +63,7 @@ const EditProfile = ({ user, onProfileUpdate }) => {
     }
 
     try {
-      const response = await fetch("http://localhost:3000/api/auth/me", {
+      const response = await fetch(apiUrl("/auth/me"), {
         method: "PUT",
         headers: { "x-auth-token": token },
         body: formData,
@@ -201,7 +202,7 @@ const ChangePassword = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        "http://localhost:3000/api/auth/change-password",
+        apiUrl("/auth/change-password"),
         {
           method: "PUT",
           headers: {
@@ -288,13 +289,13 @@ const MyPosts = ({ userId }) => {
   const [error, setError] = useState("");
 
   const getImageUrl = (url) =>
-    url.startsWith("http") ? url : `http://localhost:3000${url}`;
+    url.startsWith("http") ? url : assetUrl(url);
 
   useEffect(() => {
     const fetchMyPets = async () => {
       const token = localStorage.getItem("token");
       try {
-        const response = await fetch("http://localhost:3000/api/pets/myposts", {
+        const response = await fetch(apiUrl("/pets/myposts"), {
           headers: { "x-auth-token": token },
         });
         const data = await response.json();
@@ -406,7 +407,7 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        "http://localhost:3000/api/adoption-requests/owner-requests",
+        apiUrl("/adoption-requests/owner-requests"),
         { headers: { "x-auth-token": token } }
       );
       const data = await response.json();
@@ -427,7 +428,7 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
       if (request.status === "approved" && request.requester?._id) {
         try {
           const response = await fetch(
-            `http://localhost:3000/api/adoption-feedback/check/${request.requester._id}`,
+            apiUrl(`/adoption-feedback/check/${request.requester._id}`),
             { headers: { "x-auth-token": token } }
           );
           const data = await response.json();
@@ -450,7 +451,7 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/adoption-requests/${requestId}/owner-review`,
+        apiUrl(`/adoption-requests/${requestId}/owner-review`),
         {
           method: "PUT",
           headers: {
@@ -491,7 +492,7 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
 
   const getImageUrl = (url) => {
     if (!url) return "https://via.placeholder.com/100";
-    return url.startsWith("http") ? url : `http://localhost:3000${url}`;
+    return url.startsWith("http") ? url : assetUrl(url);
   };
 
   if (loading) return <p>Loading requests...</p>;
@@ -885,7 +886,7 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
                         const token = localStorage.getItem("token");
                         try {
                           const response = await fetch(
-                            `http://localhost:3000/api/adoption-requests/${request._id}/owner-review`,
+                            apiUrl(`/adoption-requests/${request._id}/owner-review`),
                             {
                               method: "PUT",
                               headers: {
@@ -946,7 +947,7 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
                         const token = localStorage.getItem("token");
                         try {
                           const response = await fetch(
-                            `http://localhost:3000/api/adoption-requests/${request._id}/owner-review`,
+                            apiUrl(`/adoption-requests/${request._id}/owner-review`),
                             {
                               method: "PUT",
                               headers: {
@@ -1017,7 +1018,7 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
                         const token = localStorage.getItem("token");
                         try {
                           const response = await fetch(
-                            `http://localhost:3000/api/adoption-requests/${request._id}/owner-review`,
+                            apiUrl(`/adoption-requests/${request._id}/owner-review`),
                             {
                               method: "PUT",
                               headers: {
@@ -1074,7 +1075,7 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
                         const token = localStorage.getItem("token");
                         try {
                           const response = await fetch(
-                            `http://localhost:3000/api/adoption-requests/${request._id}/owner-review`,
+                            apiUrl(`/adoption-requests/${request._id}/owner-review`),
                             {
                               method: "PUT",
                               headers: {
@@ -1458,7 +1459,7 @@ const TrackStatus = ({ userId }) => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        "http://localhost:3000/api/adoption-requests/my-requests",
+        apiUrl("/adoption-requests/my-requests"),
         {
           headers: { "x-auth-token": token },
         }

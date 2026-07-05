@@ -1,3 +1,4 @@
+import { apiUrl, assetUrl } from "../config/api";
 // frontend/src/pages/ChatPage.jsx
 import React, { useState, useEffect, useContext, useRef, useMemo } from "react";
 import { useLocation, Link, useNavigate } from "react-router-dom";
@@ -15,7 +16,7 @@ const getImageUrl = (url) => {
   if (!url)
     return "https://res.cloudinary.com/dho7cgmhk/image/upload/v1707289700/default-avatar_kx2hg5.jpg";
   if (url.startsWith("http")) return url;
-  return `http://localhost:3000${url}`;
+  return assetUrl(url);
 };
 
 const ChatPage = () => {
@@ -129,7 +130,7 @@ const ChatPage = () => {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/pets/${petContext._id}/mark-adopted`,
+        apiUrl(`/pets/${petContext._id}/mark-adopted`),
         {
           method: "PUT",
           headers: { "x-auth-token": token },
@@ -152,7 +153,7 @@ const ChatPage = () => {
       const token = localStorage.getItem("token");
       try {
         const response = await fetch(
-          "http://localhost:3000/api/chat/conversations",
+          apiUrl("/chat/conversations"),
           { headers: { "x-auth-token": token } }
         );
         const data = await response.json();
@@ -248,7 +249,7 @@ const ChatPage = () => {
       try {
         if (recipient?._id) {
           await fetch(
-            `http://localhost:3000/api/chat/mark-read/${recipient._id}`,
+            apiUrl(`/chat/mark-read/${recipient._id}`),
             {
               method: "PUT",
               headers: { "x-auth-token": token },
@@ -261,18 +262,18 @@ const ChatPage = () => {
 
       let url;
       if (conversationId) {
-        url = `http://localhost:3000/api/chat/conversations/${conversationId}/messages`;
+        url = apiUrl(`/chat/conversations/${conversationId}/messages`);
         if (!initialPetContext) {
           try {
             const convoResponse = await fetch(
-              `http://localhost:3000/api/chat/conversations/${conversationId}`,
+              apiUrl(`/chat/conversations/${conversationId}`),
               { headers: { "x-auth-token": token } }
             );
             const convoData = await convoResponse.json();
             if (convoData.pet) {
               if (typeof convoData.pet === "string") {
                 const petRes = await fetch(
-                  `http://localhost:3000/api/pets/${convoData.pet}`,
+                  apiUrl(`/pets/${convoData.pet}`),
                   { headers: { "x-auth-token": token } }
                 );
                 const petData = await petRes.json();
@@ -287,7 +288,7 @@ const ChatPage = () => {
         }
       } else {
         const petQuery = petContext?._id ? `?petId=${petContext._id}` : "";
-        url = `http://localhost:3000/api/chat/messages/${recipient._id}${petQuery}`;
+        url = apiUrl(`/chat/messages/${recipient._id}${petQuery}`);
       }
 
       const response = await fetch(url, { headers: { "x-auth-token": token } });
@@ -459,7 +460,7 @@ const ChatPage = () => {
 
       // Chú ý: recipient._id lấy từ state của ChatPage, không cần tìm trong conversation
       const res = await axios.post(
-        "http://localhost:3000/api/chat/send",
+        apiUrl("/chat/send"),
         {
           recipientId: recipient._id,
           content: content,
@@ -503,7 +504,7 @@ const ChatPage = () => {
   const handleAdoptionSubmit = async (formData) => {
     const token = localStorage.getItem("token");
     const response = await fetch(
-      "http://localhost:3000/api/adoption-requests",
+      apiUrl("/adoption-requests"),
       {
         method: "POST",
         headers: {

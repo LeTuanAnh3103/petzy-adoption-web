@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Star, X, MessageCircle, CheckCircle, Heart } from "lucide-react";
 import "./FeedbackModal.css";
+import { apiUrl } from "../config/api";
 
 const FeedbackModal = ({
   isOpen,
@@ -54,7 +55,7 @@ const FeedbackModal = ({
 
     try {
       const response = await fetch(
-        "http://localhost:3000/api/adoption-feedback",
+        apiUrl("/adoption-feedback"),
         {
           method: "POST",
           headers: {

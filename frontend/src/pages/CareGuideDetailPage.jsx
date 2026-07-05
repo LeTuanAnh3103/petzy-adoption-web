@@ -1,3 +1,4 @@
+import { apiUrl, assetUrl } from "../config/api";
 // frontend/src/pages/CareGuideDetailPage.jsx
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
@@ -24,7 +25,7 @@ const CareGuideDetailPage = () => {
   const fetchGuide = async () => {
     try {
       const response = await fetch(
-        `http://localhost:3000/api/care-guides/${id}`
+        apiUrl(`/care-guides/${id}`)
       );
       const data = await response.json();
       setGuide(data);
@@ -48,7 +49,7 @@ const CareGuideDetailPage = () => {
 
   const getImageUrl = (url) => {
     if (!url) return "/path/to/default-guide.jpg";
-    return url.startsWith("http") ? url : `http://localhost:3000${url}`;
+    return url.startsWith("http") ? url : assetUrl(url);
   };
 
   if (loading) {

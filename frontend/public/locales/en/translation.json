@@ -77,7 +77,7 @@
     "step4Title": "Photo & Confirm",
     "previous": "Back",
     "next": "Next",
-    "submit": "Complete",
+    "submit": "Submit Post",
     "update": "Update",
     "changePhoto": "Change Photo",
     "selectPhoto": "Select Pet Photo *",
@@ -88,7 +88,7 @@
     "ownerInfo": "Owner Information",
     "petProfile": "Pet Profile",
     "successTitle": "Submitted Successfully!",
-    "successMessage": "Your post is waiting for approval.",
+    "successMessage": "Post created successfully! Your post is awaiting approval.",
     "failureTitle": "Submission Failed",
     "failureMessage": "AI detected inappropriate language or content. Please review and try again.",
     "updateFailureTitle": "Update Failed",
@@ -99,21 +99,11 @@
     "loadingMessage": "Please wait a moment",
     "agree": "Agree",
     "tryAgain": "Let me try again",
-    "sex": "Sex",
-    "male": "Male",
-    "female": "Female",
-    "dontKnow": "Don't know",
-    "neutered": "Neutered",
-    "vaccinated": "Vaccinated",
-    "description": "Description",
     "descPlaceholder": "Tell us their story, personality...",
     "imageUrl": "Profile Image URL",
-    "submit": "Submit Post",
     "noImageSelected": "You must select an image file.",
     "imageUpload": "Upload Profile Image",
     "selectedFile": "Selected file:",
-    "successMessage": "Post created successfully! Your post is awaiting approval.",
-    "successTitle": "Submitted Successfully!",
     "postAnother": "Post Another Pet"
   },
   "profile": {
@@ -167,7 +157,16 @@
     "suggestion8": "Is the pet a picky eater?"
   },
   "donate": {
-    "title": "Donate"
+    "title": "Donate & Feedback",
+    "feedbackTitle": "Send Feedback",
+    "feedbackDesc": "If you have any ideas about how we operate and grow, please leave your feedback here.",
+    "fullName": "Full name",
+    "phone": "Phone",
+    "email": "Email",
+    "message": "Message",
+    "send": "Send Feedback",
+    "channelsTitle": "Donation Channels",
+    "feedbackSuccess": "Thank you for your feedback!"
   },
   "adoption": {
     "myRequests": "My Adoption Requests",
@@ -304,7 +303,9 @@
     "page": "Page",
     "next": "Next",
     "loading": "Loading...",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "yes": "Yes",
+    "no": "No"
   },
   "error": {
     "updateFailed": "Update failed"
@@ -362,7 +363,17 @@
     "viewAll": "View all notifications"
   },
   "admin": {
-    "adoptionRequests": "Quản lý Yêu cầu Nhận nuôi",
+    "dashboard": "Dashboard",
+    "totalUsers": "Total Users",
+    "totalPets": "Total Pets",
+    "pendingPets": "Pending Approval",
+    "adoptedPets": "Adopted Pets",
+    "newUsers": "New Users",
+    "newUserChart": "New User Registrations (Last 30 Days)",
+    "recentPending": "Recent Pending Posts",
+    "by": "by",
+    "noPending": "No posts are pending approval.",
+    "adoptionRequests": "Manage Adoption Requests",
     "requester": "Requester",
     "pet": "Pet",
     "petOwner": "Pet Owner",

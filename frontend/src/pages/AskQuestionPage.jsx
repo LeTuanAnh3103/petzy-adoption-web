@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { AuthContext } from "../context/AuthContext";
 import axios from "axios";
 import { ChevronLeft, Send, Tag, HelpCircle } from "lucide-react"; // Import Icon
+import { apiUrl } from "../config/api";
 
 const AskQuestionPage = () => {
   const { t } = useTranslation();
@@ -40,7 +41,7 @@ const AskQuestionPage = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.post(
-        "http://localhost:3000/api/qa",
+        apiUrl("/qa"),
         { title, content, tags: selectedTags },
         { headers: { "x-auth-token": token } }
       );

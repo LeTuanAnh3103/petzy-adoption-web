@@ -1,3 +1,4 @@
+import { SOCKET_URL, apiUrl, assetUrl } from "./config/api";
 // src/App.jsx
 import React, { useState, useEffect, useContext } from "react";
 import {
@@ -75,7 +76,7 @@ const getNotificationImage = (data) => {
 
   // Nếu là ảnh local -> Thêm domain Backend
   // LƯU Ý: Đổi port 5000 nếu backend của bạn chạy port khác
-  return `http://localhost:5000/${imageUrl}`;
+  return assetUrl(imageUrl);
 };
 
 function App() {
@@ -93,7 +94,7 @@ function App() {
       try {
         await new Promise((resolve) => setTimeout(resolve, 500));
         // Lưu ý: Kiểm tra lại port API của bạn (3000 hay 5000) cho đồng bộ
-        const response = await fetch("http://localhost:3000/api/pets");
+        const response = await fetch(apiUrl("/pets"));
         const data = await response.json();
         setPets(data);
       } catch (error) {
@@ -148,7 +149,7 @@ function AppContent({ pets, isSplashScreenVisible, isFadingOut }) {
   useEffect(() => {
     if (!user?.id) return; // Chỉ setup khi đã login
 
-    const socket = io("http://localhost:3000");
+    const socket = io(SOCKET_URL);
 
     socket.on("connect", () => {
       console.log("✅ Connected to Socket.IO");

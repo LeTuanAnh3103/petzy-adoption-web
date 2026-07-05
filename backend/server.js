@@ -85,7 +85,7 @@ app.get('/api-docs.json', (req, res) => {
     res.send(specs);
 });
 
-console.log('📚 API Documentation available at: http://localhost:3000/api-docs');
+console.log('API Documentation available at /api-docs');
 
 // Apply general API rate limiter to all routes
 // TEMPORARILY DISABLED FOR DEVELOPMENT

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { apiUrl } from "../config/api";
 
 export const MeetingScheduleModal = ({
   isOpen,
@@ -29,7 +30,7 @@ export const MeetingScheduleModal = ({
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/adoption-requests/${requestId}/schedule-meeting`,
+        apiUrl(`/adoption-requests/${requestId}/schedule-meeting`),
         {
           method: "POST",
           headers: {

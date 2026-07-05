@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { AuthContext } from "../context/AuthContext";
 import ReportModal from "../components/ReportModal";
 import ViolationContent from "../components/ViolationContent";
+import { apiUrl } from "../config/api";
 import {
   User,
   Calendar,
@@ -52,7 +53,7 @@ const QuestionDetailPage = () => {
   const fetchQuestion = async () => {
     setLoading(true);
     try {
-      const res = await axios.get(`http://localhost:3000/api/qa/${id}`);
+      const res = await axios.get(apiUrl(`/qa/${id}`));
       setQuestion(res.data);
     } catch (err) {
       console.error(err);
@@ -70,7 +71,7 @@ const QuestionDetailPage = () => {
       const scrollPos = window.scrollY;
       const token = localStorage.getItem("token");
       await axios.post(
-        `http://localhost:3000/api/qa/${id}/answers/${answerId}/upvote`,
+        apiUrl(`/qa/${id}/answers/${answerId}/upvote`),
         {},
         { headers: { "x-auth-token": token } }
       );
@@ -92,7 +93,7 @@ const QuestionDetailPage = () => {
       const scrollPos = window.scrollY;
       const token = localStorage.getItem("token");
       await axios.post(
-        `http://localhost:3000/api/qa/${id}/answer`,
+        apiUrl(`/qa/${id}/answer`),
         { content: answerContent, subscribeEmail },
         { headers: { "x-auth-token": token } }
       );
@@ -116,7 +117,7 @@ const QuestionDetailPage = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.put(
-        `http://localhost:3000/api/qa/${id}/answers/${answerId}`,
+        apiUrl(`/qa/${id}/answers/${answerId}`),
         { content: editContent },
         { headers: { "x-auth-token": token } }
       );
@@ -134,7 +135,7 @@ const QuestionDetailPage = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.delete(
-        `http://localhost:3000/api/qa/${id}/answers/${answerId}`,
+        apiUrl(`/qa/${id}/answers/${answerId}`),
         { headers: { "x-auth-token": token } }
       );
       await fetchQuestion();
@@ -157,7 +158,7 @@ const QuestionDetailPage = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.post(
-        `http://localhost:3000/api/qa/${id}/answers/${reportModal.answerId}/report`,
+        apiUrl(`/qa/${id}/answers/${reportModal.answerId}/report`),
         { reason },
         { headers: { "x-auth-token": token } }
       );
@@ -202,7 +203,7 @@ const QuestionDetailPage = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.delete(
-        `http://localhost:3000/api/qa/${id}/answers/${answerId}/replies/${replyId}`,
+        apiUrl(`/qa/${id}/answers/${answerId}/replies/${replyId}`),
         { headers: { "x-auth-token": token } }
       );
       await fetchQuestion();
@@ -217,7 +218,7 @@ const QuestionDetailPage = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.put(
-        `http://localhost:3000/api/qa/${id}/answers/${answerId}/replies/${replyId}`,
+        apiUrl(`/qa/${id}/answers/${answerId}/replies/${replyId}`),
         { content: editContent },
         { headers: { "x-auth-token": token } }
       );
@@ -239,7 +240,7 @@ const QuestionDetailPage = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.post(
-        `http://localhost:3000/api/qa/${id}/answers/${answerId}/reply`,
+        apiUrl(`/qa/${id}/answers/${answerId}/reply`),
         { content: replyContent },
         { headers: { "x-auth-token": token } }
       );

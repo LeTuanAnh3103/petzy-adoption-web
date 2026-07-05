@@ -4,6 +4,7 @@ import { AuthContext } from "../context/AuthContext";
 import AdminNav from "../components/AdminNav";
 import AdminHeader from "../components/AdminHeader";
 import axios from "axios";
+import { apiUrl } from "../config/api";
 
 const AdminQAModeration = () => {
   const { t } = useTranslation();
@@ -22,7 +23,7 @@ const AdminQAModeration = () => {
     try {
       const token = localStorage.getItem("token");
       const res = await axios.get(
-        "http://localhost:3000/api/qa/admin/pending",
+        apiUrl("/qa/admin/pending"),
         {
           headers: { "x-auth-token": token },
         }
@@ -39,7 +40,7 @@ const AdminQAModeration = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.post(
-        `http://localhost:3000/api/qa/${id}/approve`,
+        apiUrl(`/qa/${id}/approve`),
         {},
         { headers: { "x-auth-token": token } }
       );
