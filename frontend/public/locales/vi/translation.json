@@ -104,7 +104,12 @@
     "noImageSelected": "Bạn phải chọn một file ảnh.",
     "imageUpload": "Tải ảnh đại diện",
     "selectedFile": "Đã chọn file:",
-    "postAnother": "Đăng một tin khác"
+    "postAnother": "Đăng một tin khác",
+    "validationPhone": "Vui lòng nhập số điện thoại liên hệ.",
+    "validationName": "Vui lòng nhập tên thú cưng.",
+    "validationSpecies": "Vui lòng chọn loài thú cưng.",
+    "validationDescription": "Vui lòng mô tả tính cách hoặc câu chuyện của thú cưng.",
+    "validationImage": "Vui lòng chọn ảnh thú cưng."
   },
   "admin": {
     "dashboard": "Tổng quan",

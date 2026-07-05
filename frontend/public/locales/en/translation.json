@@ -104,7 +104,12 @@
     "noImageSelected": "You must select an image file.",
     "imageUpload": "Upload Profile Image",
     "selectedFile": "Selected file:",
-    "postAnother": "Post Another Pet"
+    "postAnother": "Post Another Pet",
+    "validationPhone": "Please enter a contact phone number.",
+    "validationName": "Please enter the pet name.",
+    "validationSpecies": "Please select the pet species.",
+    "validationDescription": "Please describe the pet's personality or story.",
+    "validationImage": "Please select a pet photo."
   },
   "profile": {
     "title": "My Profile",

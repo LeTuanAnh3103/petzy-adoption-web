@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Camera, Loader, CheckCircle, AlertCircle } from "lucide-react";
 import DetailBanner from "./DetailBanner";
-import { apiUrl, assetUrl } from "../config/api";
+import { apiUrl as buildApiUrl, assetUrl } from "../config/api";
 
 const CreatePetPost = () => {
   const { t } = useTranslation();
@@ -91,7 +91,7 @@ const CreatePetPost = () => {
       const fetchPetData = async () => {
         try {
           const response = await fetch(
-            apiUrl(`/pets/${petId}`)
+            buildApiUrl(`/pets/${petId}`)
           );
           const data = await response.json();
           if (!response.ok) throw new Error(data.msg || "Pet not found");
@@ -136,6 +136,50 @@ const CreatePetPost = () => {
     setImageFile(e.target.files[0]);
   };
 
+  const showErrorPopup = (message, title = t("createPet.failureTitle")) => {
+    setPopup({
+      show: true,
+      type: "error",
+      title,
+      message,
+    });
+  };
+
+  const validateStep = (step) => {
+    if (step === 1 && !formData.phone.trim()) {
+      return t("createPet.validationPhone", {
+        defaultValue: "Vui lòng nhập số điện thoại liên hệ.",
+      });
+    }
+
+    if (step === 2) {
+      if (!formData.name.trim()) {
+        return t("createPet.validationName", {
+          defaultValue: "Vui lòng nhập tên thú cưng.",
+        });
+      }
+      if (!formData.species) {
+        return t("createPet.validationSpecies", {
+          defaultValue: "Vui lòng chọn loài thú cưng.",
+        });
+      }
+    }
+
+    if (step === 3 && !formData.description.trim()) {
+      return t("createPet.validationDescription", {
+        defaultValue: "Vui lòng mô tả tính cách hoặc câu chuyện của thú cưng.",
+      });
+    }
+
+    if (step === 4 && !isEditMode && !imageFile) {
+      return t("createPet.validationImage", {
+        defaultValue: "Vui lòng chọn ảnh thú cưng.",
+      });
+    }
+
+    return "";
+  };
+
   // Hàm đóng popup và xử lý điều hướng
   const closePopup = () => {
     setPopup({ ...popup, show: false });
@@ -174,8 +218,22 @@ const CreatePetPost = () => {
 
     // Chỉ submit khi ở bước cuối
     if (currentStep < totalSteps) {
+      const validationMessage = validateStep(currentStep);
+      if (validationMessage) {
+        showErrorPopup(validationMessage);
+        return;
+      }
       setCurrentStep(currentStep + 1);
       return;
+    }
+
+    for (let step = 1; step <= totalSteps; step += 1) {
+      const validationMessage = validateStep(step);
+      if (validationMessage) {
+        showErrorPopup(validationMessage);
+        setCurrentStep(step);
+        return;
+      }
     }
 
     setUploadLoading(true); // Show loading state
@@ -191,12 +249,12 @@ const CreatePetPost = () => {
     }
 
     try {
-      const apiUrl = isEditMode
-        ? apiUrl(`/admin/pets/${petId}`)
-        : apiUrl("/pets");
+      const endpointUrl = isEditMode
+        ? buildApiUrl(`/admin/pets/${petId}`)
+        : buildApiUrl("/pets");
       const apiMethod = isEditMode ? "PUT" : "POST";
 
-      const response = await fetch(apiUrl, {
+      const response = await fetch(endpointUrl, {
         method: apiMethod,
         headers: { "x-auth-token": token },
         body: postFormData,
@@ -226,9 +284,11 @@ const CreatePetPost = () => {
         title: isEditMode
           ? t("createPet.updateFailureTitle")
           : t("createPet.failureTitle"),
-        message: isEditMode
-          ? t("createPet.updateFailureMessage")
-          : t("createPet.failureMessage"),
+        message:
+          err.message ||
+          (isEditMode
+            ? t("createPet.updateFailureMessage")
+            : t("createPet.failureMessage")),
       });
     } finally {
       setUploadLoading(false); // Hide loading after completion
