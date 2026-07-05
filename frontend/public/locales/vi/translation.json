@@ -405,5 +405,40 @@
       "alert": "Cảnh báo"
     },
     "viewAll": "Xem tất cả thông báo"
+  },
+  "auth": {
+    "back": "Quay lại",
+    "switchMode": "Chuyển chế độ xác thực",
+    "login": "Đăng nhập",
+    "register": "Đăng ký",
+    "loginTitle": "Chào mừng trở lại",
+    "loginSubtitle": "Đăng nhập để tiếp tục",
+    "registerTitle": "Tạo tài khoản mới",
+    "registerSubtitle": "Tham gia Petzy và bắt đầu hành trình nhận nuôi",
+    "email": "Email",
+    "emailPlaceholder": "ban@example.com",
+    "fullName": "Họ và tên",
+    "fullNamePlaceholder": "Nhập họ và tên",
+    "password": "Mật khẩu",
+    "passwordPlaceholder": "Nhập mật khẩu",
+    "confirmPassword": "Xác nhận mật khẩu",
+    "confirmPasswordPlaceholder": "Nhập lại mật khẩu",
+    "rememberMe": "Ghi nhớ tôi",
+    "forgotPassword": "Quên mật khẩu?",
+    "showPassword": "Hiện mật khẩu",
+    "hidePassword": "Ẩn mật khẩu",
+    "or": "Hoặc",
+    "continueWithGoogle": "Tiếp tục với Google",
+    "continueWithFacebook": "Tiếp tục với Facebook",
+    "appleUnavailable": "Đăng nhập Apple chưa khả dụng",
+    "copyright": "© 2024 Ethereal Logic Inc. Tất cả quyền được bảo lưu.",
+    "registerSuccess": "Đăng ký thành công! Vui lòng kiểm tra email để xác minh tài khoản.",
+    "errors": {
+      "banned": "Tài khoản của bạn đã bị khóa.",
+      "loginFailed": "Đăng nhập thất bại",
+      "registerFailed": "Đăng ký thất bại",
+      "passwordMismatch": "Mật khẩu không khớp",
+      "passwordLength": "Mật khẩu phải có ít nhất 6 ký tự."
+    }
   }
 }

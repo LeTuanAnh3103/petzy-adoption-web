@@ -20,8 +20,9 @@ body {
 
 body.auth-page,
 body.auth-page #root {
-  height: 100%;
-  overflow: hidden;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 /* --- Header --- */

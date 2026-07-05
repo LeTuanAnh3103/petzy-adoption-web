@@ -405,5 +405,40 @@
     "processing": "Processing...",
     "cancel": "Cancel",
     "updateSuccess": "Update successful!"
+  },
+  "auth": {
+    "back": "Back",
+    "switchMode": "Switch authentication mode",
+    "login": "Log in",
+    "register": "Sign up",
+    "loginTitle": "Welcome back",
+    "loginSubtitle": "Log in to continue",
+    "registerTitle": "Create your account",
+    "registerSubtitle": "Join Petzy and start your adoption journey",
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "fullName": "Full name",
+    "fullNamePlaceholder": "Your full name",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "confirmPassword": "Confirm password",
+    "confirmPasswordPlaceholder": "Re-enter your password",
+    "rememberMe": "Remember me",
+    "forgotPassword": "Forgot password?",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "or": "Or",
+    "continueWithGoogle": "Continue with Google",
+    "continueWithFacebook": "Continue with Facebook",
+    "appleUnavailable": "Apple sign in is not available yet",
+    "copyright": "© 2024 Ethereal Logic Inc. All rights reserved.",
+    "registerSuccess": "Registration successful! Please check your email to verify your account.",
+    "errors": {
+      "banned": "Your account has been locked.",
+      "loginFailed": "Failed to log in",
+      "registerFailed": "Failed to register",
+      "passwordMismatch": "Passwords do not match",
+      "passwordLength": "Password must be at least 6 characters long."
+    }
   }
 }

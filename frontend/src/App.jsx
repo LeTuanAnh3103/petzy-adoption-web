@@ -1,4 +1,4 @@
-import { SOCKET_URL, apiUrl, assetUrl } from "./config/api";
+import { SOCKET_URL, apiUrl } from "./config/api";
 // src/App.jsx
 import React, { useState, useEffect, useContext } from "react";
 import {
@@ -58,27 +58,6 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./App.css";
 
-// <--- 3. Hàm Helper xử lý ảnh thông báo (Pet hoặc Avatar)
-const getNotificationImage = (data) => {
-  // Ưu tiên 1: Ảnh thú cưng (nếu có)
-  // Ưu tiên 2: Avatar người gửi
-  const imageUrl = data.petImage || data.sender?.avatarUrl;
-
-  // Nếu không có cả 2 -> Trả về ảnh mặc định
-  if (!imageUrl) {
-    return "https://cdn-icons-png.flaticon.com/512/149/149071.png";
-  }
-
-  // Nếu là link online (Cloudinary, v.v...) -> Giữ nguyên
-  if (imageUrl.startsWith("http")) {
-    return imageUrl;
-  }
-
-  // Nếu là ảnh local -> Thêm domain Backend
-  // LƯU Ý: Đổi port 5000 nếu backend của bạn chạy port khác
-  return assetUrl(imageUrl);
-};
-
 function App() {
   const [pets, setPets] = useState([]);
   const [loadingPets, setLoadingPets] = useState(true);
@@ -130,16 +109,22 @@ function AppContent({ pets, isSplashScreenVisible, isFadingOut }) {
   const location = useLocation();
   const { user } = useContext(AuthContext);
   const isAdminRoute = location.pathname.startsWith("/admin");
-
-  // Ẩn footer ở các trang: chat, login, register, verify-email, forgot-password, reset-password
-  const hiddenFooterRoutes = [
-    "/chat",
+  const authRoutes = [
     "/login",
     "/register",
     "/admin/login",
     "/verify-email",
     "/forgot-password",
     "/reset-password",
+  ];
+  const shouldHideHeader =
+    isAdminRoute ||
+    authRoutes.some((route) => location.pathname.startsWith(route));
+
+  // Ẩn footer ở các trang: chat, login, register, verify-email, forgot-password, reset-password
+  const hiddenFooterRoutes = [
+    "/chat",
+    ...authRoutes,
   ];
   const shouldHideFooter =
     isAdminRoute ||
@@ -203,7 +188,7 @@ function AppContent({ pets, isSplashScreenVisible, isFadingOut }) {
 
       {!isSplashScreenVisible && (
         <div className="App">
-          {!isAdminRoute && <Header />}
+          {!shouldHideHeader && <Header />}
           <main>
             <Routes>
               {/* 2. SỬA LẠI ROUTE TRANG CHỦ */}
