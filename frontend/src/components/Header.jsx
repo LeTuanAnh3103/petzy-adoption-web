@@ -303,10 +303,10 @@ const Header = () => {
             {t("header.adopt")}
           </NavLink>
           <NavLink to="/care-guides" onClick={() => setIsMobileMenuOpen(false)}>
-            {t("header.careGuides", { defaultValue: "Care Guides" })}
+            {t("header.careGuides")}
           </NavLink>
           <NavLink to="/qa" onClick={() => setIsMobileMenuOpen(false)}>
-            {t("header.communityQA", { defaultValue: "Community Q&A" })}
+            {t("header.communityQA")}
           </NavLink>
           <NavLink to="/donate" onClick={() => setIsMobileMenuOpen(false)}>
             {t("header.support")}
@@ -393,7 +393,7 @@ const Header = () => {
                     <h3
                       style={{ margin: 0, fontSize: "16px", fontWeight: "600" }}
                     >
-                      {t("notification.title", { defaultValue: "Thông báo" })}
+                      {t("notification.title")}
                     </h3>
                   </div>
                   <div style={{ maxHeight: "400px", overflowY: "auto" }}>
@@ -408,9 +408,7 @@ const Header = () => {
                               color: "#888",
                             }}
                           >
-                            {t("notification.empty", {
-                              defaultValue: "Không có thông báo mới.",
-                            })}
+                            {t("notification.empty")}
                           </div>
                         );
                       }
@@ -420,25 +418,19 @@ const Header = () => {
                           return {
                             icon: Bell,
                             color: "#999",
-                            label: t("notification.labels.general", {
-                              defaultValue: "Thông báo",
-                            }),
+                            label: t("notification.labels.general"),
                           };
                         if (type.includes("adoption_request"))
                           return {
                             icon: FileText,
                             color: "#ff9800",
-                            label: t("notification.labels.adoption", {
-                              defaultValue: "Đơn nhận nuôi",
-                            }),
+                            label: t("notification.labels.adoption"),
                           };
                         if (type === "message_received")
                           return {
                             icon: MessageCircle,
                             color: "#2196f3",
-                            label: t("notification.labels.message", {
-                              defaultValue: "Tin nhắn",
-                            }),
+                            label: t("notification.labels.message"),
                           };
                         if (
                           type.includes("admin_alert") ||
@@ -447,16 +439,12 @@ const Header = () => {
                           return {
                             icon: AlertCircle,
                             color: "#f44336",
-                            label: t("notification.labels.alert", {
-                              defaultValue: "Cảnh báo",
-                            }),
+                            label: t("notification.labels.alert"),
                           };
                         return {
                           icon: Bell,
                           color: "#999",
-                          label: t("notification.labels.general", {
-                            defaultValue: "Thông báo",
-                          }),
+                          label: t("notification.labels.general"),
                         };
                       };
 
@@ -466,9 +454,7 @@ const Header = () => {
                           senderData = notif.senderId;
                         const senderName =
                           senderData?.name ||
-                          t("notification.hiddenUser", {
-                            defaultValue: "Người dùng ẩn",
-                          });
+                          t("notification.hiddenUser");
                         const avatarUrl =
                           senderData?.avatarUrl ||
                           notif.petImage ||
@@ -607,7 +593,7 @@ const Header = () => {
               />
               <div className="dropdown-content">
                 <NavLink to="/profile">
-                  {t("header.myProfile", { defaultValue: "My Profile" })}
+                  {t("header.myProfile")}
                 </NavLink>
                 {user.role === "admin" && (
                   <NavLink to="/admin/dashboard">Admin Dashboard</NavLink>

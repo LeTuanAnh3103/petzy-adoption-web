@@ -20,27 +20,27 @@ const CareGuidesPage = () => {
   const categories = [
     {
       value: "nutrition",
-      label: t("careGuides.nutrition", { defaultValue: "Nutrition" }),
+      label: t("careGuides.nutrition"),
     },
     {
       value: "health",
-      label: t("careGuides.health", { defaultValue: "Health" }),
+      label: t("careGuides.health"),
     },
     {
       value: "grooming",
-      label: t("careGuides.grooming", { defaultValue: "Grooming" }),
+      label: t("careGuides.grooming"),
     },
     {
       value: "training",
-      label: t("careGuides.training", { defaultValue: "Training" }),
+      label: t("careGuides.training"),
     },
     {
       value: "behavior",
-      label: t("careGuides.behavior", { defaultValue: "Behavior" }),
+      label: t("careGuides.behavior"),
     },
     {
       value: "general",
-      label: t("careGuides.general", { defaultValue: "General Care" }),
+      label: t("careGuides.general"),
     },
   ];
 
@@ -86,8 +86,8 @@ const CareGuidesPage = () => {
   };
 
   const bannerBreadcrumbs = [
-    { name: t("header.home", { defaultValue: "Home" }), link: "/" },
-    { name: t("careGuides.title", { defaultValue: "Care Guides" }) },
+    { name: t("header.home"), link: "/" },
+    { name: t("careGuides.title") },
   ];
 
   const getImageUrl = (url) => {
@@ -98,7 +98,7 @@ const CareGuidesPage = () => {
   return (
     <>
       <DetailBanner
-        title={t("careGuides.title", { defaultValue: "Care Guides" })}
+        title={t("careGuides.title")}
         breadcrumbs={bannerBreadcrumbs}
       />
 
@@ -113,17 +113,14 @@ const CareGuidesPage = () => {
                 </Trans>
               </h2>
               <p>
-                {t("careGuides.description", {
-                  defaultValue:
-                    "Browse our comprehensive guides to learn about nutrition, health, grooming, training, and more.",
-                })}
+                {t("careGuides.description")}
               </p>
             </div>
 
             <div className="care-guides-filters">
               <div className="filter-group">
                 <label>
-                  {t("careGuides.filterSpecies", { defaultValue: "Species:" })}
+                  {t("careGuides.filterSpecies")}
                 </label>
                 <select
                   value={filters.species}
@@ -132,27 +129,23 @@ const CareGuidesPage = () => {
                   }
                 >
                   <option value="">
-                    {t("careGuides.allSpecies", {
-                      defaultValue: "All Species",
-                    })}
+                    {t("careGuides.allSpecies")}
                   </option>
                   <option value="Dog">
-                    {t("createPet.dog", { defaultValue: "Dog" })}
+                    {t("createPet.dog")}
                   </option>
                   <option value="Cat">
-                    {t("createPet.cat", { defaultValue: "Cat" })}
+                    {t("createPet.cat")}
                   </option>
                   <option value="Other">
-                    {t("createPet.other", { defaultValue: "Other" })}
+                    {t("createPet.other")}
                   </option>
                 </select>
               </div>
 
               <div className="filter-group">
                 <label>
-                  {t("careGuides.filterCategory", {
-                    defaultValue: "Category:",
-                  })}
+                  {t("careGuides.filterCategory")}
                 </label>
                 <select
                   value={filters.category}
@@ -161,9 +154,7 @@ const CareGuidesPage = () => {
                   }
                 >
                   <option value="">
-                    {t("careGuides.allCategories", {
-                      defaultValue: "All Categories",
-                    })}
+                    {t("careGuides.allCategories")}
                   </option>
                   {categories.map((cat) => (
                     <option key={cat.value} value={cat.value}>
@@ -176,9 +167,7 @@ const CareGuidesPage = () => {
 
             {filteredGuides.length === 0 ? (
               <p className="no-guides">
-                {t("careGuides.noGuides", {
-                  defaultValue: "No guides found matching your filters.",
-                })}
+                {t("careGuides.noGuides")}
               </p>
             ) : (
               <div className="care-guides-grid">
@@ -209,12 +198,10 @@ const CareGuidesPage = () => {
                       <div className="guide-card-footer">
                         <span className="guide-views">
                           <Eye size={16} /> {guide.views}{" "}
-                          {t("careGuides.views", { defaultValue: "views" })}
+                          {t("careGuides.views")}
                         </span>
                         <span className="guide-read-more">
-                          {t("careGuides.readMore", {
-                            defaultValue: "Read More",
-                          })}{" "}
+                          {t("careGuides.readMore")}{" "}
                           →
                         </span>
                       </div>

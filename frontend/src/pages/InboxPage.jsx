@@ -103,13 +103,11 @@ const InboxPage = () => {
 
   return (
     <div className="inbox-container">
-      <h2>{t("chat.inboxTitle", { defaultValue: "Your Messages" })}</h2>
+      <h2>{t("chat.inboxTitle")}</h2>
       <div className="conversation-list">
         {conversations.length === 0 ? (
           <p>
-            {t("chat.noConversations", {
-              defaultValue: "You have no conversations yet.",
-            })}
+            {t("chat.noConversations")}
           </p>
         ) : (
           conversations.map((convo) => {
@@ -131,9 +129,7 @@ const InboxPage = () => {
                   <strong>{otherUser.name}</strong>
                   {/* (Nâng cao: Hiển thị tin nhắn cuối cùng ở đây) */}
                   <p>
-                    {t("chat.viewMessages", {
-                      defaultValue: "Click to view messages",
-                    })}
+                    {t("chat.viewMessages")}
                   </p>
                 </div>
               </div>

@@ -82,7 +82,7 @@ const ViewUserProfile = () => {
   if (loading) {
     return (
       <div style={{ textAlign: "center", padding: "50px" }}>
-        <p>{t("common.loading", { defaultValue: "Loading..." })}</p>
+        <p>{t("common.loading")}</p>
       </div>
     );
   }
@@ -91,7 +91,7 @@ const ViewUserProfile = () => {
     return (
       <div style={{ textAlign: "center", padding: "50px" }}>
         <p style={{ color: "red" }}>
-          {error || t("common.notFound", { defaultValue: "Not found" })}
+          {error || t("common.notFound")}
         </p>
       </div>
     );
@@ -104,7 +104,7 @@ const ViewUserProfile = () => {
   return (
     <>
       <DetailBanner
-        title={t("profile.userProfile", { defaultValue: "User Profile" })}
+        title={t("profile.userProfile")}
         description={user.name}
         imageUrl={getImageUrl(user.avatarUrl)}
       />
@@ -125,8 +125,8 @@ const ViewUserProfile = () => {
               <h1 className="user-name">{user.name}</h1>
               <p className="user-role">
                 {user.role === "admin"
-                  ? t("profile.admin", { defaultValue: "Admin" })
-                  : t("profile.regularUser", { defaultValue: "User" })}
+                  ? t("profile.admin")
+                  : t("profile.regularUser")}
               </p>
 
               {user.bio && <p className="user-bio">{user.bio}</p>}
@@ -141,7 +141,7 @@ const ViewUserProfile = () => {
                 <div className="info-item">
                   <Calendar size={16} />
                   <span>
-                    {t("profile.joinedDate", { defaultValue: "Joined" })}:{" "}
+                    {t("profile.joinedDate")}:{" "}
                     {formatDate(user.createdAt)}
                   </span>
                 </div>
@@ -158,7 +158,7 @@ const ViewUserProfile = () => {
           <div className="reliability-section">
             <h2 className="section-title">
               <Award size={20} style={{ marginRight: "8px" }} />
-              {t("profile.trustScore", { defaultValue: "Reliability Score" })}
+              {t("profile.trustScore")}
             </h2>
 
             <div className="reliability-card">
@@ -182,9 +182,7 @@ const ViewUserProfile = () => {
                 <div className="reliability-details">
                   <div className="detail-item">
                     <label>
-                      {t("profile.successfulAdoptions", {
-                        defaultValue: "Successful Adoptions",
-                      })}
+                      {t("profile.successfulAdoptions")}
                     </label>
                     <p className="detail-value">
                       <strong>{user.successfulAdoptions || 0}</strong>
@@ -193,9 +191,7 @@ const ViewUserProfile = () => {
 
                   <div className="detail-item">
                     <label>
-                      {t("profile.averageRating", {
-                        defaultValue: "Average Rating",
-                      })}
+                      {t("profile.averageRating")}
                     </label>
                     <p className="detail-value">
                       <strong>
@@ -218,9 +214,7 @@ const ViewUserProfile = () => {
 
                   <div className="detail-item">
                     <label>
-                      {t("profile.feedbackCount", {
-                        defaultValue: "Feedback Count",
-                      })}
+                      {t("profile.feedbackCount")}
                     </label>
                     <p className="detail-value">
                       <strong>{stats?.totalFeedbacks || 0}</strong>
@@ -232,14 +226,14 @@ const ViewUserProfile = () => {
               {/* Thanh tiến độ */}
               <div className="progress-bar-container">
                 <div className="label-row">
-                  <span>{t("profile.poor", { defaultValue: "Poor" })}</span>
-                  <span>{t("profile.fair", { defaultValue: "Fair" })}</span>
-                  <span>{t("profile.good", { defaultValue: "Good" })}</span>
+                  <span>{t("profile.poor")}</span>
+                  <span>{t("profile.fair")}</span>
+                  <span>{t("profile.good")}</span>
                   <span>
-                    {t("profile.veryGood", { defaultValue: "Very Good" })}
+                    {t("profile.veryGood")}
                   </span>
                   <span>
-                    {t("profile.excellent", { defaultValue: "Excellent" })}
+                    {t("profile.excellent")}
                   </span>
                 </div>
                 <div className="progress-bar-wrapper">
@@ -261,15 +255,15 @@ const ViewUserProfile = () => {
           <div className="feedback-section">
             <div className="feedback-header">
               <h2 className="section-title">
-                {t("profile.feedback", { defaultValue: "Feedback" })}
+                {t("profile.feedback")}
               </h2>
               <button
                 className="btn-toggle-feedbacks"
                 onClick={() => setShowFeedbacks(!showFeedbacks)}
               >
                 {showFeedbacks
-                  ? t("common.hide", { defaultValue: "Hide" })
-                  : t("common.show", { defaultValue: "Show" })}{" "}
+                  ? t("common.hide")
+                  : t("common.show")}{" "}
                 ({feedbacks.length})
               </button>
             </div>
@@ -278,9 +272,7 @@ const ViewUserProfile = () => {
               <div className="feedbacks-list">
                 {feedbacks.length === 0 ? (
                   <p className="no-feedbacks">
-                    {t("profile.noFeedback", {
-                      defaultValue: "No feedback yet",
-                    })}
+                    {t("profile.noFeedback")}
                   </p>
                 ) : (
                   feedbacks.map((feedback) => (

@@ -107,33 +107,33 @@ const AdminDashboard = () => {
       <div className="admin-layout">
         <AdminNav />
         <div className="admin-content">
-          <h2>{t("admin.dashboard", { defaultValue: "Tổng quan" })}</h2>
+          <h2>{t("admin.dashboard")}</h2>
 
           {/* 1. Thống Kê Nhanh */}
           <div className="stats-grid">
             <Link to="/admin/users" className="stat-card-link">
               <div className="stat-card">
-                <h3>{t("admin.totalUsers", { defaultValue: "Tổng User" })}</h3>
+                <h3>{t("admin.totalUsers")}</h3>
                 <p>{stats.totalUsers}</p>
               </div>
             </Link>
             <Link to="/admin/all-pets" className="stat-card-link">
               <div className="stat-card">
                 <h3>
-                  {t("admin.totalPets", { defaultValue: "Tổng Thú cưng" })}
+                  {t("admin.totalPets")}
                 </h3>
                 <p>{stats.totalPets}</p>
               </div>
             </Link>
             <Link to="/admin/pending-pets" className="stat-card-link">
               <div className="stat-card pending">
-                <h3>{t("admin.pendingPets", { defaultValue: "Chờ duyệt" })}</h3>
+                <h3>{t("admin.pendingPets")}</h3>
                 <p>{stats.pendingPetsCount}</p>
               </div>
             </Link>
             <div className="stat-card adopted">
               <h3>
-                {t("admin.adoptedPets", { defaultValue: "Đã nhận nuôi" })}
+                {t("admin.adoptedPets")}
               </h3>
               <p>{stats.adoptedPetsCount}</p>
             </div>
@@ -142,7 +142,7 @@ const AdminDashboard = () => {
           {/* 2. Biểu Đồ */}
           <div className="chart-container">
             <h3>
-              {t("admin.newUserChart", { defaultValue: "User mới (30 ngày)" })}
+              {t("admin.newUserChart")}
             </h3>
             <Line data={prepareChartData()} />
           </div>
@@ -150,9 +150,7 @@ const AdminDashboard = () => {
           {/* 3. Hoạt Động Gần Đây */}
           <div className="recent-activity">
             <h3>
-              {t("admin.recentPending", {
-                defaultValue: "Các tin chờ duyệt gần đây",
-              })}
+              {t("admin.recentPending")}
             </h3>
 
             {/* === SỬA LỖI GIAO DIỆN === */}
@@ -168,7 +166,7 @@ const AdminDashboard = () => {
                       <span className="pet-name">{pet.name}</span>
                       <span className="pet-details">
                         ({pet.species}) -{" "}
-                        {t("admin.by", { defaultValue: "by" })}{" "}
+                        {t("admin.by")}{" "}
                         {pet.postedBy?.name || "..."}
                       </span>
                     </Link>
@@ -186,9 +184,7 @@ const AdminDashboard = () => {
               </ul>
             ) : (
               <p>
-                {t("admin.noPending", {
-                  defaultValue: "Không có tin nào chờ duyệt.",
-                })}
+                {t("admin.noPending")}
               </p>
             )}
           </div>

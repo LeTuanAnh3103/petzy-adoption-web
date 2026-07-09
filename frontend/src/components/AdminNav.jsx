@@ -24,7 +24,7 @@ const AdminNav = () => {
             <LayoutDashboard size={20} />
           </span>
           <span className="nav-text">
-            {t("admin.dashboard", { defaultValue: "Tổng quan" })}
+            {t("admin.dashboard")}
           </span>
           <span className="nav-arrow">›</span>
         </NavLink>
@@ -34,7 +34,7 @@ const AdminNav = () => {
             <PawPrint size={20} />
           </span>
           <span className="nav-text">
-            {t("admin.manageAllPets", { defaultValue: "Quản lý Thú cưng" })}
+            {t("admin.manageAllPets")}
           </span>
           <span className="nav-arrow">›</span>
         </NavLink>
@@ -44,7 +44,7 @@ const AdminNav = () => {
             <Users size={20} />
           </span>
           <span className="nav-text">
-            {t("admin.manageUsers", { defaultValue: "Quản lý Người Dùng" })}
+            {t("admin.manageUsers")}
           </span>
           <span className="nav-arrow">›</span>
         </NavLink>
@@ -53,7 +53,7 @@ const AdminNav = () => {
             <CheckSquare size={20} />
           </span>
           <span className="nav-text">
-            {t("admin.approvePets", { defaultValue: "Duyệt Thú Cưng" })}
+            {t("admin.approvePets")}
           </span>
           <span className="nav-arrow">›</span>
         </NavLink>
@@ -63,7 +63,7 @@ const AdminNav = () => {
             <Inbox size={20} />
           </span>
           <span className="nav-text">
-            {t("admin.feedback", { defaultValue: "Hòm thư Góp ý" })}
+            {t("admin.feedback")}
           </span>
           <span className="nav-arrow">›</span>
         </NavLink>
@@ -73,7 +73,7 @@ const AdminNav = () => {
             <BookOpen size={20} />
           </span>
           <span className="nav-text">
-            {t("admin.careGuides", { defaultValue: "Quản lý Care Guides" })}
+            {t("admin.careGuides")}
           </span>
           <span className="nav-arrow">›</span>
         </NavLink>
@@ -83,7 +83,7 @@ const AdminNav = () => {
             <MessageSquare size={20} />
           </span>
           <span className="nav-text">
-            {t("admin.qaModeration", { defaultValue: "Duyệt Q&A" })}
+            {t("admin.qaModeration")}
           </span>
           <span className="nav-arrow">›</span>
         </NavLink>
@@ -93,7 +93,7 @@ const AdminNav = () => {
             <AlertTriangle size={20} />
           </span>
           <span className="nav-text">
-            {t("admin.reports", { defaultValue: "Báo cáo Vi phạm" })}
+            {t("admin.reports")}
           </span>
           <span className="nav-arrow">›</span>
         </NavLink>
@@ -103,9 +103,7 @@ const AdminNav = () => {
             <Heart size={20} />
           </span>
           <span className="nav-text">
-            {t("admin.adoptionRequests", {
-              defaultValue: "Quản lý Yêu cầu Nhận nuôi",
-            })}
+            {t("admin.adoptionRequests")}
           </span>
           <span className="nav-arrow">›</span>
         </NavLink>

@@ -72,7 +72,7 @@ const EditProfile = ({ user, onProfileUpdate }) => {
       if (!response.ok) throw new Error(data.msg || "Update failed");
 
       setSuccess(
-        t("profile.updateSuccess", { defaultValue: "Cập nhật thành công!" })
+        t("profile.updateSuccess")
       );
       onProfileUpdate(data);
       setAvatarFile(null);
@@ -87,7 +87,7 @@ const EditProfile = ({ user, onProfileUpdate }) => {
   return (
     <form onSubmit={handleSubmit} className="profile-form-content">
       <h3 className="section-title">
-        {t("profile.editProfile", { defaultValue: "Sửa Hồ sơ" })}
+        {t("profile.editProfile")}
       </h3>
 
       {error && <div className="error-message">{error}</div>}
@@ -126,15 +126,13 @@ const EditProfile = ({ user, onProfileUpdate }) => {
           style={{ display: "none" }}
         />
         <p style={{ marginTop: "10px", color: "#888", fontSize: "0.9rem" }}>
-          {t("profile.changeAvatar", {
-            defaultValue: "Click icon to change avatar",
-          })}
+          {t("profile.changeAvatar")}
         </p>
       </div>
 
       <div className="form-group">
         <label className="form-label">
-          {t("profile.name", { defaultValue: "Tên hiển thị" })}
+          {t("profile.name")}
         </label>
         <input
           type="text"
@@ -146,7 +144,7 @@ const EditProfile = ({ user, onProfileUpdate }) => {
 
       <div className="form-group">
         <label className="form-label">
-          {t("profile.email", { defaultValue: "Email" })}
+          {t("profile.email")}
         </label>
         <input
           type="email"
@@ -160,7 +158,7 @@ const EditProfile = ({ user, onProfileUpdate }) => {
       <button type="submit" className="btn-save" disabled={loading}>
         {loading
           ? "Wait a moment..."
-          : t("profile.save", { defaultValue: "Lưu thay đổi" })}
+          : t("profile.save")}
       </button>
     </form>
   );
@@ -188,14 +186,12 @@ const ChangePassword = () => {
 
     if (passwords.newPassword.length < 6) {
       return setError(
-        t("profile.passLengthError", {
-          defaultValue: "Mật khẩu mới phải có ít nhất 6 ký tự",
-        })
+        t("profile.passLengthError")
       );
     }
     if (passwords.newPassword !== passwords.confirmPassword) {
       return setError(
-        t("profile.passMismatch", { defaultValue: "Mật khẩu mới không khớp" })
+        t("profile.passMismatch")
       );
     }
 
@@ -229,14 +225,14 @@ const ChangePassword = () => {
   return (
     <form onSubmit={handleSubmit}>
       <h3 className="section-title">
-        {t("profile.changePassTitle", { defaultValue: "Đổi Mật khẩu" })}
+        {t("profile.changePassTitle")}
       </h3>
       {error && <div className="error-message">{error}</div>}
       {success && <div className="success-message">{success}</div>}
 
       <div className="form-group">
         <label className="form-label">
-          {t("profile.oldPass", { defaultValue: "Mật khẩu cũ" })}
+          {t("profile.oldPass")}
         </label>
         <input
           type="password"
@@ -249,7 +245,7 @@ const ChangePassword = () => {
       </div>
       <div className="form-group">
         <label className="form-label">
-          {t("profile.newPass", { defaultValue: "Mật khẩu mới" })}
+          {t("profile.newPass")}
         </label>
         <input
           type="password"
@@ -262,7 +258,7 @@ const ChangePassword = () => {
       </div>
       <div className="form-group">
         <label className="form-label">
-          {t("profile.confirmPass", { defaultValue: "Xác nhận mật khẩu mới" })}
+          {t("profile.confirmPass")}
         </label>
         <input
           type="password"
@@ -275,7 +271,7 @@ const ChangePassword = () => {
       </div>
 
       <button type="submit" className="btn-save">
-        {t("profile.updatePass", { defaultValue: "Cập nhật Mật khẩu" })}
+        {t("profile.updatePass")}
       </button>
     </form>
   );
@@ -316,23 +312,21 @@ const MyPosts = ({ userId }) => {
   return (
     <div>
       <h3 className="section-title">
-        {t("profile.myPosts", { defaultValue: "My Pet Posts" })}
+        {t("profile.myPosts")}
       </h3>
 
       {!myPets.length ? (
         <p>
-          {t("profile.noPosts", {
-            defaultValue: "You have not posted any pets yet.",
-          })}
+          {t("profile.noPosts")}
         </p>
       ) : (
         <table className="posts-table">
           <thead>
             <tr>
-              <th>{t("profile.image", { defaultValue: "Image" })}</th>
-              <th>{t("profile.name", { defaultValue: "Name" })}</th>
-              <th>{t("profile.status", { defaultValue: "Status" })}</th>
-              <th>{t("profile.actions", { defaultValue: "Actions" })}</th>
+              <th>{t("profile.image")}</th>
+              <th>{t("profile.name")}</th>
+              <th>{t("profile.status")}</th>
+              <th>{t("profile.actions")}</th>
             </tr>
           </thead>
           <tbody>
@@ -365,7 +359,7 @@ const MyPosts = ({ userId }) => {
                 </td>
                 <td>
                   <Link to={`/edit-pet/${pet._id}`} className="btn-action-edit">
-                    {t("profile.edit", { defaultValue: "Edit" })}{" "}
+                    {t("profile.edit")}{" "}
                     <Edit3 size={12} style={{ marginLeft: 4 }} />
                   </Link>
                 </td>
@@ -500,14 +494,12 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
   return (
     <div>
       <h3 className="section-title">
-        {t("adoption.ownerRequests", { defaultValue: "Yêu cầu nhận nuôi" })}
+        {t("adoption.ownerRequests")}
       </h3>
       {error && <div className="error-message">{error}</div>}
       {requests.length === 0 ? (
         <p style={{ textAlign: "center", color: "#999" }}>
-          {t("adoption.noPetRequests", {
-            defaultValue: "Bạn chưa có yêu cầu nhận nuôi nào",
-          })}
+          {t("adoption.noPetRequests")}
         </p>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
@@ -624,29 +616,25 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
                   {request.status === "pending" && (
                     <>
                       <AlertCircle size={14} />
-                      {t("adoption.pending", { defaultValue: "Chờ xét duyệt" })}
+                      {t("adoption.pending")}
                     </>
                   )}
                   {request.status === "under_review" && (
                     <>
                       <Eye size={14} />
-                      {t("adoption.underReview", {
-                        defaultValue: "Đang xem xét",
-                      })}
+                      {t("adoption.underReview")}
                     </>
                   )}
                   {request.status === "interview_scheduled" && (
                     <>
                       <Calendar size={14} />
-                      {t("adoption.interviewScheduled", {
-                        defaultValue: "Hẹn phỏng vấn",
-                      })}
+                      {t("adoption.interviewScheduled")}
                     </>
                   )}
                   {request.status === "approved" && (
                     <>
                       <Check size={14} />
-                      {t("adoption.approved", { defaultValue: "Đã duyệt" })}
+                      {t("adoption.approved")}
                     </>
                   )}
                   {request.status === "adopted" && (
@@ -656,13 +644,13 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
                         size={14}
                         style={{ verticalAlign: "middle" }}
                       />
-                      {t("adoption.adopted", { defaultValue: "Đã nhận nuôi" })}
+                      {t("adoption.adopted")}
                     </>
                   )}
                   {request.status === "rejected" && (
                     <>
                       <X size={14} />
-                      {t("adoption.rejected", { defaultValue: "Từ chối" })}
+                      {t("adoption.rejected")}
                     </>
                   )}
                   {request.status === "admin_approved" && (
@@ -679,7 +667,7 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
                 style={{ margin: "12px 0", fontSize: "0.95rem", color: "#333" }}
               >
                 <strong style={{ color: "#2a9d8f" }}>
-                  {t("adoption.reason", { defaultValue: "Lý do:" })}
+                  {t("adoption.reason")}
                 </strong>{" "}
                 {request.reason}
               </p>
@@ -697,9 +685,7 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
                   }}
                 >
                   <strong>
-                    {t("adoption.ownerNote", {
-                      defaultValue: "Ghi chú của bạn:",
-                    })}
+                    {t("adoption.ownerNote")}
                   </strong>{" "}
                   {request.ownerNote}
                 </p>
@@ -822,7 +808,7 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
                       }}
                     >
                       <Phone size={18} />{" "}
-                      {t("adoption.contact", { defaultValue: "Liên lạc" })}
+                      {t("adoption.contact")}
                     </button>
                     <button
                       onClick={() => {
@@ -876,10 +862,8 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
                     >
                       <Star size={18} />{" "}
                       {ratedRequests.has(request._id)
-                        ? t("adoption.alreadyRated", {
-                            defaultValue: "Đã đánh giá",
-                          })
-                        : t("adoption.rate", { defaultValue: "Đánh giá" })}
+                        ? t("adoption.alreadyRated")
+                        : t("adoption.rate")}
                     </button>
                     <button
                       onClick={async () => {
@@ -938,9 +922,7 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
                       }}
                     >
                       <Calendar size={18} />{" "}
-                      {t("adoption.scheduleInterview", {
-                        defaultValue: "Hẹn phỏng vấn",
-                      })}
+                      {t("adoption.scheduleInterview")}
                     </button>
                     <button
                       onClick={async () => {
@@ -998,9 +980,7 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
                       }}
                     >
                       <Check size={18} />{" "}
-                      {t("adoption.confirmTransfer", {
-                        defaultValue: "Xác nhận đã trao pet",
-                      })}
+                      {t("adoption.confirmTransfer")}
                     </button>
                   </div>
                 )}
@@ -1127,7 +1107,7 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
                       }}
                     >
                       <X size={18} />{" "}
-                      {t("adoption.reject", { defaultValue: "Từ chối" })}
+                      {t("adoption.reject")}
                     </button>
                   </div>
                 )}
@@ -1192,10 +1172,8 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
                     >
                       <Star size={18} />{" "}
                       {ratedRequests.has(request._id)
-                        ? t("adoption.alreadyRated", {
-                            defaultValue: "Đã đánh giá",
-                          })
-                        : t("adoption.rate", { defaultValue: "Đánh giá" })}
+                        ? t("adoption.alreadyRated")
+                        : t("adoption.rate")}
                     </button>
                   </div>
                 )}
@@ -1260,10 +1238,8 @@ const OwnerAdoptionRequestsWidget = ({ userId }) => {
                     >
                       <Star size={18} />{" "}
                       {ratedRequests.has(request._id)
-                        ? t("adoption.alreadyRated", {
-                            defaultValue: "Đã đánh giá",
-                          })
-                        : t("adoption.rate", { defaultValue: "Đánh giá" })}
+                        ? t("adoption.alreadyRated")
+                        : t("adoption.rate")}
                     </button>
                   </div>
                 )}
@@ -1494,13 +1470,10 @@ const TrackStatus = ({ userId }) => {
     return (
       <div>
         <h3 className="section-title">
-          {t("profile.trackStatus", { defaultValue: "Track Adoption Status" })}
+          {t("profile.trackStatus")}
         </h3>
         <p style={{ color: "#666", marginTop: "16px" }}>
-          {t("profile.noTrackingRequests", {
-            defaultValue:
-              "You haven't sent any adoption requests yet. Browse the pet list and submit a request!",
-          })}
+          {t("profile.noTrackingRequests")}
         </p>
       </div>
     );
@@ -1511,7 +1484,7 @@ const TrackStatus = ({ userId }) => {
   return (
     <div>
       <h3 className="section-title">
-        {t("profile.trackStatus", { defaultValue: "Track Adoption Status" })}
+        {t("profile.trackStatus")}
       </h3>
 
       {/* Request Selector */}
@@ -1519,7 +1492,7 @@ const TrackStatus = ({ userId }) => {
         <label
           style={{ display: "block", marginBottom: "8px", fontWeight: "600" }}
         >
-          {t("profile.selectRequest", { defaultValue: "Select request:" })}
+          {t("profile.selectRequest")}
         </label>
         <select
           value={selectedRequestId || ""}
@@ -1584,7 +1557,7 @@ const ProfilePage = () => {
           >
             <User className="sidebar-icon" />
             <span>
-              {t("profile.editProfile", { defaultValue: "Sửa Hồ sơ" })}
+              {t("profile.editProfile")}
             </span>
           </div>
 
@@ -1596,7 +1569,7 @@ const ProfilePage = () => {
           >
             <FileText className="sidebar-icon" />
             <span>
-              {t("profile.myPosts", { defaultValue: "Bài đăng của tôi" })}
+              {t("profile.myPosts")}
             </span>
           </div>
 
@@ -1608,7 +1581,7 @@ const ProfilePage = () => {
           >
             <Lock className="sidebar-icon" />
             <span>
-              {t("profile.settings", { defaultValue: "Đổi mật khẩu" })}
+              {t("profile.settings")}
             </span>
           </div>
 
@@ -1620,9 +1593,7 @@ const ProfilePage = () => {
           >
             <Package className="sidebar-icon" />
             <span>
-              {t("profile.adoptionRequests", {
-                defaultValue: "Yêu cầu nhận nuôi",
-              })}
+              {t("profile.adoptionRequests")}
             </span>
           </div>
 
@@ -1634,9 +1605,7 @@ const ProfilePage = () => {
           >
             <Zap className="sidebar-icon" />
             <span>
-              {t("profile.trackStatus", {
-                defaultValue: "Theo dõi trạng thái",
-              })}
+              {t("profile.trackStatus")}
             </span>
           </div>
         </div>

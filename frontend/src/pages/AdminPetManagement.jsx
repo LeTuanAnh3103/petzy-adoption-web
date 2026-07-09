@@ -10,7 +10,7 @@ import Pagination from "../components/Pagination";
 import ConfirmationModal from "../components/ConfirmationModal";
 
 const AdminPetManagement = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [allPets, setAllPets] = useState([]);
   const [filterSpecies, setFilterSpecies] = useState("All");
   const [filterType, setFilterType] = useState("All");
@@ -185,11 +185,26 @@ const AdminPetManagement = () => {
     }
   };
 
+  const displaySpecies = (species) =>
+    species === "Dog" ? t("adminPetManagement.dog") : t("adminPetManagement.cat");
+
+  const displayStatus = (status) => {
+    if (status === "Pending") return t("adminPetManagement.pending");
+    if (status === "Available" || status === "Available for adoption") {
+      return t("adminPetManagement.ready");
+    }
+    if (status === "Adopted" || status === "Approved") {
+      return t("adminPetManagement.approved");
+    }
+    if (status === "Rejected") return t("adminPetManagement.rejected");
+    return status;
+  };
+
   if (loading) {
     return (
       <div className="admin-loading-overlay">
         <div className="admin-loading-spinner" />
-        <p>Loading...</p>
+        <p>{t("common.loading")}</p>
       </div>
     );
   }
@@ -202,7 +217,7 @@ const AdminPetManagement = () => {
         <div className="admin-content">
           <div className="pet-management-page">
             <div className="pet-management-header">
-              <h1>Quản lý Thú cưng</h1>
+              <h1>{t("adminPetManagement.title")}</h1>
             </div>
 
             {error && <p className="error-message">{error}</p>}
@@ -212,20 +227,20 @@ const AdminPetManagement = () => {
                 onClick={() => setFilterType("All")}
                 className={filterType === "All" ? "active" : ""}
               >
-                Tất cả ({allPets.length})
+                {t("adminPetManagement.all")} ({allPets.length})
               </button>
               <button
                 onClick={() => setFilterType("Pending")}
                 className={filterType === "Pending" ? "active" : ""}
               >
-                Chờ duyệt (
+                {t("adminPetManagement.pending")} (
                 {allPets.filter((p) => p.status === "Pending").length})
               </button>
               <button
                 onClick={() => setFilterType("Available")}
                 className={filterType === "Available" ? "active" : ""}
               >
-                Sẵn sàng nhận nuôi (
+                {t("adminPetManagement.available")} (
                 {
                   allPets.filter(
                     (p) =>
@@ -239,7 +254,7 @@ const AdminPetManagement = () => {
                 onClick={() => setFilterType("Rejected")}
                 className={filterType === "Rejected" ? "active" : ""}
               >
-                Đã từ chối (
+                {t("adminPetManagement.rejected")} (
                 {allPets.filter((p) => p.status === "Rejected").length})
               </button>
             </div>
@@ -249,7 +264,7 @@ const AdminPetManagement = () => {
                 onClick={() => setFilterSpecies("All")}
                 className={filterSpecies === "All" ? "active" : ""}
               >
-                Tất cả
+                {t("adminPetManagement.all")}
               </button>
               <button
                 onClick={() => setFilterSpecies("Dog")}
@@ -257,7 +272,7 @@ const AdminPetManagement = () => {
                   filterSpecies.toLocaleLowerCase() === "dog" ? "active" : ""
                 }
               >
-                Chó
+                {t("adminPetManagement.dog")}
               </button>
               <button
                 onClick={() => setFilterSpecies("Cat")}
@@ -265,19 +280,19 @@ const AdminPetManagement = () => {
                   filterSpecies.toLocaleLowerCase() === "cat" ? "active" : ""
                 }
               >
-                Mèo
+                {t("adminPetManagement.cat")}
               </button>
             </div>
 
             <table className="pet-management-table">
               <thead>
                 <tr>
-                  <th>Ảnh</th>
-                  <th>Tên</th>
-                  <th>Loài</th>
-                  <th>Trạng thái</th>
-                  <th>Ngày đăng</th>
-                  <th>Hành bạn</th>
+                  <th>{t("adminPetManagement.image")}</th>
+                  <th>{t("adminPetManagement.name")}</th>
+                  <th>{t("adminPetManagement.species")}</th>
+                  <th>{t("adminPetManagement.status")}</th>
+                  <th>{t("adminPetManagement.postedDate")}</th>
+                  <th>{t("adminPetManagement.actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -311,25 +326,19 @@ const AdminPetManagement = () => {
                         ) : (
                           <Cat size={18} className="species-icon" />
                         )}
-                        <span>{pet.species === "Dog" ? "Chó" : "Mèo"}</span>
+                        <span>{displaySpecies(pet.species)}</span>
                       </div>
                     </td>
                     <td>
                       <span
                         className={`pet-status-badge status-${pet.status?.toLowerCase()}`}
                       >
-                        {pet.status === "Pending"
-                          ? "Pending"
-                          : pet.status === "Available"
-                          ? "Sẵn sàng"
-                          : pet.status === "Adopted"
-                          ? "Approved"
-                          : pet.status}
+                        {displayStatus(pet.status)}
                       </span>
                     </td>
                     <td className="pet-date">
                       {new Date(pet.createdAt || Date.now()).toLocaleDateString(
-                        "vi-VN",
+                        i18n.language,
                         {
                           day: "2-digit",
                           month: "2-digit",
@@ -345,7 +354,7 @@ const AdminPetManagement = () => {
                             setSelectedPet(pet);
                             setShowPetDetail(true);
                           }}
-                          title="Review"
+                          title={t("adminPetManagement.review")}
                         >
                           <Eye size={16} />
                         </button>
@@ -354,14 +363,14 @@ const AdminPetManagement = () => {
                             <button
                               className="pet-action-btn approve"
                               onClick={() => handleApprovePet(pet._id)}
-                              title="Approve"
+                              title={t("adminPetManagement.approve")}
                             >
                               <CheckCircle size={16} />
                             </button>
                             <button
                               className="pet-action-btn reject"
                               onClick={() => handleRejectPet(pet._id)}
-                              title="Reject"
+                              title={t("adminPetManagement.reject")}
                             >
                               <X size={16} />
                             </button>
@@ -370,7 +379,7 @@ const AdminPetManagement = () => {
                         <button
                           className="pet-action-btn delete"
                           onClick={() => handleDeleteClick(pet._id)}
-                          title="Delete"
+                          title={t("adminPetManagement.delete")}
                         >
                           <Trash2 size={16} />
                         </button>
@@ -393,13 +402,8 @@ const AdminPetManagement = () => {
               isOpen={isModalOpen}
               onClose={() => setIsModalOpen(false)}
               onConfirm={handleConfirmDelete}
-              title={t("admin.confirmDeleteTitle", {
-                defaultValue: "Xác nhận xóa",
-              })}
-              message={t("admin.confirmDelete", {
-                defaultValue:
-                  "Bạn có chắc chắn muốn xóa thú cưng này không? Hành động này không thể hoàn tác.",
-              })}
+              title={t("admin.confirmDeleteTitle")}
+              message={t("admin.confirmDelete")}
             />
 
             {/* Modal thông tin chi tiết pet */}
@@ -422,38 +426,38 @@ const AdminPetManagement = () => {
                     <div className="modal-info">
                       <h2>{selectedPet.name}</h2>
                       <div className="info-group">
-                        <label>Loài:</label>
+                        <label>{t("adminPetManagement.species")}:</label>
                         <span>
-                          {selectedPet.species === "Dog" ? "Chó" : "Mèo"}
+                          {displaySpecies(selectedPet.species)}
                         </span>
                       </div>
                       <div className="info-group">
-                        <label>Trạng thái:</label>
+                        <label>{t("adminPetManagement.status")}:</label>
                         <span
                           className={`pet-status-badge status-${selectedPet.status?.toLowerCase()}`}
                         >
-                          {selectedPet.status}
+                          {displayStatus(selectedPet.status)}
                         </span>
                       </div>
                       <div className="info-group">
-                        <label>Người đăng:</label>
+                        <label>{t("adminPetManagement.postedBy")}</label>
                         <span>{selectedPet.postedBy?.name || "N/A"}</span>
                       </div>
                       <div className="info-group">
-                        <label>Email:</label>
+                        <label>{t("adminPetManagement.email")}</label>
                         <span>{selectedPet.postedBy?.email || "N/A"}</span>
                       </div>
                       <div className="info-group">
-                        <label>Ngày đăng:</label>
+                        <label>{t("adminPetManagement.postedDate")}:</label>
                         <span>
                           {new Date(selectedPet.createdAt).toLocaleDateString(
-                            "vi-VN"
+                            i18n.language
                           )}
                         </span>
                       </div>
                       {selectedPet.description && (
                         <div className="info-group">
-                          <label>Mô tả:</label>
+                          <label>{t("adminPetManagement.description")}</label>
                           <span>{selectedPet.description}</span>
                         </div>
                       )}

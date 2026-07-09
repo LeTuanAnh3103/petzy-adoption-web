@@ -94,9 +94,7 @@ const PetDetailPage = ({ allPets }) => {
     const token = localStorage.getItem("token");
     if (!token) {
       alert(
-        t("adoption.loginRequired", {
-          defaultValue: "Bạn cần đăng nhập để gửi yêu cầu!",
-        })
+        t("adoption.loginRequired")
       );
       return;
     }
@@ -154,9 +152,9 @@ const PetDetailPage = ({ allPets }) => {
   if (error || !pet) {
     return (
       <div style={{ textAlign: "center", padding: "50px" }}>
-        <h2>{t("petDetail.notFound", { defaultValue: "Pet not found!" })}</h2>
+        <h2>{t("petDetail.notFound")}</h2>
         <Link to="/">
-          {t("petDetail.backToHome", { defaultValue: "Back to Home" })}
+          {t("petDetail.backToHome")}
         </Link>
       </div>
     );
@@ -173,11 +171,11 @@ const PetDetailPage = ({ allPets }) => {
     typeof pet.waiting_days === "number" && pet.waiting_days >= 0;
 
   const neuterText = pet.neuter
-    ? t("common.yes", { defaultValue: "Yes" })
-    : t("common.no", { defaultValue: "No" });
+    ? t("common.yes")
+    : t("common.no");
   const vaccineText = pet.vaccine
-    ? t("common.yes", { defaultValue: "Yes" })
-    : t("common.no", { defaultValue: "No" });
+    ? t("common.yes")
+    : t("common.no");
 
   return (
     <>
@@ -204,21 +202,21 @@ const PetDetailPage = ({ allPets }) => {
               <div className="stat-badge teal">
                 {pet.sex === "Male" ? <Mars size={18} /> : <Venus size={18} />}
                 <span>
-                  {t("petDetail.sex", { defaultValue: "Sex" })}: {pet.sex}
+                  {t("petDetail.sex")}: {pet.sex}
                 </span>
               </div>
 
               <div className="stat-badge teal">
                 <Calendar size={18} />
                 <span>
-                  {t("petDetail.age", { defaultValue: "Age" })}: {pet.age}
+                  {t("petDetail.age")}: {pet.age}
                 </span>
               </div>
 
               <div className="stat-badge teal">
                 <Scissors size={18} />
                 <span>
-                  {t("petDetail.neuter", { defaultValue: "Neuter" })}:{" "}
+                  {t("petDetail.neuter")}:{" "}
                   {neuterText}
                 </span>
               </div>
@@ -226,7 +224,7 @@ const PetDetailPage = ({ allPets }) => {
               <div className="stat-badge teal">
                 <Syringe size={18} />
                 <span>
-                  {t("petDetail.vaccine", { defaultValue: "Vaccine" })}:{" "}
+                  {t("petDetail.vaccine")}:{" "}
                   {vaccineText}
                 </span>
               </div>
@@ -236,12 +234,10 @@ const PetDetailPage = ({ allPets }) => {
             {isWaiting && hasWaitingDays && (
               <div className="waiting-alert">
                 <Clock size={20} style={{ marginRight: "10px" }} />
-                {t("petDetail.waiting", {
-                  defaultValue: "I've been waiting: ",
-                })}
+                {t("petDetail.waiting")}
                 <span>
                   {pet.waiting_days}{" "}
-                  {t("petDetail.days", { defaultValue: "days" })}
+                  {t("petDetail.days")}
                 </span>
               </div>
             )}
@@ -276,7 +272,7 @@ const PetDetailPage = ({ allPets }) => {
               {user && petOwner && user._id !== petOwner._id && (
                 <button onClick={handleStartChat} className="chat-button">
                   {/* <MessageCircle size={20} /> */}
-                  {t("chat.chatWith", { defaultValue: "Chat with Owner" })}
+                  {t("chat.chatWith")}
                 </button>
               )}
             </div>
@@ -303,13 +299,8 @@ const PetDetailPage = ({ allPets }) => {
       {/* Success Modal */}
       <SuccessModal
         isOpen={showSuccessModal}
-        title={t("adoption.submittedTitle", {
-          defaultValue: "Đã gửi đơn thành công",
-        })}
-        message={t("adoption.submittedMessage", {
-          defaultValue:
-            "Bạn đã gửi đơn xin nhận nuôi. Vui lòng chờ chủ thú cưng xem xét.",
-        })}
+        title={t("adoption.submittedTitle")}
+        message={t("adoption.submittedMessage")}
       />
     </>
   );

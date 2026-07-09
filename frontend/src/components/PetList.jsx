@@ -18,9 +18,7 @@ const PetList = ({ allPets }) => {
   return (
     <section className="pet-list-section-modern">
       <h2 className="section-title-modern">
-        {t("homePage.petsLookingForHome", {
-          defaultValue: "Thú cưng đang tìm chủ.",
-        })}
+        {t("homePage.petsLookingForHome")}
       </h2>
       <div className="pet-grid-modern">
         {currentPets.map((pet) => (

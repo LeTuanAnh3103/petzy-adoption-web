@@ -79,7 +79,7 @@ const OwnerAdoptionRequests = () => {
       setSelectedRequest(null);
       setAction(null);
       setNote("");
-      alert(t("common.success", { defaultValue: "Cập nhật thành công!" }));
+      alert(t("common.success"));
     } catch (err) {
       alert(err.message);
     } finally {
@@ -150,9 +150,7 @@ const OwnerAdoptionRequests = () => {
   return (
     <>
       <DetailBanner
-        title={t("adoption.ownerRequests", {
-          defaultValue: "Adoption Requests",
-        })}
+        title={t("adoption.ownerRequests")}
         description="Quản lý yêu cầu nhận nuôi thú cưng của bạn"
         imageUrl="https://images.unsplash.com/photo-1552053831-71594a27c62d?w=800"
       />
@@ -163,9 +161,7 @@ const OwnerAdoptionRequests = () => {
         {requests.length === 0 ? (
           <div style={{ textAlign: "center", padding: "50px" }}>
             <p>
-              {t("adoption.noRequests", {
-                defaultValue: "No adoption requests yet",
-              })}
+              {t("adoption.noRequests")}
             </p>
           </div>
         ) : (
@@ -205,9 +201,7 @@ const OwnerAdoptionRequests = () => {
 
                   <div className="reason-section">
                     <label>
-                      {t("adoption.reasonWantAdopt", {
-                        defaultValue: "Lý do muốn nhận nuôi:",
-                      })}
+                      {t("adoption.reasonWantAdopt")}
                     </label>
                     <p>{request.reason}</p>
                   </div>
@@ -215,9 +209,7 @@ const OwnerAdoptionRequests = () => {
                   {request.experience && (
                     <div className="reason-section">
                       <label>
-                        {t("adoption.experience", {
-                          defaultValue: "Kinh nghiệm nuôi:",
-                        })}
+                        {t("adoption.experience")}
                       </label>
                       <p>{request.experience}</p>
                     </div>
@@ -226,9 +218,7 @@ const OwnerAdoptionRequests = () => {
                   {request.ownerNote && (
                     <div className="note-section">
                       <label>
-                        {t("adoption.ownerNote", {
-                          defaultValue: "Ghi chú của bạn:",
-                        })}
+                        {t("adoption.ownerNote")}
                       </label>
                       <p>{request.ownerNote}</p>
                     </div>

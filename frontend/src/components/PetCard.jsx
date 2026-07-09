@@ -43,7 +43,7 @@ const PetCard = ({ pet, species, breed }) => {
         {/* Banner "ADOPTED" (Code của bạn - đã giữ lại) */}
         {pet.status === "Adopted" && (
           <div className="adopted-banner">
-            {t("petCard.adopted", { defaultValue: "ADOPTED" })}
+            {t("petCard.adopted")}
           </div>
         )}
 
@@ -56,21 +56,21 @@ const PetCard = ({ pet, species, breed }) => {
           <div className="pet-attributes">
             <p>
               <Sparkles size={16} color="#2A9D8F" />{" "}
-              {t("petCard.sex", { defaultValue: "Sex" })}:{" "}
+              {t("petCard.sex")}:{" "}
               <span>{pet.sex}</span>
             </p>
             <p>
               <Cake size={16} color="#2A9D8F" />{" "}
-              {t("petCard.age", { defaultValue: "Age" })}:{" "}
+              {t("petCard.age")}:{" "}
               <span>{pet.age}</span>
             </p>
             <p>
               <Syringe size={16} color="#2A9D8F" />{" "}
-              {t("petCard.neuter", { defaultValue: "Neuter" })}:{" "}
+              {t("petCard.neuter")}:{" "}
               <span>
                 {pet.neuter
-                  ? t("common.yes", { defaultValue: "Yes" })
-                  : t("common.no", { defaultValue: "No" })}
+                  ? t("common.yes")
+                  : t("common.no")}
               </span>
             </p>
 
@@ -78,10 +78,10 @@ const PetCard = ({ pet, species, breed }) => {
             {isWaiting && hasWaitingDays && (
               <p className="home-waiting-days">
                 <Hourglass size={16} color="#2A9D8F" />{" "}
-                {t("petCard.waiting", { defaultValue: "Waiting" })}:{" "}
+                {t("petCard.waiting")}:{" "}
                 <span>
                   {pet.waiting_days}{" "}
-                  {t("petDetail.days", { defaultValue: "days" })}
+                  {t("petDetail.days")}
                 </span>
               </p>
             )}
@@ -89,9 +89,7 @@ const PetCard = ({ pet, species, breed }) => {
             {/* Chữ "I have a new home!" (Code của bạn - đã giữ lại và dịch) */}
             {pet.status === "Adopted" && (
               <p className="adopted-text">
-                {t("petCard.adoptedHome", {
-                  defaultValue: "I have a new home!",
-                })}
+                {t("petCard.adoptedHome")}
               </p>
             )}
           </div>

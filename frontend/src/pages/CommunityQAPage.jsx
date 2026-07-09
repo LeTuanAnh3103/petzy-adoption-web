@@ -158,9 +158,7 @@ const CommunityQAPage = () => {
                         <textarea
                           value={answerText}
                           onChange={(e) => setAnswerText(e.target.value)}
-                          placeholder={t("qa.writeAnswer", {
-                            defaultValue: "Write your answer here...",
-                          })}
+                          placeholder={t("qa.writeAnswer")}
                           rows={4}
                         />
                         <div className="answer-form-actions">

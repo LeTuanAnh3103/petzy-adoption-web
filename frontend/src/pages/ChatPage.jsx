@@ -671,7 +671,7 @@ const ChatPage = () => {
                       fontStyle: "italic",
                     }}
                   >
-                    {t("chat.sent", { defaultValue: "Đã gửi" })}
+                    {t("chat.sent")}
                   </div>
                 )}
 
@@ -697,10 +697,7 @@ const ChatPage = () => {
               <div className="adoption-confirm-content">
                 <span className="adoption-emoji">🎉</span>
                 <p className="adoption-text">
-                  {t("chat.confirmingAdoption", {
-                    defaultValue:
-                      "Bạn sắp cho bé này đi? Vui lòng xác nhận để hoàn tất hồ sơ.",
-                  })}
+                  {t("chat.confirmingAdoption")}
                 </p>
               </div>
               <button
@@ -709,10 +706,8 @@ const ChatPage = () => {
                 className="btn-confirm-adoption"
               >
                 {isMarking
-                  ? t("chat.reporting", { defaultValue: "Đang báo cáo..." })
-                  : t("profile.markAdopted", {
-                      defaultValue: "✓ Xác nhận đã nhận nuôi",
-                    })}
+                  ? t("chat.reporting")
+                  : t("profile.markAdopted")}
               </button>
             </div>
           </div>
@@ -725,9 +720,7 @@ const ChatPage = () => {
             onFocus={emitMarkAsRead}
             onClick={emitMarkAsRead}
             onChange={(e) => setNewMessage(e.target.value)}
-            placeholder={t("chat.typeMessage", {
-              defaultValue: "Type a message...",
-            })}
+            placeholder={t("chat.typeMessage")}
             disabled={isSending}
           />
           <button

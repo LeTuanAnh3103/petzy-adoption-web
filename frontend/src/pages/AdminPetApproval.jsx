@@ -91,9 +91,7 @@ const AdminPetApproval = () => {
         <div className="admin-content">
           <div className="admin-dashboard">
             <h2>
-              {t("admin.pendingTitle", {
-                defaultValue: "Duyệt bài đăng thú cưng",
-              })}
+              {t("admin.pendingTitle")}
             </h2>
             <table>
               <thead>

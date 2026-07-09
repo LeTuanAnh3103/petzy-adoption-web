@@ -62,7 +62,7 @@ const AskQuestionPage = () => {
         <div className="ask-header">
           <button onClick={() => navigate("/qa")} className="btn-back-link">
             <ChevronLeft size={20} />{" "}
-            {t("qa.backToQuestions", { defaultValue: "Back to Community" })}
+            {t("qa.backToQuestions")}
           </button>
         </div>
 
@@ -70,7 +70,7 @@ const AskQuestionPage = () => {
           {/* Cột Trái: Form */}
           <div className="ask-form-card">
             <h1 className="ask-title">
-              {t("qa.askQuestion", { defaultValue: "Ask a Question" })}
+              {t("qa.askQuestion")}
             </h1>
             <p className="ask-subtitle">
               Receive advice from the Petzy community and expert veterinarians.
@@ -80,16 +80,14 @@ const AskQuestionPage = () => {
               {/* Title Input */}
               <div className="form-group">
                 <label>
-                  {t("qa.questionTitle", { defaultValue: "Title" })}{" "}
+                  {t("qa.questionTitle")}{" "}
                   <span className="required">*</span>
                 </label>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder={t("qa.titlePlaceholder", {
-                    defaultValue: "e.g., My dog isn't eating...",
-                  })}
+                  placeholder={t("qa.titlePlaceholder")}
                   required
                   className="modern-input"
                 />
@@ -99,7 +97,7 @@ const AskQuestionPage = () => {
               <div className="form-group">
                 <label>
                   <Tag size={16} />{" "}
-                  {t("qa.selectTags", { defaultValue: "Tags" })}{" "}
+                  {t("qa.selectTags")}{" "}
                   <span className="required">*</span>
                 </label>
                 <div className="tags-container">
@@ -112,7 +110,7 @@ const AskQuestionPage = () => {
                       }`}
                       onClick={() => handleTagToggle(tag)}
                     >
-                      {t(`qa.tags.${tag}`, { defaultValue: tag })}
+                      {t(`qa.tags.${tag}`)}
                     </button>
                   ))}
                 </div>
@@ -121,15 +119,13 @@ const AskQuestionPage = () => {
               {/* Content Textarea */}
               <div className="form-group">
                 <label>
-                  {t("qa.questionContent", { defaultValue: "Details" })}{" "}
+                  {t("qa.questionContent")}{" "}
                   <span className="required">*</span>
                 </label>
                 <textarea
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
-                  placeholder={t("qa.contentPlaceholder", {
-                    defaultValue: "Describe your problem in detail...",
-                  })}
+                  placeholder={t("qa.contentPlaceholder")}
                   rows="8"
                   required
                   className="modern-textarea"
@@ -147,7 +143,7 @@ const AskQuestionPage = () => {
                 ) : (
                   <>
                     <Send size={18} />{" "}
-                    {t("qa.submitQuestion", { defaultValue: "Post Question" })}
+                    {t("qa.submitQuestion")}
                   </>
                 )}
               </button>

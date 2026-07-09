@@ -97,17 +97,17 @@ const UserManagementPage = () => {
         <AdminNav />
         <div className="admin-content">
           <h2>
-            {t("admin.manageUsers", { defaultValue: "Quản lý Người Dùng" })}
+            {t("admin.manageUsers")}
           </h2>
           {error && <p className="error-message">{error}</p>}
           <table className="user-table">
             <thead>
               <tr>
-                <th>{t("admin.name", { defaultValue: "Tên" })}</th>
-                <th>{t("admin.email", { defaultValue: "Email" })}</th>
-                <th>{t("admin.role", { defaultValue: "Vai trò" })}</th>
-                <th>{t("admin.status", { defaultValue: "Trạng thái" })}</th>
-                <th>{t("admin.actions", { defaultValue: "Hành động" })}</th>
+                <th>{t("admin.name")}</th>
+                <th>{t("admin.email")}</th>
+                <th>{t("admin.role")}</th>
+                <th>{t("admin.status")}</th>
+                <th>{t("admin.actions")}</th>
               </tr>
             </thead>
             <tbody>

@@ -147,34 +147,24 @@ const CreatePetPost = () => {
 
   const validateStep = (step) => {
     if (step === 1 && !formData.phone.trim()) {
-      return t("createPet.validationPhone", {
-        defaultValue: "Vui lòng nhập số điện thoại liên hệ.",
-      });
+      return t("createPet.validationPhone");
     }
 
     if (step === 2) {
       if (!formData.name.trim()) {
-        return t("createPet.validationName", {
-          defaultValue: "Vui lòng nhập tên thú cưng.",
-        });
+        return t("createPet.validationName");
       }
       if (!formData.species) {
-        return t("createPet.validationSpecies", {
-          defaultValue: "Vui lòng chọn loài thú cưng.",
-        });
+        return t("createPet.validationSpecies");
       }
     }
 
     if (step === 3 && !formData.description.trim()) {
-      return t("createPet.validationDescription", {
-        defaultValue: "Vui lòng mô tả tính cách hoặc câu chuyện của thú cưng.",
-      });
+      return t("createPet.validationDescription");
     }
 
     if (step === 4 && !isEditMode && !imageFile) {
-      return t("createPet.validationImage", {
-        defaultValue: "Vui lòng chọn ảnh thú cưng.",
-      });
+      return t("createPet.validationImage");
     }
 
     return "";
@@ -580,11 +570,9 @@ const CreatePetPost = () => {
                   marginBottom: "20px",
                 }}
               />
-              <p>{t("createPet.loading", { defaultValue: "Hang on" })}</p>
+              <p>{t("createPet.loading")}</p>
               <small>
-                {t("createPet.loadingMessage", {
-                  defaultValue: "Please wait a moment",
-                })}
+                {t("createPet.loadingMessage")}
               </small>
             </div>
           </div>
@@ -623,7 +611,7 @@ const CreatePetPost = () => {
         >
           <h2>
             {isEditMode
-              ? t("createPet.editPet", { defaultValue: "Chỉnh sửa Thú cưng" })
+              ? t("createPet.editPet")
               : t("createPet.helpFindHome")}
           </h2>
 

@@ -9,29 +9,20 @@ const HowItWorks = () => {
     {
       id: 1,
       icon: <Search size={32} strokeWidth={2.5} />,
-      title: t("homePage.searchPets", { defaultValue: "Tìm kiếm Thú cưng" }),
-      desc: t("homePage.searchPetsDesc", {
-        defaultValue:
-          "Duyệt qua danh sách các bé thú cưng đang chờ được nhận nuôi trên hệ thống Petzy.",
-      }),
+      title: t("homePage.searchPets"),
+      desc: t("homePage.searchPetsDesc"),
     },
     {
       id: 2,
       icon: <MessageCircle size={32} strokeWidth={2.5} />,
-      title: t("homePage.contactOwner", { defaultValue: "Liên hệ Chủ sở hữu" }),
-      desc: t("homePage.contactOwnerDesc", {
-        defaultValue:
-          "Kết nối trực tiếp với người đang chăm sóc hoặc trạm cứu hộ để tìm hiểu thêm.",
-      }),
+      title: t("homePage.contactOwner"),
+      desc: t("homePage.contactOwnerDesc"),
     },
     {
       id: 3,
       icon: <Home size={32} strokeWidth={2.5} />,
-      title: t("homePage.welcomeHome", { defaultValue: "Đón bé về nhà" }),
-      desc: t("homePage.welcomeHomeDesc", {
-        defaultValue:
-          "Hoàn tất thủ tục nhận nuôi và đưa người bạn mới về ngôi nhà thân yêu của bạn.",
-      }),
+      title: t("homePage.welcomeHome"),
+      desc: t("homePage.welcomeHomeDesc"),
     },
   ];
 

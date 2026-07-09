@@ -15,13 +15,11 @@ const SuccessModal = ({ isOpen, title, message }) => {
           <Loader size={48} className="spinner-icon" />
         </div>
         <h2>
-          {title || t("adoption.processingTitle", { defaultValue: "Hang on" })}
+          {title || t("adoption.processingTitle")}
         </h2>
         <p>
           {message ||
-            t("adoption.processingMessage", {
-              defaultValue: "Please wait a moment",
-            })}
+            t("adoption.processingMessage")}
         </p>
       </div>
     </div>

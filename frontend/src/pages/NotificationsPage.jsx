@@ -1,9 +1,11 @@
 // frontend/src/pages/NotificationsPage.jsx
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNotification } from "../hooks/useNotification";
 import "../styles/NotificationsPage.css";
 
 export const NotificationsPage = () => {
+  const { t, i18n } = useTranslation();
   const {
     notifications,
     fetchNotifications,
@@ -27,30 +29,30 @@ export const NotificationsPage = () => {
     return true;
   });
 
-  const notificationTypes = {
-    adoption_request_received: "Đơn xin nuôi mới",
-    adoption_request_approved: "Đơn xin nuôi được duyệt",
-    adoption_request_rejected: "Đơn xin nuôi bị từ chối",
-    adoption_follow_up_reminder: "Nhắc nhở theo dõi",
-    qa_question_answered: "Câu hỏi được trả lời",
-    qa_answer_marked_helpful: "Câu trả lời hữu ích",
-    pet_post_approved: "Bài viết được duyệt",
-    pet_post_rejected: "Bài viết bị từ chối",
-    message_received: "Tin nhắn mới",
-    feedback_response: "Phản hồi feedback",
-    pet_adopted: "Chú chó/mèo được nhận nuôi",
-    admin_alert: "Cảnh báo từ admin",
-    system_alert: "Cảnh báo hệ thống",
-  };
+  const notificationTypes = [
+    "adoption_request_received",
+    "adoption_request_approved",
+    "adoption_request_rejected",
+    "adoption_follow_up_reminder",
+    "qa_question_answered",
+    "qa_answer_marked_helpful",
+    "pet_post_approved",
+    "pet_post_rejected",
+    "message_received",
+    "feedback_response",
+    "pet_adopted",
+    "admin_alert",
+    "system_alert",
+  ];
 
   return (
     <div className="notifications-page">
       <div className="notifications-container">
         <div className="notifications-header">
-          <h1>Thông báo</h1>
+          <h1>{t("notification.title")}</h1>
           {notifications.some((n) => !n.isRead) && (
             <button className="btn-primary" onClick={markAllAsRead}>
-              Đánh dấu tất cả là đã đọc
+              {t("notification.markAllRead")}
             </button>
           )}
         </div>
@@ -58,22 +60,22 @@ export const NotificationsPage = () => {
         {/* Filters */}
         <div className="notifications-filters">
           <div className="filter-group">
-            <label>Loại thông báo:</label>
+            <label>{t("notification.type")}</label>
             <select
               value={filterType || ""}
               onChange={(e) => setFilterType(e.target.value || null)}
             >
-              <option value="">Tất cả</option>
-              {Object.entries(notificationTypes).map(([key, label]) => (
+              <option value="">{t("notification.all")}</option>
+              {notificationTypes.map((key) => (
                 <option key={key} value={key}>
-                  {label}
+                  {t(`notification.types.${key}`)}
                 </option>
               ))}
             </select>
           </div>
 
           <div className="filter-group">
-            <label>Trạng thái:</label>
+            <label>{t("notification.status")}</label>
             <select
               value={filterRead === null ? "" : filterRead}
               onChange={(e) =>
@@ -82,15 +84,15 @@ export const NotificationsPage = () => {
                 )
               }
             >
-              <option value="">Tất cả</option>
-              <option value="false">Chưa đọc</option>
-              <option value="true">Đã đọc</option>
+              <option value="">{t("notification.all")}</option>
+              <option value="false">{t("notification.unread")}</option>
+              <option value="true">{t("notification.read")}</option>
             </select>
           </div>
 
           {filteredNotifications.length > 0 && (
             <button className="btn-danger" onClick={deleteAllNotifications}>
-              Xóa tất cả
+              {t("notification.deleteAll")}
             </button>
           )}
         </div>
@@ -99,7 +101,7 @@ export const NotificationsPage = () => {
         <div className="notifications-list">
           {filteredNotifications.length === 0 ? (
             <div className="empty-state">
-              <p>Không có thông báo</p>
+              <p>{t("notification.empty")}</p>
             </div>
           ) : (
             filteredNotifications.map((notification) => (
@@ -121,11 +123,10 @@ export const NotificationsPage = () => {
 
                   <div className="notification-card-footer">
                     <small>
-                      {new Date(notification.createdAt).toLocaleString("vi-VN")}
+                      {new Date(notification.createdAt).toLocaleString(i18n.language)}
                     </small>
                     <small className="notification-type">
-                      {notificationTypes[notification.type] ||
-                        notification.type}
+                      {t(`notification.types.${notification.type}`)}
                     </small>
                   </div>
                 </div>
@@ -136,7 +137,7 @@ export const NotificationsPage = () => {
                       className="btn-small"
                       onClick={() => markAsRead(notification._id)}
                     >
-                      Đánh dấu đã đọc
+                      {t("notification.markRead")}
                     </button>
                   )}
 
@@ -145,7 +146,7 @@ export const NotificationsPage = () => {
                       href={notification.actionUrl}
                       className="btn-small btn-primary"
                     >
-                      Xem chi tiết
+                      {t("notification.viewDetails")}
                     </a>
                   )}
 
@@ -153,7 +154,7 @@ export const NotificationsPage = () => {
                     className="btn-small btn-danger"
                     onClick={() => deleteNotification(notification._id)}
                   >
-                    Xóa
+                    {t("notification.delete")}
                   </button>
                 </div>
               </div>

@@ -111,7 +111,7 @@ export const NotificationBell = () => {
       <button
         className="notification-bell"
         onClick={handleBellClick}
-        aria-label={t("notification.title", { defaultValue: "Thông báo" })}
+        aria-label={t("notification.title")}
       >
         <svg
           width="24"
@@ -135,7 +135,7 @@ export const NotificationBell = () => {
       {isOpen && (
         <div className="notification-dropdown">
           <div className="notification-header">
-            <h3>{t("notification.title", { defaultValue: "Thông báo" })}</h3>
+            <h3>{t("notification.title")}</h3>
             <button
               className="close-btn"
               onClick={() => setIsOpen(false)}
@@ -149,9 +149,7 @@ export const NotificationBell = () => {
             {notifications.length === 0 ? (
               <div className="empty-notifications">
                 <p>
-                  {t("notification.empty", {
-                    defaultValue: "Không có thông báo",
-                  })}
+                  {t("notification.empty")}
                 </p>
               </div>
             ) : (
@@ -206,9 +204,7 @@ export const NotificationBell = () => {
           {notifications.length > 10 && (
             <div className="notification-footer">
               <a href="/notifications">
-                {t("notification.viewAll", {
-                  defaultValue: "Xem tất cả thông báo",
-                })}{" "}
+                {t("notification.viewAll")}{" "}
                 →
               </a>
             </div>

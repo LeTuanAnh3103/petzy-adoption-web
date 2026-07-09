@@ -61,9 +61,9 @@ const CareGuideDetailPage = () => {
   }
 
   const bannerBreadcrumbs = [
-    { name: t("header.home", { defaultValue: "Home" }), link: "/" },
+    { name: t("header.home"), link: "/" },
     {
-      name: t("careGuides.title", { defaultValue: "Care Guides" }),
+      name: t("careGuides.title"),
       link: "/care-guides",
     },
     { name: guide.title },
@@ -79,11 +79,11 @@ const CareGuideDetailPage = () => {
           <div className="guide-actions no-print">
             <button onClick={handlePrint} className="btn-print">
               <Printer size={16} />{" "}
-              {t("careGuides.print", { defaultValue: "Print Guide" })}
+              {t("careGuides.print")}
             </button>
             <Link to="/care-guides" className="btn-back">
               ←{" "}
-              {t("careGuides.backToGuides", { defaultValue: "Back to Guides" })}
+              {t("careGuides.backToGuides")}
             </Link>
           </div>
 
@@ -107,7 +107,7 @@ const CareGuideDetailPage = () => {
                 )}
                 <span className="guide-views">
                   <Eye size={16} /> {guide.views}{" "}
-                  {t("careGuides.views", { defaultValue: "views" })}
+                  {t("careGuides.views")}
                 </span>
                 <span className="guide-date">
                   <Calendar size={16} />{" "}
@@ -126,7 +126,7 @@ const CareGuideDetailPage = () => {
           <div className="guide-main-content">
             <div className="guide-content-section">
               <h2>
-                {t("careGuides.mainContent", { defaultValue: "Guide Content" })}
+                {t("careGuides.mainContent")}
               </h2>
               <div
                 className="guide-content-text"
@@ -140,7 +140,7 @@ const CareGuideDetailPage = () => {
             {guide.tips && guide.tips.length > 0 && (
               <div className="guide-tips-section">
                 <h2>
-                  {t("careGuides.quickTips", { defaultValue: "Quick Tips" })}
+                  {t("careGuides.quickTips")}
                 </h2>
                 <ul className="tips-list">
                   {guide.tips.map((tip, index) => (
@@ -157,15 +157,10 @@ const CareGuideDetailPage = () => {
             {guide.checklist && guide.checklist.length > 0 && (
               <div className="guide-checklist-section">
                 <h2>
-                  {t("careGuides.checklist", {
-                    defaultValue: "Care Checklist",
-                  })}
+                  {t("careGuides.checklist")}
                 </h2>
                 <p className="checklist-intro">
-                  {t("careGuides.checklistIntro", {
-                    defaultValue:
-                      "Use this checklist to ensure you're providing the best care:",
-                  })}
+                  {t("careGuides.checklistIntro")}
                 </p>
 
                 <div className="checklist-categories">
@@ -178,11 +173,7 @@ const CareGuideDetailPage = () => {
                     return (
                       <div key={category} className="checklist-category">
                         <h3>
-                          {t(`careGuides.${category}`, {
-                            defaultValue:
-                              category.charAt(0).toUpperCase() +
-                              category.slice(1),
-                          })}
+                          {t(`careGuides.${category}`)}
                         </h3>
                         <ul className="checklist">
                           {categoryItems.map((item, index) => {

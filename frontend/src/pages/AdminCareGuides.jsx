@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import AdminNav from "../components/AdminNav";
 import AdminHeader from "../components/AdminHeader";
 import { apiUrl } from "../config/api";
 
 function AdminCareGuides() {
+  const { t } = useTranslation();
   const [guides, setGuides] = useState([]);
   // Removed pendingOnly filter; show all guides and visually indicate approval status
   const [loading, setLoading] = useState(false);
@@ -79,7 +81,7 @@ function AdminCareGuides() {
   };
 
   const deleteGuide = async (id) => {
-    if (!window.confirm("Delete this guide?")) return;
+    if (!window.confirm(t("adminCareGuides.deleteConfirm"))) return;
     try {
       const res = await fetch(apiUrl(`/care-guides/admin/${id}`), {
         method: "DELETE",
@@ -139,7 +141,7 @@ function AdminCareGuides() {
       <div className="admin-layout">
         <AdminNav />
         <div className="admin-content">
-          <h2>Admin Care Guides</h2>
+          <h2>{t("adminCareGuides.title")}</h2>
 
           <div className="admin-guides-layout">
             <section className="card">
@@ -148,17 +150,17 @@ function AdminCareGuides() {
               </div>
 
               {loading ? (
-                <p>Loading...</p>
+                <p>{t("common.loading")}</p>
               ) : (
                 <div className="table-wrapper">
                   <table className="admin-table">
                     <thead>
                       <tr>
-                        <th>Title</th>
-                        <th>Species</th>
-                        <th>Category</th>
-                        <th>Views</th>
-                        <th>Actions</th>
+                        <th>{t("adminCareGuides.tableTitle")}</th>
+                        <th>{t("adminCareGuides.species")}</th>
+                        <th>{t("adminCareGuides.category")}</th>
+                        <th>{t("adminCareGuides.views")}</th>
+                        <th>{t("adminCareGuides.actions")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -188,13 +190,13 @@ function AdminCareGuides() {
                                 });
                               }}
                             >
-                              Edit
+                              {t("adminCareGuides.edit")}
                             </button>
                             <button
                               className="btn btn-danger"
                               onClick={() => deleteGuide(g._id)}
                             >
-                              Delete
+                              {t("adminCareGuides.delete")}
                             </button>
                           </td>
                         </tr>
@@ -207,14 +209,14 @@ function AdminCareGuides() {
 
             <aside className="card form-card sticky">
               <h2 className="form-title">
-                {editingId ? "Edit Guide" : "Create Guide"}
+                {editingId ? t("adminCareGuides.editGuide") : t("adminCareGuides.createGuide")}
               </h2>
               <form onSubmit={handleSubmit} className="admin-form">
                 <div className="form-section">
-                  <h3>Basic Info</h3>
+                  <h3>{t("adminCareGuides.basicInfo")}</h3>
                   <div className="grid grid-2">
                     <div className="field">
-                      <label>Title</label>
+                      <label>{t("adminCareGuides.tableTitle")}</label>
                       <input
                         value={form.title}
                         onChange={(e) =>
@@ -224,20 +226,20 @@ function AdminCareGuides() {
                       />
                     </div>
                     <div className="field">
-                      <label>Species</label>
+                      <label>{t("adminCareGuides.species")}</label>
                       <select
                         value={form.species}
                         onChange={(e) =>
                           setForm({ ...form, species: e.target.value })
                         }
                       >
-                        <option value="Dog">Dog</option>
-                        <option value="Cat">Cat</option>
-                        <option value="Other">Other</option>
+                        <option value="Dog">{t("createPet.dog")}</option>
+                        <option value="Cat">{t("createPet.cat")}</option>
+                        <option value="Other">{t("createPet.other")}</option>
                       </select>
                     </div>
                     <div className="field">
-                      <label>Breed (optional)</label>
+                      <label>{t("adminCareGuides.breedOptional")}</label>
                       <input
                         value={form.breed}
                         onChange={(e) =>
@@ -246,28 +248,28 @@ function AdminCareGuides() {
                       />
                     </div>
                     <div className="field">
-                      <label>Category</label>
+                      <label>{t("adminCareGuides.category")}</label>
                       <select
                         value={form.category}
                         onChange={(e) =>
                           setForm({ ...form, category: e.target.value })
                         }
                       >
-                        <option value="nutrition">Nutrition</option>
-                        <option value="health">Health</option>
-                        <option value="grooming">Grooming</option>
-                        <option value="training">Training</option>
-                        <option value="behavior">Behavior</option>
-                        <option value="general">General</option>
+                        <option value="nutrition">{t("careGuides.nutrition")}</option>
+                        <option value="health">{t("careGuides.health")}</option>
+                        <option value="grooming">{t("careGuides.grooming")}</option>
+                        <option value="training">{t("careGuides.training")}</option>
+                        <option value="behavior">{t("careGuides.behavior")}</option>
+                        <option value="general">{t("careGuides.general")}</option>
                       </select>
                     </div>
                   </div>
                 </div>
 
                 <div className="form-section">
-                  <h3>Media</h3>
+                  <h3>{t("adminCareGuides.media")}</h3>
                   <div className="field">
-                    <label>Upload Image</label>
+                    <label>{t("adminCareGuides.uploadImage")}</label>
                     <input
                       type="file"
                       accept="image/*"
@@ -276,7 +278,7 @@ function AdminCareGuides() {
                     />
                     {uploading && (
                       <p style={{ color: "#666", fontSize: "14px" }}>
-                        Uploading...
+                        {t("adminCareGuides.uploading")}
                       </p>
                     )}
                     {form.imageUrl && (
@@ -296,7 +298,7 @@ function AdminCareGuides() {
                           style={{ display: "block", marginTop: "8px" }}
                           onClick={() => setForm({ ...form, imageUrl: "" })}
                         >
-                          Remove Image
+                          {t("adminCareGuides.removeImage")}
                         </button>
                       </div>
                     )}
@@ -304,7 +306,7 @@ function AdminCareGuides() {
                 </div>
 
                 <div className="form-section">
-                  <h3>Description</h3>
+                  <h3>{t("adminCareGuides.description")}</h3>
                   <div className="field">
                     <textarea
                       value={form.description}
@@ -318,7 +320,7 @@ function AdminCareGuides() {
                 </div>
 
                 <div className="form-section">
-                  <h3>Content</h3>
+                  <h3>{t("adminCareGuides.content")}</h3>
                   <div className="field">
                     <textarea
                       value={form.content}
@@ -333,7 +335,7 @@ function AdminCareGuides() {
 
                 <div className="form-section">
                   <div className="section-header">
-                    <h3>Checklist</h3>
+                    <h3>{t("adminCareGuides.checklist")}</h3>
                     <button
                       type="button"
                       className="btn btn-secondary"
@@ -347,13 +349,13 @@ function AdminCareGuides() {
                         })
                       }
                     >
-                      Add Item
+                      {t("adminCareGuides.addItem")}
                     </button>
                   </div>
                   {(form.checklist || []).map((item, idx) => (
                     <div key={idx} className="checklist-row">
                       <input
-                        placeholder="Item text"
+                        placeholder={t("adminCareGuides.itemText")}
                         value={item.text || ""}
                         onChange={(e) =>
                           updateChecklistItem(idx, "text", e.target.value)
@@ -365,10 +367,10 @@ function AdminCareGuides() {
                           updateChecklistItem(idx, "category", e.target.value)
                         }
                       >
-                        <option value="daily">Daily</option>
-                        <option value="weekly">Weekly</option>
-                        <option value="monthly">Monthly</option>
-                        <option value="initial">Initial</option>
+                        <option value="daily">{t("careGuides.daily")}</option>
+                        <option value="weekly">{t("careGuides.weekly")}</option>
+                        <option value="monthly">{t("careGuides.monthly")}</option>
+                        <option value="initial">{t("careGuides.initial")}</option>
                       </select>
                       <button
                         type="button"
@@ -379,7 +381,7 @@ function AdminCareGuides() {
                           setForm({ ...form, checklist: next });
                         }}
                       >
-                        Remove
+                        {t("adminCareGuides.delete")}
                       </button>
                     </div>
                   ))}
@@ -387,7 +389,7 @@ function AdminCareGuides() {
 
                 <div className="form-section">
                   <div className="section-header">
-                    <h3>Tips</h3>
+                    <h3>{t("adminCareGuides.tips")}</h3>
                     <button
                       type="button"
                       className="btn btn-secondary"
@@ -395,7 +397,7 @@ function AdminCareGuides() {
                         setForm({ ...form, tips: [...(form.tips || []), ""] })
                       }
                     >
-                      Add Tip
+                      {t("adminCareGuides.addTip")}
                     </button>
                   </div>
                   {(form.tips || []).map((tip, idx) => (
@@ -414,7 +416,7 @@ function AdminCareGuides() {
                           setForm({ ...form, tips: next });
                         }}
                       >
-                        Remove
+                        {t("adminCareGuides.delete")}
                       </button>
                     </div>
                   ))}
@@ -422,11 +424,11 @@ function AdminCareGuides() {
 
                 <div className="form-actions">
                   <button type="submit" className="btn btn-primary">
-                    {editingId ? "Save Changes" : "Create Guide"}
+                    {editingId ? t("adminCareGuides.saveChanges") : t("adminCareGuides.create")}
                   </button>
                   {editingId && (
                     <button type="button" className="btn" onClick={resetForm}>
-                      Cancel
+                      {t("common.cancel")}
                     </button>
                   )}
                 </div>

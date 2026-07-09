@@ -81,9 +81,7 @@ const AdoptionRequestModal = ({ isOpen, onClose, pet, onSubmit }) => {
           <div className="modal-header">
             <h2>
               🐾{" "}
-              {t("adoption.requestTitle", {
-                defaultValue: "Adoption Request for",
-              })}{" "}
+              {t("adoption.requestTitle")}{" "}
               {pet?.name}
             </h2>
             <button className="close-btn" onClick={onClose}>
@@ -94,16 +92,14 @@ const AdoptionRequestModal = ({ isOpen, onClose, pet, onSubmit }) => {
           <form onSubmit={handleSubmit} className="adoption-form">
             <div className="form-group">
               <label>
-                {t("adoption.fullName", { defaultValue: "Full Name" })} *
+                {t("adoption.fullName")} *
               </label>
               <input
                 type="text"
                 name="fullName"
                 value={formData.fullName}
                 onChange={handleChange}
-                placeholder={t("adoption.fullNamePlaceholder", {
-                  defaultValue: "Your full name",
-                })}
+                placeholder={t("adoption.fullNamePlaceholder")}
                 className={errors.fullName ? "error" : ""}
               />
               {errors.fullName && (
@@ -113,16 +109,14 @@ const AdoptionRequestModal = ({ isOpen, onClose, pet, onSubmit }) => {
 
             <div className="form-group">
               <label>
-                {t("adoption.phoneNumber", { defaultValue: "Phone Number" })} *
+                {t("adoption.phoneNumber")} *
               </label>
               <input
                 type="tel"
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
-                placeholder={t("adoption.phoneNumberPlaceholder", {
-                  defaultValue: "Your phone number",
-                })}
+                placeholder={t("adoption.phoneNumberPlaceholder")}
                 className={errors.phone ? "error" : ""}
               />
               {errors.phone && (
@@ -132,16 +126,14 @@ const AdoptionRequestModal = ({ isOpen, onClose, pet, onSubmit }) => {
 
             <div className="form-group">
               <label>
-                {t("adoption.address", { defaultValue: "Address" })} *
+                {t("adoption.address")} *
               </label>
               <input
                 type="text"
                 name="address"
                 value={formData.address}
                 onChange={handleChange}
-                placeholder={t("adoption.addressPlaceholder", {
-                  defaultValue: "Your full address",
-                })}
+                placeholder={t("adoption.addressPlaceholder")}
                 className={errors.address ? "error" : ""}
               />
               {errors.address && (
@@ -151,18 +143,14 @@ const AdoptionRequestModal = ({ isOpen, onClose, pet, onSubmit }) => {
 
             <div className="form-group">
               <label>
-                {t("adoption.whyAdopt", {
-                  defaultValue: "Why do you want to adopt this pet?",
-                })}{" "}
+                {t("adoption.whyAdopt")}{" "}
                 *
               </label>
               <textarea
                 name="reason"
                 value={formData.reason}
                 onChange={handleChange}
-                placeholder={t("adoption.whyAdoptPlaceholder", {
-                  defaultValue: "Tell us why you want to adopt...",
-                })}
+                placeholder={t("adoption.whyAdoptPlaceholder")}
                 rows="4"
                 maxLength="1000"
                 className={errors.reason ? "error" : ""}
@@ -175,17 +163,13 @@ const AdoptionRequestModal = ({ isOpen, onClose, pet, onSubmit }) => {
 
             <div className="form-group">
               <label>
-                {t("adoption.petExperience", {
-                  defaultValue: "Experience with pets (optional)",
-                })}
+                {t("adoption.petExperience")}
               </label>
               <textarea
                 name="experience"
                 value={formData.experience}
                 onChange={handleChange}
-                placeholder={t("adoption.petExperiencePlaceholder", {
-                  defaultValue: "Your experience with pets...",
-                })}
+                placeholder={t("adoption.petExperiencePlaceholder")}
                 rows="3"
                 maxLength="1000"
               />
@@ -197,7 +181,7 @@ const AdoptionRequestModal = ({ isOpen, onClose, pet, onSubmit }) => {
 
             <div className="form-actions">
               <button type="button" onClick={onClose} className="btn-cancel">
-                {t("common.cancel", { defaultValue: "Cancel" })}
+                {t("common.cancel")}
               </button>
               <button
                 type="submit"
@@ -205,10 +189,8 @@ const AdoptionRequestModal = ({ isOpen, onClose, pet, onSubmit }) => {
                 className="btn-submit"
               >
                 {isSubmitting
-                  ? t("adoption.submitting", { defaultValue: "Submitting..." })
-                  : t("adoption.submitRequest", {
-                      defaultValue: "Submit Request",
-                    })}
+                  ? t("adoption.submitting")
+                  : t("adoption.submitRequest")}
               </button>
             </div>
           </form>
@@ -218,13 +200,8 @@ const AdoptionRequestModal = ({ isOpen, onClose, pet, onSubmit }) => {
       {/* Success Modal */}
       <SuccessModal
         isOpen={showSuccessModal}
-        title={t("adoption.submittedTitle", {
-          defaultValue: "Request Submitted Successfully",
-        })}
-        message={t("adoption.submittedMessage", {
-          defaultValue:
-            "You have submitted your adoption request. Please wait for the pet owner to review it.",
-        })}
+        title={t("adoption.submittedTitle")}
+        message={t("adoption.submittedMessage")}
       />
     </>
   );

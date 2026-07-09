@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Star, X, MessageCircle, CheckCircle, Heart } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import "./FeedbackModal.css";
 import { apiUrl } from "../config/api";
 
@@ -13,6 +14,7 @@ const FeedbackModal = ({
   petId,
   onSubmitSuccess,
 }) => {
+  const { t } = useTranslation();
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState("");
@@ -44,7 +46,7 @@ const FeedbackModal = ({
     e.preventDefault();
 
     if (rating === 0) {
-      setError("Vui lòng chọn đánh giá chung");
+      setError(t("feedbackModal.requiredRating"));
       return;
     }
 
@@ -79,7 +81,7 @@ const FeedbackModal = ({
       }
 
       // Success
-      alert("Cảm ơn bạn đã đánh giá!");
+      alert(t("feedbackModal.success"));
       if (onSubmitSuccess) onSubmitSuccess();
       resetForm();
       onClose();
@@ -102,7 +104,7 @@ const FeedbackModal = ({
     <div className="feedback-modal-overlay" onClick={onClose}>
       <div className="feedback-modal" onClick={(e) => e.stopPropagation()}>
         <div className="feedback-modal-header">
-          <h2>🌟 Đánh giá {receiverName}</h2>
+          <h2>{t("feedbackModal.title", { name: receiverName })}</h2>
           <button className="close-btn" onClick={onClose}>
             <X size={24} />
           </button>
@@ -114,19 +116,19 @@ const FeedbackModal = ({
           {/* Pet & Receiver Info */}
           <div className="info-box">
             <p>
-              <strong>Thú cưng:</strong> {petName}
+              <strong>{t("feedbackModal.pet")}</strong> {petName}
             </p>
             <p>
-              <strong>Người nhận nuôi:</strong> {receiverName}
+              <strong>{t("feedbackModal.receiver")}</strong> {receiverName}
             </p>
           </div>
 
           {/* Main Rating */}
           <div className="form-group">
             <label>
-              <strong>Đánh giá chung *</strong>
+              <strong>{t("feedbackModal.overall")}</strong>
               <span className="rating-value">
-                {rating > 0 && `${rating}/5 sao`}
+                {rating > 0 && t("feedbackModal.stars", { rating })}
               </span>
             </label>
             <div className="star-rating">
@@ -150,7 +152,7 @@ const FeedbackModal = ({
           {/* Criteria */}
           <div className="criteria-section">
             <label>
-              <strong>Đánh giá chi tiết (tùy chọn)</strong>
+              <strong>{t("feedbackModal.details")}</strong>
             </label>
 
             <div className="criteria-item">
@@ -159,7 +161,7 @@ const FeedbackModal = ({
                   size={20}
                   style={{ display: "inline", marginRight: "8px" }}
                 />{" "}
-                Giao tiếp
+                {t("feedbackModal.communication")}
               </span>
               <div className="star-rating">
                 {[1, 2, 3, 4, 5].map((star) => (
@@ -198,7 +200,7 @@ const FeedbackModal = ({
                   size={20}
                   style={{ display: "inline", marginRight: "8px" }}
                 />{" "}
-                Trách nhiệm
+                {t("feedbackModal.responsibility")}
               </span>
               <div className="star-rating">
                 {[1, 2, 3, 4, 5].map((star) => (
@@ -237,7 +239,7 @@ const FeedbackModal = ({
                   size={20}
                   style={{ display: "inline", marginRight: "8px" }}
                 />{" "}
-                Chăm sóc thú cưng
+                {t("feedbackModal.petCare")}
               </span>
               <div className="star-rating">
                 {[1, 2, 3, 4, 5].map((star) => (
@@ -267,16 +269,16 @@ const FeedbackModal = ({
           {/* Comment */}
           <div className="form-group">
             <label>
-              <strong>Bình luận (tùy chọn)</strong>
+              <strong>{t("feedbackModal.comment")}</strong>
             </label>
             <textarea
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder="Chia sẻ trải nghiệm của bạn với người nhận nuôi này..."
+              placeholder={t("feedbackModal.commentPlaceholder")}
               rows="4"
               maxLength="500"
             />
-            <small>{comment.length}/500 ký tự</small>
+            <small>{t("feedbackModal.characters", { count: comment.length })}</small>
           </div>
 
           {/* Actions */}
@@ -287,14 +289,14 @@ const FeedbackModal = ({
               className="btn-cancel"
               disabled={submitting}
             >
-              Hủy
+              {t("common.cancel")}
             </button>
             <button
               type="submit"
               className="btn-submit"
               disabled={submitting || rating === 0}
             >
-              {submitting ? "Đang gửi..." : "✓ Gửi đánh giá"}
+              {submitting ? t("feedbackModal.submitting") : t("feedbackModal.submit")}
             </button>
           </div>
         </form>

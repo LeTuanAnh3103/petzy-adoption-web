@@ -167,13 +167,13 @@ const BreedDetailPage = ({ allPets }) => {
         <div className="breed-detail-header">
           <Link to="/adopt" className="breed-detail-back-btn">
             <ArrowLeft size={20} />
-            <span>{t("petDetail.back", { defaultValue: "Back" })}</span>
+            <span>{t("petDetail.back")}</span>
           </Link>
 
           {/* Nút Mở Bộ Lọc Modal */}
           <button className="open-filter-btn" onClick={openModal}>
             <Filter size={18} />
-            {t("petDetail.breedFilter", { defaultValue: "Bộ lọc tìm kiếm" })}
+            {t("petDetail.breedFilter")}
             {isFiltering && <span className="filter-badge-dot"></span>}
           </button>
         </div>
@@ -198,7 +198,7 @@ const BreedDetailPage = ({ allPets }) => {
                   <h3 className="pet-card-name">{pet.name}</h3>
                   <p className="pet-card-info">
                     <Home size={18} className="info-icon" />{" "}
-                    {t("petDetail.breed", { defaultValue: "Breed" })}:{" "}
+                    {t("petDetail.breed")}:{" "}
                     {pet.breed}
                   </p>
                   <p className="pet-card-info">
@@ -206,40 +206,34 @@ const BreedDetailPage = ({ allPets }) => {
                   </p>
                   <p className="pet-card-info">
                     <User size={18} className="info-icon" />{" "}
-                    {t("petDetail.sex", { defaultValue: "Sex" })}:{" "}
-                    {t(`petDetail.${pet.sex?.toLowerCase()}`, {
-                      defaultValue: pet.sex,
-                    })}
+                    {t("petDetail.sex")}:{" "}
+                    {t(`petDetail.${pet.sex?.toLowerCase()}`)}
                   </p>
                   <p className="pet-card-info">
                     <Cake size={18} className="info-icon" />{" "}
-                    {t("petDetail.age", { defaultValue: "Age" })}:{" "}
-                    {t(`petDetail.${pet.age?.toLowerCase()}`, {
-                      defaultValue: pet.age,
-                    })}
+                    {t("petDetail.age")}:{" "}
+                    {t(`petDetail.${pet.age?.toLowerCase()}`)}
                   </p>
                   <p className="pet-card-info">
                     <Scissors size={18} className="info-icon" />{" "}
-                    {t("petDetail.neutered", { defaultValue: "Neutered" })}:{" "}
+                    {t("petDetail.neutered")}:{" "}
                     {pet.neuter
-                      ? t("petDetail.yes", { defaultValue: "Yes" })
-                      : t("petDetail.no", { defaultValue: "No" })}
+                      ? t("petDetail.yes")
+                      : t("petDetail.no")}
                   </p>
                   <p className="pet-card-info">
                     <CheckCircle size={18} className="info-icon" />{" "}
-                    {t("petDetail.vaccinated", { defaultValue: "Vaccinated" })}:{" "}
+                    {t("petDetail.vaccinated")}:{" "}
                     {pet.vaccine
-                      ? t("petDetail.yes", { defaultValue: "Yes" })
-                      : t("petDetail.no", { defaultValue: "No" })}
+                      ? t("petDetail.yes")
+                      : t("petDetail.no")}
                   </p>
 
                   <Link
                     to={`/pet/${pet._id}`}
                     className="pet-card-view-details"
                   >
-                    {t("petDetail.viewDetails", {
-                      defaultValue: "View Details",
-                    })}
+                    {t("petDetail.viewDetails")}
                   </Link>
                 </div>
               </div>

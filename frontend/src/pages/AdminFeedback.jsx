@@ -60,11 +60,11 @@ const AdminFeedback = () => {
       <div className="admin-layout">
         <AdminNav />
         <div className="admin-content">
-          <h2>{t("admin.feedback", { defaultValue: "Hòm thư Góp ý" })}</h2>
+          <h2>{t("admin.feedback")}</h2>
           <div className="feedback-list">
             {feedbackList.length === 0 ? (
               <p>
-                {t("admin.noFeedback", { defaultValue: "Không có góp ý nào." })}
+                {t("admin.noFeedback")}
               </p>
             ) : (
               feedbackList.map((fb) => (
@@ -103,9 +103,7 @@ const AdminFeedback = () => {
                       onClick={() => handleMarkAsRead(fb._id)}
                       className="btn-mark-read"
                     >
-                      {t("admin.markAsRead", {
-                        defaultValue: "Đánh dấu đã đọc",
-                      })}
+                      {t("admin.markAsRead")}
                     </button>
                   )}
                 </div>

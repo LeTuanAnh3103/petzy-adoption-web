@@ -1,8 +1,10 @@
 // frontend/src/components/MatchQuiz.jsx
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const MatchQuiz = () => {
+  const { t } = useTranslation();
   const [preferences, setPreferences] = useState({
     species: "Dog",
     energyLevel: "Medium",
@@ -39,45 +41,45 @@ const MatchQuiz = () => {
 
   return (
     <section className="quiz-section">
-      <h2>Find Your Perfect Match</h2>
-      <p>Answer a few questions to help us find the best friend for you.</p>
+      <h2>{t("matchQuiz.title")}</h2>
+      <p>{t("matchQuiz.subtitle")}</p>
       <form onSubmit={handleSubmit} className="quiz-form">
         <div className="quiz-group">
-          <label>I'm looking for a:</label>
+          <label>{t("matchQuiz.speciesQuestion")}</label>
           <select
             name="species"
             value={preferences.species}
             onChange={handleChange}
           >
-            <option value="Dog">Dog</option>
-            <option value="Cat">Cat</option>
+            <option value="Dog">{t("matchQuiz.dog")}</option>
+            <option value="Cat">{t("matchQuiz.cat")}</option>
           </select>
         </div>
 
         <div className="quiz-group">
-          <label>What's your preferred energy level?</label>
+          <label>{t("matchQuiz.energyQuestion")}</label>
           <select
             name="energyLevel"
             value={preferences.energyLevel}
             onChange={handleChange}
           >
-            <option value="Low">Low - Calm and Cuddly</option>
-            <option value="Medium">Medium - Playful but Relaxed</option>
-            <option value="High">High - Ready for Adventure!</option>
+            <option value="Low">{t("matchQuiz.energyLow")}</option>
+            <option value="Medium">{t("matchQuiz.energyMedium")}</option>
+            <option value="High">{t("matchQuiz.energyHigh")}</option>
           </select>
         </div>
 
         <div className="quiz-group">
-          <label>What pet size fits your home?</label>
+          <label>{t("matchQuiz.sizeQuestion")}</label>
           <select name="size" value={preferences.size} onChange={handleChange}>
-            <option value="Small">Small</option>
-            <option value="Medium">Medium</option>
-            <option value="Large">Large</option>
+            <option value="Small">{t("matchQuiz.sizeSmall")}</option>
+            <option value="Medium">{t("matchQuiz.sizeMedium")}</option>
+            <option value="Large">{t("matchQuiz.sizeLarge")}</option>
           </select>
         </div>
 
         <div className="quiz-group">
-          <label>My new friend should be good with:</label>
+          <label>{t("matchQuiz.goodWithQuestion")}</label>
           <div className="checkbox-group">
             <label>
               <input
@@ -85,7 +87,7 @@ const MatchQuiz = () => {
                 value="Kids"
                 onChange={handleCheckboxChange}
               />{" "}
-              Kids
+              {t("matchQuiz.kids")}
             </label>
             <label>
               <input
@@ -93,7 +95,7 @@ const MatchQuiz = () => {
                 value="Dogs"
                 onChange={handleCheckboxChange}
               />{" "}
-              Other Dogs
+              {t("matchQuiz.otherDogs")}
             </label>
             <label>
               <input
@@ -101,13 +103,13 @@ const MatchQuiz = () => {
                 value="Cats"
                 onChange={handleCheckboxChange}
               />{" "}
-              Other Cats
+              {t("matchQuiz.otherCats")}
             </label>
           </div>
         </div>
 
         <button type="submit" className="quiz-submit-btn">
-          Find My Match!
+          {t("matchQuiz.submit")}
         </button>
       </form>
     </section>

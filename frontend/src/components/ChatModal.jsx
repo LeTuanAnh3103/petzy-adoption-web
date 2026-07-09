@@ -68,7 +68,7 @@ const ChatModal = ({ recipient, onClose }) => {
       <div className="chat-modal">
         <div className="chat-header">
           <h3>
-            {t("chat.with", { defaultValue: "Chat with" })} {recipient.name}
+            {t("chat.with")} {recipient.name}
           </h3>
           <button onClick={onClose} className="chat-close-btn">
             &times;
@@ -92,12 +92,10 @@ const ChatModal = ({ recipient, onClose }) => {
             type="text"
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
-            placeholder={t("chat.typeMessage", {
-              defaultValue: "Type a message...",
-            })}
+            placeholder={t("chat.typeMessage")}
           />
           <button type="submit" className="send-button">
-            {t("chat.send", { defaultValue: "Send" })}
+            {t("chat.send")}
           </button>
         </form>
       </div>

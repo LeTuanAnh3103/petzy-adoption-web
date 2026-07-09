@@ -21,10 +21,10 @@ const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message }) => {
         </div>
         <div className="confirm-footer">
           <button onClick={onClose} className="btn-cancel">
-            {t("common.cancel", { defaultValue: "Hủy" })}
+            {t("common.cancel")}
           </button>
           <button onClick={onConfirm} className="btn-confirm-delete">
-            {t("common.confirm", { defaultValue: "Xác nhận" })}
+            {t("common.confirm")}
           </button>
         </div>
       </div>

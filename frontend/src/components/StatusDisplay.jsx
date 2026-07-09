@@ -23,64 +23,52 @@ const StatusDisplay = ({ adoptionRequest }) => {
 
   const statusConfig = {
     pending: {
-      label: t("adoption.pending", { defaultValue: "Chờ xử lý" }),
+      label: t("adoption.pending"),
       color: "#FFA500",
       bgColor: "#FFF3CD",
       icon: Clock,
       progress: 25,
-      description: t("adoption.pendingDesc", {
-        defaultValue: "Đơn của bạn vừa được gửi. Pet owner sẽ xem xét sớm.",
-      }),
+      description: t("adoption.pendingDesc"),
     },
     under_review: {
-      label: t("adoption.underReview", { defaultValue: "Chờ xử lý" }),
+      label: t("adoption.underReview"),
       color: "#FFA500",
       bgColor: "#FFF3CD",
       icon: Clock,
       progress: 25,
-      description: t("adoption.underReviewDesc", {
-        defaultValue: "Pet owner đang kiểm tra thông tin của bạn.",
-      }),
+      description: t("adoption.underReviewDesc"),
     },
     approved: {
-      label: t("adoption.approved", { defaultValue: "Đã phê duyệt" }),
+      label: t("adoption.approved"),
       color: "#4CAF50",
       bgColor: "#E8F5E9",
       icon: CheckCircle,
       progress: 50,
-      description: t("adoption.approvedDesc", {
-        defaultValue: "Đơn của bạn được owner phê duyệt. Chờ lịch phỏng vấn.",
-      }),
+      description: t("adoption.approvedDesc"),
     },
     interview_scheduled: {
-      label: t("adoption.interviewScheduled", { defaultValue: "Đã phỏng vấn" }),
+      label: t("adoption.interviewScheduled"),
       color: "#9C27B0",
       bgColor: "#F3E5F5",
       icon: Calendar,
       progress: 75,
-      description: t("adoption.interviewDesc", {
-        defaultValue: "Bạn đã được phỏng vấn. Pet owner sẽ quyết định sớm.",
-      }),
+      description: t("adoption.interviewDesc"),
     },
     adopted: {
-      label: t("adoption.adopted", { defaultValue: "Đã nhận nuôi" }),
+      label: t("adoption.adopted"),
       color: "#00BCD4",
       bgColor: "#E0F2F1",
       icon: Heart,
       progress: 100,
-      description: t("adoption.adoptedDesc", {
-        defaultValue: "Thú cưng đã được giao cho bạn. Hãy yêu thương nó!",
-      }),
+      description: t("adoption.adoptedDesc"),
     },
     rejected: {
-      label: t("adoption.rejected", { defaultValue: "Từ chối" }),
+      label: t("adoption.rejected"),
       color: "#F44336",
       bgColor: "#FFEBEE",
       icon: XCircle,
       progress: 0,
-      description: t("adoption.rejectedDesc", {
-        defaultValue: "Đơn không phù hợp. Liên hệ pet owner để biết chi tiết.",
-      }),
+      description: t("adoption.rejectedDesc"),
     },
   };
 
@@ -88,10 +76,10 @@ const StatusDisplay = ({ adoptionRequest }) => {
   const IconComponent = config.icon;
 
   const timeline = [
-    { step: 1, label: t("adoption.step1", { defaultValue: "Chờ xử lý" }) },
-    { step: 2, label: t("adoption.step2", { defaultValue: "Đã phê duyệt" }) },
-    { step: 3, label: t("adoption.step3", { defaultValue: "Đã phỏng vấn" }) },
-    { step: 4, label: t("adoption.step4", { defaultValue: "Đã nhận nuôi" }) },
+    { step: 1, label: t("adoption.step1") },
+    { step: 2, label: t("adoption.step2") },
+    { step: 3, label: t("adoption.step3") },
+    { step: 4, label: t("adoption.step4") },
   ];
 
   const getStepNumber = () => {
@@ -167,9 +155,7 @@ const StatusDisplay = ({ adoptionRequest }) => {
           }}
         >
           <span style={{ fontSize: "13px", fontWeight: "600", color: "#333" }}>
-            {t("adoption.processingProgress", {
-              defaultValue: "Tiến độ xử lý",
-            })}
+            {t("adoption.processingProgress")}
           </span>
           <span
             style={{
@@ -214,9 +200,7 @@ const StatusDisplay = ({ adoptionRequest }) => {
             letterSpacing: "0.5px",
           }}
         >
-          {t("adoption.adoptionProcess", {
-            defaultValue: "Quy trình nhận nuôi",
-          })}
+          {t("adoption.adoptionProcess")}
         </h3>
 
         {/* Timeline container */}
@@ -319,7 +303,7 @@ const StatusDisplay = ({ adoptionRequest }) => {
             textTransform: "uppercase",
           }}
         >
-          {t("adoption.changeHistory", { defaultValue: "Lịch sử thay đổi" })}
+          {t("adoption.changeHistory")}
         </h3>
         <div
           style={{
@@ -348,7 +332,7 @@ const StatusDisplay = ({ adoptionRequest }) => {
               <span
                 style={{ fontSize: "12px", fontWeight: "500", color: "#333" }}
               >
-                {t("adoption.submitted", { defaultValue: "Nộp đơn" })}
+                {t("adoption.submitted")}
               </span>
               <span
                 style={{

@@ -130,9 +130,7 @@ const MyAdoptionRequests = () => {
   return (
     <>
       <DetailBanner
-        title={t("adoption.myRequests", {
-          defaultValue: "My Adoption Requests",
-        })}
+        title={t("adoption.myRequests")}
         description="Theo dõi các yêu cầu nhận nuôi của bạn"
         imageUrl="https://images.unsplash.com/photo-1552053831-71594a27c62d?w=800"
       />

@@ -110,25 +110,23 @@ const AdminAdoptionRequests = () => {
   const getStatusBadge = (status) => {
     const statusMap = {
       pending: {
-        label: t("admin.filterPending", { defaultValue: "Chờ xét duyệt" }),
+        label: t("admin.filterPending"),
         className: "status-pending",
       },
       admin_approved: {
-        label: t("admin.filterAdminApproved", { defaultValue: "Admin duyệt" }),
+        label: t("admin.filterAdminApproved"),
         className: "status-approved",
       },
       owner_approved: {
-        label: t("admin.filterOwnerApproved", { defaultValue: "Chủ duyệt" }),
+        label: t("admin.filterOwnerApproved"),
         className: "status-approved",
       },
       owner_rejected: {
-        label: t("admin.filterOwnerRejected", { defaultValue: "Chủ từ chối" }),
+        label: t("admin.filterOwnerRejected"),
         className: "status-rejected",
       },
       admin_rejected: {
-        label: t("admin.filterAdminRejected", {
-          defaultValue: "Admin từ chối",
-        }),
+        label: t("admin.filterAdminRejected"),
         className: "status-rejected",
       },
     };
@@ -181,9 +179,7 @@ const AdminAdoptionRequests = () => {
           <div className="adoption-management-page">
             <div className="adoption-management-header">
               <h1>
-                {t("admin.adoptionRequests", {
-                  defaultValue: "Quản lý Yêu cầu Nhận nuôi",
-                })}
+                {t("admin.adoptionRequests")}
               </h1>
             </div>
 
@@ -207,9 +203,7 @@ const AdminAdoptionRequests = () => {
             {currentRequests.length === 0 ? (
               <div className="no-requests">
                 <p>
-                  {t("admin.noRequests", {
-                    defaultValue: "Không có yêu cầu nào",
-                  })}
+                  {t("admin.noRequests")}
                 </p>
               </div>
             ) : (
@@ -218,22 +212,20 @@ const AdminAdoptionRequests = () => {
                   <thead>
                     <tr>
                       <th>
-                        {t("admin.requester", {
-                          defaultValue: "Người xin nuôi",
-                        })}
+                        {t("admin.requester")}
                       </th>
-                      <th>{t("admin.pet", { defaultValue: "Thú cưng" })}</th>
+                      <th>{t("admin.pet")}</th>
                       <th>
-                        {t("admin.petOwner", { defaultValue: "Chủ thú cưng" })}
+                        {t("admin.petOwner")}
                       </th>
                       <th>
-                        {t("admin.phone", { defaultValue: "Số điện thoại" })}
+                        {t("admin.phone")}
                       </th>
                       <th>
-                        {t("admin.status", { defaultValue: "Trạng thái" })}
+                        {t("admin.status")}
                       </th>
                       <th>
-                        {t("admin.actions", { defaultValue: "Hành động" })}
+                        {t("admin.actions")}
                       </th>
                     </tr>
                   </thead>
@@ -320,7 +312,7 @@ const AdminAdoptionRequests = () => {
                       }
                       disabled={currentPage === 1}
                     >
-                      {t("admin.previous", { defaultValue: "Trước" })}
+                      {t("admin.previous")}
                     </button>
                     {[...Array(totalPages)].map((_, i) => (
                       <button
@@ -337,7 +329,7 @@ const AdminAdoptionRequests = () => {
                       }
                       disabled={currentPage === totalPages}
                     >
-                      {t("admin.next", { defaultValue: "Sau" })}
+                      {t("admin.next")}
                     </button>
                   </div>
                 )}
@@ -353,24 +345,18 @@ const AdminAdoptionRequests = () => {
           <div className="review-modal" onClick={(e) => e.stopPropagation()}>
             <h3>
               {action === "approve"
-                ? t("admin.approveTitle", {
-                    defaultValue: "✓ Phê duyệt yêu cầu nhận nuôi",
-                  })
-                : t("admin.rejectTitle", {
-                    defaultValue: "✗ Từ chối yêu cầu nhận nuôi",
-                  })}
+                ? t("admin.approveTitle")
+                : t("admin.rejectTitle")}
             </h3>
 
             <div className="form-group">
               <label>
-                {t("admin.notes", { defaultValue: "Ghi chú (tùy chọn):" })}
+                {t("admin.notes")}
               </label>
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder={t("admin.notesPlaceholder", {
-                  defaultValue: "Nhập ghi chú của bạn...",
-                })}
+                placeholder={t("admin.notesPlaceholder")}
                 rows="4"
               />
             </div>
@@ -380,7 +366,7 @@ const AdminAdoptionRequests = () => {
                 onClick={() => setSelectedRequest(null)}
                 className="btn-cancel"
               >
-                {t("admin.cancel", { defaultValue: "Hủy" })}
+                {t("admin.cancel")}
               </button>
               <button
                 onClick={() => handleAdminAction(selectedRequest, action)}
@@ -388,10 +374,10 @@ const AdminAdoptionRequests = () => {
                 className={action === "approve" ? "btn-approve" : "btn-reject"}
               >
                 {submitting
-                  ? t("admin.processing", { defaultValue: "Đang xử lý..." })
+                  ? t("admin.processing")
                   : action === "approve"
-                  ? t("admin.approve", { defaultValue: "✓ Phê duyệt" })
-                  : t("admin.reject", { defaultValue: "✗ Từ chối" })}
+                  ? t("admin.approve")
+                  : t("admin.reject")}
               </button>
             </div>
           </div>

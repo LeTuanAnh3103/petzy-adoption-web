@@ -131,7 +131,7 @@ const QuestionDetailPage = () => {
   };
 
   const handleDeleteAnswer = async (answerId) => {
-    if (!window.confirm("Are you sure you want to delete this answer?")) return;
+    if (!window.confirm(t("qa.deleteAnswerConfirm"))) return;
     try {
       const token = localStorage.getItem("token");
       await axios.delete(
@@ -164,7 +164,7 @@ const QuestionDetailPage = () => {
       );
       setReportModal({ isOpen: false, answerId: null, loading: false });
       // Show success message
-      alert("Report submitted successfully");
+      alert(t("qa.reportSubmitted"));
     } catch (err) {
       console.error(err);
       alert(t("common.error"));
@@ -199,7 +199,7 @@ const QuestionDetailPage = () => {
   };
 
   const handleDeleteReply = async (answerId, replyId) => {
-    if (!window.confirm("Delete this reply?")) return;
+    if (!window.confirm(t("qa.deleteReplyConfirm"))) return;
     try {
       const token = localStorage.getItem("token");
       await axios.delete(
@@ -304,10 +304,10 @@ const QuestionDetailPage = () => {
               </div>
               <div className="author-right">
                 <span className="question-meta-text">
-                  Asked: {new Date(question.createdAt).toLocaleDateString()}
+                  {t("qa.asked")} {new Date(question.createdAt).toLocaleDateString()}
                 </span>
                 <span className="question-meta-text">
-                  In:
+                  {t("qa.in")}
                   {question.tags.map((tag, i) => (
                     <span
                       key={i}
@@ -330,14 +330,14 @@ const QuestionDetailPage = () => {
             <div className="stat-item">
               <Heart size={18} />
               <span className="stat-value">{approvedAnswers.length}</span>
-              <span className="stat-label">Answers</span>
+              <span className="stat-label">{t("qa.answers")}</span>
             </div>
           </div>
           <button
             className="btn-answer-question"
             onClick={() => setShowAnswerForm(!showAnswerForm)}
           >
-            Answer
+            {t("qa.answer")}
           </button>
         </div>
       </div>
@@ -358,7 +358,7 @@ const QuestionDetailPage = () => {
             <textarea
               value={answerContent}
               onChange={(e) => setAnswerContent(e.target.value)}
-              placeholder="Want to leave an answer!"
+              placeholder={t("qa.answerPlaceholder")}
               rows="8"
               required
             />
@@ -369,7 +369,7 @@ const QuestionDetailPage = () => {
                   checked={subscribeEmail}
                   onChange={(e) => setSubscribeEmail(e.target.checked)}
                 />
-                <span>Subscribe to the Email Notifications</span>
+                <span>{t("qa.subscribeEmail")}</span>
               </label>
               <div className="answer-form-actions">
                 <button
@@ -377,10 +377,10 @@ const QuestionDetailPage = () => {
                   className="btn-cancel"
                   onClick={() => setShowAnswerForm(false)}
                 >
-                  Cancel
+                  {t("common.cancel")}
                 </button>
                 <button type="submit" className="btn-submit">
-                  Submit
+                  {t("qa.submitAnswer")}
                 </button>
               </div>
             </div>
@@ -402,9 +402,9 @@ const QuestionDetailPage = () => {
                   className="btn-load-more"
                   onClick={() => setCurrentPage(currentPage + 1)}
                 >
-                  Load More{" "}
+                  {t("qa.loadMore")}{" "}
                   {approvedAnswers.length - currentPage * answersPerPage}{" "}
-                  Answers
+                  {t("qa.answers")}
                 </button>
               )}
             <div className="answers-list">
@@ -426,7 +426,7 @@ const QuestionDetailPage = () => {
                       >
                         {isTopVoted && (
                           <div className="answer-badge">
-                            <span>BEST ANSWER</span>
+                            <span>{t("qa.bestAnswer")}</span>
                           </div>
                         )}
 
@@ -450,7 +450,7 @@ const QuestionDetailPage = () => {
                                 </span>
                               )}
                               <span className="answer-author-date">
-                                Added an answer on{" "}
+                                {t("qa.addedAnswerOn")}{" "}
                                 {new Date(
                                   answer.createdAt
                                 ).toLocaleDateString()}
@@ -472,13 +472,13 @@ const QuestionDetailPage = () => {
                                     onClick={() => handleSaveEdit(answer._id)}
                                     className="btn-save-edit"
                                   >
-                                    Save
+                                    {t("qa.save")}
                                   </button>
                                   <button
                                     onClick={() => setEditingAnswerId(null)}
                                     className="btn-cancel-edit"
                                   >
-                                    Cancel
+                                    {t("common.cancel")}
                                   </button>
                                 </div>
                               </div>
@@ -502,7 +502,7 @@ const QuestionDetailPage = () => {
                                 >
                                   <ThumbsUp size={16} />
                                   <span>
-                                    Upvote ({answer.upvotes?.length || 0})
+                                    {t("qa.upvote")} ({answer.upvotes?.length || 0})
                                   </span>
                                 </button>
 
@@ -514,7 +514,7 @@ const QuestionDetailPage = () => {
                                     className="action-btn reply-btn"
                                   >
                                     <Heart size={16} />
-                                    <span>Reply</span>
+                                    <span>{t("qa.reply")}</span>
                                   </button>
                                 )}
 
@@ -530,7 +530,7 @@ const QuestionDetailPage = () => {
                                       className="action-btn edit-btn"
                                     >
                                       <Edit2 size={16} />
-                                      <span>Edit</span>
+                                      <span>{t("qa.edit")}</span>
                                     </button>
                                     <button
                                       onClick={() =>
@@ -539,7 +539,7 @@ const QuestionDetailPage = () => {
                                       className="action-btn delete-btn"
                                     >
                                       <Trash2 size={16} />
-                                      <span>Delete</span>
+                                      <span>{t("qa.delete")}</span>
                                     </button>
                                   </>
                                 ) : (
@@ -552,7 +552,7 @@ const QuestionDetailPage = () => {
                                       className="action-btn report-btn"
                                     >
                                       <AlertCircle size={16} />
-                                      <span>Report</span>
+                                      <span>{t("qa.report")}</span>
                                     </button>
                                   )
                                 )}
@@ -603,7 +603,7 @@ const QuestionDetailPage = () => {
                                               }
                                               className="btn-save-reply"
                                             >
-                                              Save
+                                              {t("qa.save")}
                                             </button>
                                             <button
                                               onClick={() => {
@@ -612,7 +612,7 @@ const QuestionDetailPage = () => {
                                               }}
                                               className="btn-cancel-edit-reply"
                                             >
-                                              Cancel
+                                              {t("common.cancel")}
                                             </button>
                                           </div>
                                         </div>
@@ -664,7 +664,7 @@ const QuestionDetailPage = () => {
                                                       className="menu-item edit-item"
                                                     >
                                                       <Edit2 size={16} />
-                                                      Sửa bình luận
+                                                      {t("qa.editComment")}
                                                     </button>
                                                     <button
                                                       onClick={() => {
@@ -679,7 +679,7 @@ const QuestionDetailPage = () => {
                                                       className="menu-item delete-item"
                                                     >
                                                       <Trash2 size={16} />
-                                                      Xóa bình luận
+                                                      {t("qa.deleteComment")}
                                                     </button>
                                                   </>
                                                 ) : (
@@ -698,7 +698,7 @@ const QuestionDetailPage = () => {
                                                         className="menu-item reply-item"
                                                       >
                                                         <Heart size={16} />
-                                                        Ấn bình luận
+                                                        {t("qa.replyComment")}
                                                       </button>
                                                     )}
                                                     {user && (
@@ -716,7 +716,7 @@ const QuestionDetailPage = () => {
                                                         <AlertCircle
                                                           size={16}
                                                         />
-                                                        Báo cáo bình luận
+                                                        {t("qa.reportComment")}
                                                       </button>
                                                     )}
                                                   </>
@@ -737,7 +737,7 @@ const QuestionDetailPage = () => {
                               <div className="reply-form">
                                 {replyingToReplyId && (
                                   <div className="reply-to-reply-label">
-                                    Replying to a comment...
+                                    {t("qa.replyingToComment")}
                                   </div>
                                 )}
                                 <textarea
@@ -745,7 +745,7 @@ const QuestionDetailPage = () => {
                                   onChange={(e) =>
                                     setReplyContent(e.target.value)
                                   }
-                                  placeholder="Write your reply..."
+                                  placeholder={t("qa.replyPlaceholder")}
                                   rows="3"
                                   className="reply-textarea"
                                 />
@@ -756,7 +756,7 @@ const QuestionDetailPage = () => {
                                     }
                                     className="btn-submit-reply"
                                   >
-                                    Submit Reply
+                                    {t("qa.submitReply")}
                                   </button>
                                   <button
                                     onClick={() => {
@@ -765,7 +765,7 @@ const QuestionDetailPage = () => {
                                     }}
                                     className="btn-cancel-reply"
                                   >
-                                    Cancel
+                                    {t("common.cancel")}
                                   </button>
                                 </div>
                               </div>

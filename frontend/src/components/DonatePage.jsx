@@ -47,9 +47,7 @@ const DonatePage = () => {
       if (!response.ok) throw new Error(data.msg || "Failed to submit");
 
       setSuccessMessage(
-        t("donate.feedbackSuccess", {
-          defaultValue: "Thank you for your feedback!",
-        })
+        t("donate.feedbackSuccess")
       );
       setFormData({ fullName: "", phone: "", email: "", message: "" });
     } catch (err) {
@@ -65,14 +63,14 @@ const DonatePage = () => {
   };
 
   const bannerBreadcrumbs = [
-    { name: t("header.home", { defaultValue: "Home" }), link: "/" },
-    { name: t("header.support", { defaultValue: "Support" }) },
+    { name: t("header.home"), link: "/" },
+    { name: t("header.support") },
   ];
 
   return (
     <>
       <DetailBanner
-        title={t("donate.title", { defaultValue: "Donate & Feedback" })}
+        title={t("donate.title")}
         breadcrumbs={bannerBreadcrumbs}
       />
 
@@ -82,13 +80,10 @@ const DonatePage = () => {
             {/* --- CỘT TRÁI: FORM --- */}
             <div className="feedback-form">
               <h2>
-                {t("donate.feedbackTitle", { defaultValue: "Send Feedback" })}
+                {t("donate.feedbackTitle")}
               </h2>
               <p>
-                {t("donate.feedbackDesc", {
-                  defaultValue:
-                    "If you have any ideas about the way that we are operating and developing. Please leave your feedback here!",
-                })}
+                {t("donate.feedbackDesc")}
               </p>
 
               <form onSubmit={handleSubmit}>
@@ -101,7 +96,7 @@ const DonatePage = () => {
 
                 <div className="form-group">
                   <label htmlFor="fullName">
-                    {t("donate.fullName", { defaultValue: "Fullname" })}*
+                    {t("donate.fullName")}*
                   </label>
                   <input
                     type="text"
@@ -116,7 +111,7 @@ const DonatePage = () => {
 
                 <div className="form-group">
                   <label htmlFor="phone">
-                    {t("donate.phone", { defaultValue: "Phone" })}
+                    {t("donate.phone")}
                   </label>
                   <input
                     type="tel"
@@ -130,7 +125,7 @@ const DonatePage = () => {
 
                 <div className="form-group">
                   <label htmlFor="email">
-                    {t("donate.email", { defaultValue: "Email" })}
+                    {t("donate.email")}
                   </label>
                   <input
                     type="email"
@@ -144,7 +139,7 @@ const DonatePage = () => {
 
                 <div className="form-group">
                   <label htmlFor="message">
-                    {t("donate.message", { defaultValue: "Message" })}*
+                    {t("donate.message")}*
                   </label>
                   <textarea
                     id="message"
@@ -158,7 +153,7 @@ const DonatePage = () => {
                 </div>
 
                 <button type="submit" className="send-button">
-                  {t("donate.send", { defaultValue: "SEND FEEDBACK" })}
+                  {t("donate.send")}
                 </button>
               </form>
             </div>
@@ -166,9 +161,7 @@ const DonatePage = () => {
             {/* --- CỘT PHẢI: KÊNH DONATE --- */}
             <div className="donation-channels">
               <h2>
-                {t("donate.channelsTitle", {
-                  defaultValue: "Donation Channels",
-                })}
+                {t("donate.channelsTitle")}
               </h2>
 
               {/* Kênh 1: PayPal */}
