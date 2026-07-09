@@ -11,7 +11,8 @@
     "postPet": "Rehoming",
     "services": "Services",
     "chat": "Chat",
-    "communityQA": "Community Q&A"
+    "communityQA": "Community Q&A",
+    "myProfile": "My Profile"
   },
   "homePage": {
     "heroTitle": "Because Every <1>Paw</1> <2>Matters</2>",
@@ -148,7 +149,18 @@
     },
     "trackStatus": "Track Adoption Status",
     "selectRequest": "Select request:",
-    "noTrackingRequests": "You haven't sent any adoption requests yet. Browse the pet list and submit a request!"
+    "noTrackingRequests": "You haven't sent any adoption requests yet. Browse the pet list and submit a request!",
+    "changeAvatar": "Change avatar",
+    "save": "Save changes",
+    "image": "Image",
+    "status": "Status",
+    "actions": "Actions",
+    "edit": "Edit",
+    "markAdopted": "Mark as adopted",
+    "userProfile": "User Profile",
+    "joinedDate": "Joined",
+    "feedback": "Feedback",
+    "noFeedback": "No feedback yet."
   },
   "chat": {
     "about": "About:",
@@ -159,7 +171,19 @@
     "suggestion5": "Is the pet friendly with kids?",
     "suggestion6": "Can I come to visit the pet?",
     "suggestion7": "What is the adoption process?",
-    "suggestion8": "Is the pet a picky eater?"
+    "suggestion8": "Is the pet a picky eater?",
+    "with": "Chat with",
+    "chatWith": "Chat",
+    "typeMessage": "Type a message...",
+    "send": "Send",
+    "sent": "Sent",
+    "inboxTitle": "Your Messages",
+    "noConversations": "No conversations yet.",
+    "viewMessages": "View messages",
+    "confirmAdopt": "Confirm adoption",
+    "confirmingAdoption": "Confirming...",
+    "reporting": "Reporting...",
+    "reportSuccess": "Report submitted successfully."
   },
   "donate": {
     "title": "Donate & Feedback",
@@ -231,7 +255,10 @@
     "submitRequest": "Submit Request",
     "submitting": "Submitting...",
     "submittedTitle": "Request Submitted Successfully",
-    "submittedMessage": "You have submitted your adoption request. Please wait for the pet owner to review it."
+    "submittedMessage": "You have submitted your adoption request. Please wait for the pet owner to review it.",
+    "loginRequired": "Please log in to submit an adoption request.",
+    "processingTitle": "Hang on",
+    "processingMessage": "Please wait a moment"
   },
   "careGuides": {
     "title": "Care Guides",
@@ -301,7 +328,8 @@
     "pendingAnswers": "Pending Answers",
     "approveAnswer": "Approve Answer",
     "questionApproved": "Question approved successfully.",
-    "answerApproved": "Answer approved successfully."
+    "answerApproved": "Answer approved successfully.",
+    "writeAnswer": "Write an answer"
   },
   "common": {
     "previous": "Previous",
@@ -310,7 +338,13 @@
     "loading": "Loading...",
     "cancel": "Cancel",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "confirm": "Confirm",
+    "success": "Updated successfully!",
+    "error": "Something went wrong. Please try again.",
+    "notFound": "Not found",
+    "show": "Show",
+    "hide": "Hide"
   },
   "error": {
     "updateFailed": "Update failed"
@@ -339,7 +373,13 @@
     "male": "Male",
     "female": "Female",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "vaccine": "Vaccinated",
+    "neuter": "Neutered",
+    "waiting": "Waiting",
+    "days": "days",
+    "notFound": "Pet not found",
+    "backToHome": "Back to Home"
   },
   "services": {
     "title": "Pet Services",
@@ -352,7 +392,7 @@
     "noResults": "No places found nearby. Try moving the map or entering a different search term.",
     "noWebsite": "No website",
     "directions": "Directions",
-    "yourLocation": "📍 Your Location",
+    "yourLocation": "Your Location",
     "loadingMap": "Loading map..."
   },
   "notification": {
@@ -396,15 +436,31 @@
     "noRequests": "No requests found.",
     "previous": "Previous",
     "next": "Next",
-    "approveTitle": "✓ Approve adoption request",
-    "rejectTitle": "✗ Reject adoption request",
+    "approveTitle": "Approve adoption request",
+    "rejectTitle": "Reject adoption request",
     "notes": "Notes (optional):",
     "notesPlaceholder": "Enter your notes...",
-    "approve": "✓ Approve",
-    "reject": "✗ Reject",
+    "approve": "Approve",
+    "reject": "Reject",
     "processing": "Processing...",
     "cancel": "Cancel",
-    "updateSuccess": "Update successful!"
+    "updateSuccess": "Update successful!",
+    "manageAllPets": "Manage Pets",
+    "manageUsers": "Manage Users",
+    "approvePets": "Approve Pets",
+    "feedback": "Feedback Inbox",
+    "careGuides": "Manage Care Guides",
+    "qaModeration": "Q&A Moderation",
+    "reports": "Violation Reports",
+    "pendingTitle": "Pending Pet Posts",
+    "accessDenied": "Access denied.",
+    "confirmDeleteTitle": "Delete pet post",
+    "confirmDelete": "Are you sure you want to delete this pet post?",
+    "noFeedback": "No feedback found.",
+    "markAsRead": "Mark as read",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role"
   },
   "auth": {
     "back": "Back",
@@ -440,5 +496,13 @@
       "passwordMismatch": "Passwords do not match",
       "passwordLength": "Password must be at least 6 characters long."
     }
+  },
+  "petCard": {
+    "age": "Age",
+    "sex": "Sex",
+    "neuter": "Neutered",
+    "waiting": "Waiting",
+    "adopted": "Adopted",
+    "adoptedHome": "Found a home"
   }
 }

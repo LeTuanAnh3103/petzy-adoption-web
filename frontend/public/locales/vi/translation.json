@@ -11,7 +11,8 @@
     "postPet": "Tìm nhà mới",
     "services": "Dịch vụ",
     "chat": "Trò chuyện",
-    "communityQA": "Hỏi đáp"
+    "communityQA": "Hỏi đáp",
+    "myProfile": "Hồ sơ của tôi"
   },
   "homePage": {
     "heroTitle": "Vì Mỗi <1>Chân</1> <2>Đều Quan Trọng</2>",
@@ -100,10 +101,10 @@
     "agree": "Tuyệt vời",
     "tryAgain": "Để tôi xem lại",
     "descPlaceholder": "Kể về câu chuyện, tính cách của bé...",
-    "imageUrl": "Link Ảnh đại diện",
-    "noImageSelected": "Bạn phải chọn một file ảnh.",
+    "imageUrl": "Đường dẫn ảnh đại diện",
+    "noImageSelected": "Bạn phải chọn một tệp ảnh.",
     "imageUpload": "Tải ảnh đại diện",
-    "selectedFile": "Đã chọn file:",
+    "selectedFile": "Tệp đã chọn:",
     "postAnother": "Đăng một tin khác",
     "validationPhone": "Vui lòng nhập số điện thoại liên hệ.",
     "validationName": "Vui lòng nhập tên thú cưng.",
@@ -113,12 +114,12 @@
   },
   "admin": {
     "dashboard": "Tổng quan",
-    "totalUsers": "Tổng User",
+    "totalUsers": "Tổng người dùng",
     "totalPets": "Tổng Thú cưng",
     "pendingPets": "Chờ duyệt",
     "adoptedPets": "Đã nhận nuôi",
-    "newUsers": "User mới",
-    "newUserChart": "User mới đăng ký (30 ngày qua)",
+    "newUsers": "Người dùng mới",
+    "newUserChart": "Người dùng mới đăng ký (30 ngày qua)",
     "recentPending": "Các tin chờ duyệt gần đây",
     "by": "bởi",
     "noPending": "Không có tin nào chờ duyệt.",
@@ -132,23 +133,39 @@
     "filter": "Lọc theo",
     "filterAll": "Tất cả",
     "filterPending": "Chờ xét duyệt",
-    "filterAdminApproved": "Admin duyệt",
+    "filterAdminApproved": "Quản trị viên duyệt",
     "filterOwnerApproved": "Chủ duyệt",
-    "filterAdminRejected": "Admin từ chối",
+    "filterAdminRejected": "Quản trị viên từ chối",
     "filterOwnerRejected": "Chủ từ chối",
     "search": "Tìm kiếm...",
     "noRequests": "Không có yêu cầu nào.",
     "previous": "Trước",
     "next": "Sau",
-    "approveTitle": "✓ Phê duyệt yêu cầu nhận nuôi",
-    "rejectTitle": "✗ Từ chối yêu cầu nhận nuôi",
+    "approveTitle": "Phê duyệt yêu cầu nhận nuôi",
+    "rejectTitle": "Từ chối yêu cầu nhận nuôi",
     "notes": "Ghi chú (tùy chọn):",
     "notesPlaceholder": "Nhập ghi chú của bạn...",
-    "approve": "✓ Phê duyệt",
-    "reject": "✗ Từ chối",
+    "approve": "Phê duyệt",
+    "reject": "Từ chối",
     "processing": "Đang xử lý...",
     "cancel": "Hủy",
-    "updateSuccess": "Cập nhật thành công!"
+    "updateSuccess": "Cập nhật thành công!",
+    "manageAllPets": "Quản lý thú cưng",
+    "manageUsers": "Quản lý người dùng",
+    "approvePets": "Duyệt thú cưng",
+    "feedback": "Hòm thư góp ý",
+    "careGuides": "Quản lý hướng dẫn chăm sóc",
+    "qaModeration": "Duyệt hỏi đáp",
+    "reports": "Báo cáo vi phạm",
+    "pendingTitle": "Tin thú cưng chờ duyệt",
+    "accessDenied": "Bạn không có quyền truy cập.",
+    "confirmDeleteTitle": "Xóa tin thú cưng",
+    "confirmDelete": "Bạn có chắc muốn xóa tin thú cưng này không?",
+    "noFeedback": "Không có góp ý nào.",
+    "markAsRead": "Đánh dấu đã đọc",
+    "name": "Tên",
+    "email": "Email",
+    "role": "Vai trò"
   },
   "profile": {
     "title": "Hồ sơ của tôi",
@@ -187,7 +204,18 @@
     },
     "trackStatus": "Theo dõi trạng thái nhận nuôi",
     "selectRequest": "Chọn yêu cầu:",
-    "noTrackingRequests": "Bạn chưa có yêu cầu nhận nuôi nào. Hãy duyệt danh sách các thú cưng và gửi yêu cầu!"
+    "noTrackingRequests": "Bạn chưa có yêu cầu nhận nuôi nào. Hãy duyệt danh sách các thú cưng và gửi yêu cầu!",
+    "changeAvatar": "Đổi ảnh đại diện",
+    "save": "Lưu thay đổi",
+    "image": "Ảnh",
+    "status": "Trạng thái",
+    "actions": "Hành động",
+    "edit": "Sửa",
+    "markAdopted": "Đánh dấu đã nhận nuôi",
+    "userProfile": "Hồ sơ người dùng",
+    "joinedDate": "Ngày tham gia",
+    "feedback": "Đánh giá",
+    "noFeedback": "Chưa có đánh giá nào."
   },
   "chat": {
     "about": "Về bé:",
@@ -198,7 +226,19 @@
     "suggestion5": "Bé có thân thiện với trẻ em không?",
     "suggestion6": "Tôi có thể đến xem bé trực tiếp được không?",
     "suggestion7": "Thủ tục nhận nuôi như thế nào ạ?",
-    "suggestion8": "Bé có kén ăn không?"
+    "suggestion8": "Bé có kén ăn không?",
+    "with": "Trò chuyện với",
+    "chatWith": "Trò chuyện",
+    "typeMessage": "Nhập tin nhắn...",
+    "send": "Gửi",
+    "sent": "Đã gửi",
+    "inboxTitle": "Tin nhắn của bạn",
+    "noConversations": "Chưa có cuộc trò chuyện nào.",
+    "viewMessages": "Xem tin nhắn",
+    "confirmAdopt": "Xác nhận nhận nuôi",
+    "confirmingAdoption": "Đang xác nhận...",
+    "reporting": "Đang báo cáo...",
+    "reportSuccess": "Đã gửi báo cáo thành công."
   },
   "donate": {
     "title": "Ủng hộ & Góp ý",
@@ -234,7 +274,7 @@
     "rate": "Đánh giá",
     "alreadyRated": "Đã đánh giá",
     "scheduleInterview": "Hẹn phỏng vấn",
-    "confirmTransfer": "Xác nhận đã trao pet",
+    "confirmTransfer": "Xác nhận đã trao thú cưng",
     "reject": "Từ chối",
     "interviewConfirmSuccess": "Xác nhận phỏng vấn thành công!",
     "transferConfirmSuccess": "Xác nhận thành công!",
@@ -242,12 +282,12 @@
     "rejectionMessage": "Ứng viên sẽ được thông báo về quyết định này.",
     "noTrackingRequests": "Bạn chưa gửi yêu cầu nhận nuôi nào. Duyệt qua danh sách thú cưng và gửi yêu cầu!",
     "noPetRequests": "Bạn chưa có yêu cầu nhận nuôi nào",
-    "pendingDesc": "Đơn của bạn vừa được gửi. Pet owner sẽ xem xét sớm.",
-    "underReviewDesc": "Pet owner đang kiểm tra thông tin của bạn.",
-    "approvedDesc": "Đơn của bạn được owner phê duyệt. Chờ lịch phỏng vấn.",
-    "interviewDesc": "Bạn đã được phỏng vấn. Pet owner sẽ quyết định sớm.",
+    "pendingDesc": "Đơn của bạn vừa được gửi. Chủ thú cưng sẽ xem xét sớm.",
+    "underReviewDesc": "Chủ thú cưng đang kiểm tra thông tin của bạn.",
+    "approvedDesc": "Đơn của bạn đã được chủ thú cưng phê duyệt. Vui lòng chờ lịch phỏng vấn.",
+    "interviewDesc": "Bạn đã được phỏng vấn. Chủ thú cưng sẽ quyết định sớm.",
     "adoptedDesc": "Thú cưng đã được giao cho bạn. Hãy yêu thương nó!",
-    "rejectedDesc": "Đơn không phù hợp. Liên hệ pet owner để biết chi tiết.",
+    "rejectedDesc": "Đơn không phù hợp. Liên hệ chủ thú cưng để biết chi tiết.",
     "step1": "Chờ xử lý",
     "step2": "Đã phê duyệt",
     "step3": "Đã phỏng vấn",
@@ -270,7 +310,10 @@
     "submitRequest": "Gửi đơn xin",
     "submitting": "Đang gửi...",
     "submittedTitle": "Đã gửi đơn thành công",
-    "submittedMessage": "Bạn đã gửi đơn xin nhận nuôi. Vui lòng chờ chủ thú cưng xem xét."
+    "submittedMessage": "Bạn đã gửi đơn xin nhận nuôi. Vui lòng chờ chủ thú cưng xem xét.",
+    "loginRequired": "Vui lòng đăng nhập để gửi đơn nhận nuôi.",
+    "processingTitle": "Chờ chút",
+    "processingMessage": "Vui lòng chờ trong giây lát"
   },
   "careGuides": {
     "title": "Hướng dẫn Chăm sóc",
@@ -329,8 +372,8 @@
     "titlePlaceholder": "Bạn muốn biết gì?",
     "questionContent": "Chi tiết câu hỏi",
     "contentPlaceholder": "Mô tả chi tiết về câu hỏi của bạn...",
-    "selectTags": "Chọn tag (ít nhất 1)",
-    "selectAtLeastOneTag": "Vui lòng chọn ít nhất một tag.",
+    "selectTags": "Chọn thẻ (ít nhất 1)",
+    "selectAtLeastOneTag": "Vui lòng chọn ít nhất một thẻ.",
     "submitQuestion": "Gửi câu hỏi",
     "questionSubmitted": "Câu hỏi của bạn đã được gửi và đang chờ duyệt.",
     "errorSubmitting": "Lỗi khi gửi câu hỏi.",
@@ -340,7 +383,8 @@
     "pendingAnswers": "Câu trả lời chờ duyệt",
     "approveAnswer": "Duyệt câu trả lời",
     "questionApproved": "Đã duyệt câu hỏi thành công.",
-    "answerApproved": "Đã duyệt câu trả lời thành công."
+    "answerApproved": "Đã duyệt câu trả lời thành công.",
+    "writeAnswer": "Viết câu trả lời"
   },
   "common": {
     "loading": "Đang tải...",
@@ -349,7 +393,13 @@
     "page": "Trang",
     "cancel": "Hủy",
     "yes": "Có",
-    "no": "Không"
+    "no": "Không",
+    "confirm": "Xác nhận",
+    "success": "Cập nhật thành công!",
+    "error": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+    "notFound": "Không tìm thấy",
+    "show": "Hiện",
+    "hide": "Ẩn"
   },
   "error": {
     "updateFailed": "Lỗi cập nhật"
@@ -378,7 +428,13 @@
     "male": "Đực",
     "female": "Cái",
     "yes": "Có",
-    "no": "Không"
+    "no": "Không",
+    "vaccine": "Đã tiêm phòng",
+    "neuter": "Đã triệt sản",
+    "waiting": "Đang chờ",
+    "days": "ngày",
+    "notFound": "Không tìm thấy thú cưng",
+    "backToHome": "Về trang chủ"
   },
   "services": {
     "title": "Dịch vụ thú cưng",
@@ -389,9 +445,9 @@
     "grooming": "Spa",
     "loadingMessage": "Đang quét dữ liệu xung quanh bạn...",
     "noResults": "Không tìm thấy địa điểm nào xung quanh đây. Hãy thử di chuyển bản đồ hoặc nhập từ khóa khác.",
-    "noWebsite": "Không có website",
+    "noWebsite": "Không có trang web",
     "directions": "Chỉ đường",
-    "yourLocation": "📍 Vị trí của bạn",
+    "yourLocation": "Vị trí của bạn",
     "loadingMap": "Đang tải bản đồ..."
   },
   "notification": {
@@ -440,5 +496,13 @@
       "passwordMismatch": "Mật khẩu không khớp",
       "passwordLength": "Mật khẩu phải có ít nhất 6 ký tự."
     }
+  },
+  "petCard": {
+    "age": "Tuổi",
+    "sex": "Giới tính",
+    "neuter": "Đã triệt sản",
+    "waiting": "Đang chờ",
+    "adopted": "Đã nhận nuôi",
+    "adoptedHome": "Đã tìm được nhà"
   }
 }

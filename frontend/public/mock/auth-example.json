@@ -1,0 +1,42 @@
+{
+  "loginRequest": {
+    "email": "an.nguyen@example.com",
+    "password": "Password123!"
+  },
+  "loginResponse": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiNjY4YjRmYjQ3M2Q0Zjg1YjA0MmYwMjQzIn19.signature",
+    "user": {
+      "_id": "668b4fb473d4f85b042f0243",
+      "name": "Nguyễn An",
+      "email": "an.nguyen@example.com",
+      "role": "user",
+      "avatarUrl": "/uploads/default-avatar.png",
+      "isEmailVerified": true,
+      "isActive": true,
+      "reliabilityScore": 5,
+      "successfulAdoptions": 2,
+      "averageFeedbackRating": 4.8,
+      "totalFeedbacks": 12,
+      "createdAt": "2026-01-10T08:30:00.000Z",
+      "updatedAt": "2026-06-20T10:15:00.000Z"
+    }
+  },
+  "meResponse": {
+    "_id": "668b4fb473d4f85b042f0243",
+    "name": "Nguyễn An",
+    "email": "an.nguyen@example.com",
+    "role": "user",
+    "avatarUrl": "/uploads/default-avatar.png",
+    "isEmailVerified": true,
+    "isActive": true,
+    "reliabilityScore": 5,
+    "successfulAdoptions": 2,
+    "averageFeedbackRating": 4.8,
+    "totalFeedbacks": 12,
+    "createdAt": "2026-01-10T08:30:00.000Z",
+    "updatedAt": "2026-06-20T10:15:00.000Z"
+  },
+  "errorResponse": {
+    "msg": "Invalid Credentials"
+  }
+}

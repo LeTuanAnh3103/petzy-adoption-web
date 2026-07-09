@@ -1,6 +1,7 @@
 // frontend/src/context/AuthContext.jsx
 import React, { createContext, useState, useEffect } from "react";
 import API_BASE_URL from "../config/api";
+import { getMockAuthUser, isMockToken } from "../mock/authMockData";
 
 export const AuthContext = createContext();
 
@@ -50,6 +51,13 @@ export const AuthProvider = ({ children }) => {
       // 2. CẬP NHẬT STATE TOKEN NẾU TÌM THẤY
       if (foundToken) {
         setToken(foundToken); // Cập nhật state để SocketContext nhận được
+
+        if (isMockToken(foundToken)) {
+          setUser(getMockAuthUser(foundToken));
+          setLoading(false);
+          return;
+        }
+
         try {
           const response = await fetch(`${API_BASE_URL}/auth/me`, {
             headers: { "x-auth-token": foundToken },
@@ -80,6 +88,11 @@ export const AuthProvider = ({ children }) => {
     setToken(newToken);
 
     const loadUserAfterLogin = async () => {
+      if (isMockToken(newToken)) {
+        setUser(getMockAuthUser(newToken));
+        return;
+      }
+
       try {
         const response = await fetch(`${API_BASE_URL}/auth/me`, {
           headers: { "x-auth-token": newToken },

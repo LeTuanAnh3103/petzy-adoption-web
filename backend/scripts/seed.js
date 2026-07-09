@@ -23,9 +23,17 @@ async function main() {
         password: hash,
         role: 'admin',
         isActive: true,
+        isEmailVerified: true,
       });
       console.log(`Created admin user: ${email} / ${plain}`);
     } else {
+      if (!admin.isEmailVerified || !admin.isActive || admin.role !== 'admin') {
+        admin.isEmailVerified = true;
+        admin.isActive = true;
+        admin.role = 'admin';
+        await admin.save();
+        console.log(`Updated admin user: ${email}`);
+      }
       console.log(`Admin exists: ${email}`);
     }
 
